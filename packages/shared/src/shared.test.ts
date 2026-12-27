@@ -3,8 +3,10 @@ import {
   apiEnvSchema,
   createUrls,
   directionOf,
+  effectivePlan,
   isLocale,
   openingHoursSchema,
+  hasRoom,
   parseEnv,
   registerSchema,
   updateBusinessSchema,
@@ -23,6 +25,10 @@ const data = {
   JWT_ACCESS_SECRET: 'x'.repeat(32),
   SMTP_URL: 'smtp://h',
   MAIL_FROM: 'Dowr <no-reply@example.test>',
+  S3_ENDPOINT: 'http://s3',
+  S3_BUCKET: 'dowr',
+  S3_ACCESS_KEY: 'key',
+  S3_SECRET_KEY: 'secret',
 };
 
 describe('urls', () => {
@@ -87,5 +93,20 @@ describe('account schemas', () => {
   });
   it('drops unknown business fields such as the plan', () => {
     expect(updateBusinessSchema.parse({ name: 'Salon', plan: 'PRO' })).toEqual({ name: 'Salon' });
+  });
+});
+
+describe('plans', () => {
+  const now = new Date('2027-01-10T12:00:00Z');
+  it('treats an expired plan as free', () => {
+    const until = (date: string) => ({ plan: 'PRO' as const, planUntil: new Date(date) });
+    expect(effectivePlan(until('2027-01-10T12:00:01Z'), now)).toBe('PRO');
+    expect(effectivePlan(until('2027-01-10T12:00:00Z'), now)).toBe('FREE');
+    expect(effectivePlan({ plan: 'PRO', planUntil: null }, now)).toBe('PRO');
+  });
+  it('limits Free and not Pro Ultimate', () => {
+    expect(hasRoom('FREE', 'ticketsPerDay', 29)).toBe(true);
+    expect(hasRoom('FREE', 'ticketsPerDay', 30)).toBe(false);
+    expect(hasRoom('PRO', 'members', 10_000)).toBe(true);
   });
 });

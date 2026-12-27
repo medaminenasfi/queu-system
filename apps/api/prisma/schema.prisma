@@ -73,6 +73,8 @@ model Business {
   smsCredits      Int       @default(0)
   createdAt       DateTime  @default(now())
   members         Member[]
+  entryPoints     EntryPoint[]
+  planChanges     PlanChange[]
 }
 
 model Member {
@@ -98,4 +100,34 @@ model AuditLog {
   createdAt  DateTime @default(now())
 
   @@index([businessId, createdAt])
+}
+
+/// Every activation, extension or end of a plan. Never edited.
+model PlanChange {
+  id         String    @id @default(cuid())
+  businessId String
+  plan       Plan
+  validUntil DateTime?
+  amountTnd  Decimal?  @db.Decimal(10, 3)
+  note       String?
+  byUserId   String
+  createdAt  DateTime  @default(now())
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+}
+
+model EntryPoint {
+  id         String   @id @default(cuid())
+  businessId String
+  code       String   @unique // printed: /t/AB12CD
+  type       String // QR | NFC
+  label      String
+  targetType String // QUEUE
+  targetId   String? // empty: the business page
+  scans      Int      @default(0)
+  createdAt  DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
 }

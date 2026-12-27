@@ -18,6 +18,11 @@ export const apiEnvSchema = urlEnvSchema.extend({
   JWT_ACCESS_SECRET: z.string().min(32),
   SMTP_URL: z.url(),
   MAIL_FROM: z.string().min(3),
+  S3_ENDPOINT: z.url(),
+  S3_BUCKET: z.string().min(3),
+  S3_ACCESS_KEY: z.string().min(1),
+  S3_SECRET_KEY: z.string().min(1),
+  SENTRY_DSN: z.url().optional(),
 });
 
 export type UrlEnv = z.infer<typeof urlEnvSchema>;

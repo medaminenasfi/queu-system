@@ -5,6 +5,7 @@ import {
   HttpException,
   Logger,
 } from '@nestjs/common';
+import * as Sentry from '@sentry/node';
 import type { Response } from 'express';
 import { AppError } from './app-error.js';
 
@@ -26,6 +27,7 @@ export class ErrorFilter implements ExceptionFilter {
     const response = host.switchToHttp().getResponse<Response>();
     const known = toHttp(exception);
     if (!known) {
+      Sentry.captureException(exception);
       this.logger.error(
         exception instanceof Error ? (exception.stack ?? exception.message) : exception,
       );

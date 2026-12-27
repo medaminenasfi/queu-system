@@ -1,14 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  BusinessDetails,
-  createBusinessSchema,
-  inviteMemberSchema,
-  Locale,
-  MemberSummary,
-  OpeningHours,
-  Role,
-  updateBusinessSchema,
-  Urls,
+import {
+  type BusinessDetails,
+  type createBusinessSchema,
+  effectivePlan,
+  type inviteMemberSchema,
+  type Locale,
+  type MemberSummary,
+  type OpeningHours,
+  type Role,
+  type updateBusinessSchema,
+  type Urls,
 } from '@dowr/shared';
 import type { z } from 'zod';
 import { AuditService } from '../audit/audit.service.js';
@@ -17,7 +18,9 @@ import { AppError } from '../common/app-error.js';
 import { URLS } from '../config/config.tokens.js';
 import { type Business, Prisma } from '../generated/prisma/client.js';
 import { MailService } from '../mail/mail.service.js';
+import { PlansService } from '../plans/plans.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RealtimeService } from '../realtime/realtime.service.js';
 import { slugify } from './slug.js';
 
 const INVITE_SECONDS = 7 * 24 * 3600;
@@ -29,6 +32,8 @@ export class BusinessesService {
     private readonly audit: AuditService,
     private readonly auth: AuthService,
     private readonly mail: MailService,
+    private readonly plans: PlansService,
+    private readonly realtime: RealtimeService,
     @Inject(URLS) private readonly urls: Urls,
   ) {}
 
@@ -90,6 +95,9 @@ export class BusinessesService {
     const inviter = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const result = await this.prisma.$transaction(async (db) => {
       const business = await db.business.findUniqueOrThrow({ where: { id: businessId } });
+      await this.plans.assertRoom(db, businessId, 'members', (tx) =>
+        tx.member.count({ where: { businessId } }),
+      );
       const user = await db.user.upsert({
         where: { email },
         update: {},
@@ -130,13 +138,14 @@ export class BusinessesService {
   }
 
   async removeMember(userId: string, businessId: string, memberId: string) {
-    await this.editMember(businessId, memberId, async (db) => {
+    const member = await this.editMember(businessId, memberId, async (db) => {
       await db.member.delete({ where: { id: memberId } });
       await this.audit.log(
         { action: 'member.removed', userId, businessId, targetId: memberId },
         db,
       );
     });
+    this.realtime.evict(member.userId, `business:${businessId}`);
   }
 
   private async editMember(
@@ -144,13 +153,14 @@ export class BusinessesService {
     memberId: string,
     edit: (db: Prisma.TransactionClient) => Promise<void>,
   ) {
-    await this.prisma.$transaction(async (db) => {
+    return this.prisma.$transaction(async (db) => {
       const member = await db.member.findUnique({ where: { id: memberId, businessId } });
       if (!member) throw new AppError(404, 'NOT_FOUND', 'Member not found');
       if (member.role === 'OWNER') {
         throw new AppError(409, 'OWNER_PROTECTED', 'The owner cannot be changed or removed');
       }
       await edit(db);
+      return member;
     });
   }
 }
@@ -166,5 +176,7 @@ function toDetails(business: Business): BusinessDetails {
     timezone,
     languages: business.languages as Locale[],
     openingHours: business.openingHours as OpeningHours | null,
+    plan: effectivePlan(business),
+    planUntil: business.planUntil?.toISOString() ?? null,
   };
 }

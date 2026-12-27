@@ -1,12 +1,11 @@
 import { z } from 'zod';
 import { LOCALES, type Locale } from './locales.js';
+import type { Plan } from './plans.js';
 
 // Messages are translation keys (`validation.<key>`), never text.
 
 export const ROLES = ['OWNER', 'MANAGER', 'STAFF'] as const;
 export type Role = (typeof ROLES)[number];
-export const PLANS = ['FREE', 'PRO'] as const;
-export type Plan = (typeof PLANS)[number];
 
 const email = z.string().trim().toLowerCase().max(254, 'email').pipe(z.email('email'));
 const password = z.string().min(8, 'passwordShort').max(128, 'tooLong');
@@ -95,6 +94,9 @@ export interface BusinessDetails {
   languages: Locale[];
   timezone: string;
   openingHours: OpeningHours | null;
+  /** The plan in force now: an expired Pro Ultimate is FREE. */
+  plan: Plan;
+  planUntil: string | null;
 }
 export interface MemberSummary {
   id: string;

@@ -20,10 +20,14 @@ export interface AppRequest extends Request {
 
 const PUBLIC = 'public';
 const ROLES = 'roles';
+const SUPER_ADMIN = 'super-admin';
 /** Every route needs a login unless it is marked with this. */
 export const Public = () => SetMetadata(PUBLIC, true);
 /** Required on every route with `:businessId`: which members may use it. */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES, roles);
+
+/** Only Dowr's own administrators. */
+export const SuperAdmin = () => SetMetadata(SUPER_ADMIN, true);
 
 export const CurrentUser = createParamDecorator((_: unknown, context: ExecutionContext) => {
   const { user } = context.switchToHttp().getRequest<AppRequest>();
@@ -58,6 +62,10 @@ export class AuthGuard implements CanActivate {
     const user = await this.sessions.authenticate(cookies[ACCESS_COOKIE]);
     if (!user) throw new AppError(401, 'UNAUTHENTICATED', 'Log in first');
     request.user = user;
+
+    if (this.reflector.getAllAndOverride<boolean>(SUPER_ADMIN, targets) && !user.isSuperAdmin) {
+      throw new AppError(404, 'NOT_FOUND', 'Not found');
+    }
 
     const { businessId } = request.params;
     if (businessId !== undefined) {

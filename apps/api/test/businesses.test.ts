@@ -1,7 +1,16 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { browser, createBusiness, createTestApp, join, newEmail, register } from './helpers.js';
+import {
+  browser,
+  createBusiness as createFree,
+  type Browser,
+  createTestApp,
+  join,
+  newEmail,
+  register,
+  setPlan,
+} from './helpers.js';
 
 let app: NestExpressApplication;
 let test: Awaited<ReturnType<typeof createTestApp>>;
@@ -11,10 +20,17 @@ beforeAll(async () => {
 });
 afterAll(() => app.close());
 
+/** These tests are about teams, which need Pro Ultimate. */
+async function createBusiness(client: Browser, name?: string) {
+  const business = await createFree(client, name);
+  await setPlan(app, business.id, 'PRO');
+  return business;
+}
+
 describe('business profile', () => {
   it('creates and edits a business', async () => {
     const { client } = await register(app);
-    const business = await createBusiness(client, 'Salon Élégance');
+    const business = await createFree(client, 'Salon Élégance');
     expect(business.slug).toMatch(/^salon-elegance/);
     const openingHours = { mon: [{ open: '08:00', close: '12:00' }] };
     const { body } = await client
@@ -91,6 +107,9 @@ describe('access control', () => {
       'post /v1/auth/logout',
       'post /v1/auth/forgot-password',
       'post /v1/auth/reset-password',
+      'post /v1/public/entry-points/:code/scan',
+      'get /v1/public/businesses/:slug',
+      'get /v1/public/logos/:owner/:name',
     ];
     type Layer = { route?: { path: string; methods: Record<string, boolean> } };
     const { router } = app.getHttpAdapter().getInstance() as { router: { stack: Layer[] } };

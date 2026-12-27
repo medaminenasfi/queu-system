@@ -7,6 +7,7 @@ import { hashToken, randomToken } from '../common/tokens.js';
 import { ENV } from '../config/config.tokens.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RealtimeService } from '../realtime/realtime.service.js';
 
 export const ACCESS_COOKIE = 'dowr_access';
 export const REFRESH_COOKIE = 'dowr_refresh';
@@ -14,6 +15,8 @@ const ACCESS_SECONDS = 15 * 60;
 const REFRESH_SECONDS = 30 * 24 * 3600;
 /** Two tabs may refresh at the same moment; a later reuse means the token was stolen. */
 const REUSE_GRACE_MS = 30_000;
+
+type Audience = 'access' | 'realtime';
 
 export interface AuthUser {
   id: string;
@@ -29,6 +32,7 @@ export class SessionService {
   constructor(
     @Inject(ENV) env: ApiEnv,
     private readonly prisma: PrismaService,
+    private readonly realtime: RealtimeService,
   ) {
     this.secret = new TextEncoder().encode(env.JWT_ACCESS_SECRET);
     this.cookie = {
@@ -44,23 +48,34 @@ export class SessionService {
     const session = await this.prisma.session.create({
       data: { userId, tokenHash: hashToken(refresh), expiresAt: inSeconds(REFRESH_SECONDS) },
     });
-    const access = await new SignJWT({ sid: session.id })
-      .setProtectedHeader({ alg: 'HS256' })
-      .setSubject(userId)
-      .setAudience('access')
-      .setExpirationTime(`${ACCESS_SECONDS}s`)
-      .sign(this.secret);
+    const access = await this.sign(session.id, 'access', ACCESS_SECONDS);
     response.cookie(ACCESS_COOKIE, access, { ...this.cookie, maxAge: ACCESS_SECONDS * 1000 });
     response.cookie(REFRESH_COOKIE, refresh, { ...this.cookie, maxAge: REFRESH_SECONDS * 1000 });
   }
 
+  /** The WebSocket is on another host, where cookies don't go: it gets a short token instead. */
+  realtimeToken(sessionId: string) {
+    return this.sign(sessionId, 'realtime', 60);
+  }
+
+  private sign(sessionId: string, audience: Audience, seconds: number) {
+    return new SignJWT({ sid: sessionId })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setAudience(audience)
+      .setExpirationTime(`${seconds}s`)
+      .sign(this.secret);
+  }
+
   /** Checks the session in the database too, so logging out works immediately. */
-  async authenticate(access: string | undefined): Promise<AuthUser | null> {
-    if (!access) return null;
+  async authenticate(
+    token: string | undefined,
+    audience: Audience = 'access',
+  ): Promise<AuthUser | null> {
+    if (!token) return null;
     let sessionId: unknown;
     try {
-      const options = { audience: 'access', algorithms: ['HS256'] };
-      sessionId = (await jwtVerify(access, this.secret, options)).payload.sid;
+      const options = { audience, algorithms: ['HS256'] };
+      sessionId = (await jwtVerify(token, this.secret, options)).payload.sid;
     } catch {
       return null;
     }
@@ -106,6 +121,7 @@ export class SessionService {
         data: { revokedAt: new Date(Date.now() - REUSE_GRACE_MS) },
       });
     }
+    if (sessionId) this.realtime.disconnectSession(sessionId);
     this.clear(response);
   }
 
@@ -114,6 +130,7 @@ export class SessionService {
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date(Date.now() - REUSE_GRACE_MS) },
     });
+    this.realtime.disconnectUser(userId);
   }
 
   private clear(response: Response) {

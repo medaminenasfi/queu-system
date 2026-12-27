@@ -90,6 +90,11 @@ export class AuthController {
     return this.auth.me(user.id);
   }
 
+  @Get('realtime/token')
+  async realtimeToken(@CurrentUser() user: AuthUser) {
+    return { token: await this.sessions.realtimeToken(user.sessionId) };
+  }
+
   @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user.id);

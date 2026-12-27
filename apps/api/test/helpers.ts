@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { BusinessDetails, Me, Role } from '@dowr/shared';
 import request from 'supertest';
+import { PrismaService } from '../src/prisma/prisma.service.js';
 import { MailService } from '../src/mail/mail.service.js';
 import { createApp } from './create-app.js';
 
@@ -53,4 +54,15 @@ export async function join(owner: Browser, businessId: string, email: string, ro
   await owner.post(url).send({ name: 'Member', email, role }).expect(204);
   const { body } = await owner.get(url).expect(200);
   return (body as { id: string; email: string }[]).find((item) => item.email === email)!.id;
+}
+
+export async function setPlan(
+  app: NestExpressApplication,
+  businessId: string,
+  plan: 'FREE' | 'PRO',
+  planUntil: Date | null = null,
+) {
+  await app
+    .get(PrismaService)
+    .business.update({ where: { id: businessId }, data: { plan, planUntil } });
 }

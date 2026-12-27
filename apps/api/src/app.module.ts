@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { AdminController } from './admin/admin.controller.js';
 import { AuditService } from './audit/audit.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthGuard } from './auth/auth.guard.js';
@@ -8,16 +9,33 @@ import { SessionService } from './auth/session.service.js';
 import { BusinessesController } from './businesses/businesses.controller.js';
 import { BusinessesService } from './businesses/businesses.service.js';
 import { ConfigModule } from './config/config.module.js';
+import { EntryPointsController, PublicController } from './entry-points/entry-points.controller.js';
+import { EntryPointsService } from './entry-points/entry-points.service.js';
+import { TargetRegistry } from './entry-points/target-registry.js';
 import { HealthController } from './health/health.controller.js';
 import { MailService } from './mail/mail.service.js';
+import { NotificationsService } from './notifications/notifications.service.js';
+import { PlansService } from './plans/plans.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RateLimitGuard } from './rate-limit/rate-limit.guard.js';
 import { RateLimitService } from './rate-limit/rate-limit.service.js';
+import { RealtimeGateway } from './realtime/realtime.gateway.js';
+import { RealtimeService } from './realtime/realtime.service.js';
 import { RedisModule } from './redis/redis.module.js';
+import { LogoController } from './uploads/logo.controller.js';
+import { StorageService } from './uploads/storage.service.js';
 
 @Module({
   imports: [ConfigModule, PrismaModule, RedisModule],
-  controllers: [HealthController, AuthController, BusinessesController],
+  controllers: [
+    HealthController,
+    AuthController,
+    BusinessesController,
+    LogoController,
+    EntryPointsController,
+    PublicController,
+    AdminController,
+  ],
   providers: [
     // Order matters: cheap rate limits first, then login and roles
     { provide: APP_GUARD, useClass: RateLimitGuard },
@@ -25,9 +43,16 @@ import { RedisModule } from './redis/redis.module.js';
     AuditService,
     AuthService,
     BusinessesService,
+    EntryPointsService,
     MailService,
+    NotificationsService,
+    PlansService,
     RateLimitService,
+    RealtimeGateway,
+    RealtimeService,
     SessionService,
+    StorageService,
+    TargetRegistry,
   ],
 })
 export class AppModule {}
