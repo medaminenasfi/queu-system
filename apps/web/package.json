@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@dowr/shared": "workspace:*",
+    "@hookform/resolvers": "^7.0.34",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.96.0",
@@ -20,7 +21,9 @@
     "next-intl": "^4.17.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.0.0"
+    "react-hook-form": "^7.94.0",
+    "tailwind-merge": "^3.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

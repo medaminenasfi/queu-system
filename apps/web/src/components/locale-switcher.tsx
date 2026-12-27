@@ -4,7 +4,11 @@ import { type Locale, LOCALES } from '@dowr/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 
-const NAMES: Record<Locale, string> = { fr: 'Français', ar: 'العربية', en: 'English' };
+export const LOCALE_NAMES: Record<Locale, string> = {
+  fr: 'Français',
+  ar: 'العربية',
+  en: 'English',
+};
 
 export function LocaleSwitcher() {
   const t = useTranslations('common');
@@ -23,7 +27,7 @@ export function LocaleSwitcher() {
     >
       {LOCALES.map((item) => (
         <option key={item} value={item} lang={item}>
-          {NAMES[item]}
+          {LOCALE_NAMES[item]}
         </option>
       ))}
     </select>

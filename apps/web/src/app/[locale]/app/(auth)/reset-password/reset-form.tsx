@@ -1,0 +1,43 @@
+'use client';
+
+import { type Me, resetPasswordSchema } from '@dowr/shared';
+import { useTranslations } from 'next-intl';
+import { Field, FormFooter, useAppForm } from '@/components/ui/form';
+import { PageTitle } from '@/components/ui/section';
+import { Link, useRouter } from '@/i18n/navigation';
+import { api, ApiError } from '@/lib/api';
+
+const schema = resetPasswordSchema.pick({ password: true });
+
+export function ResetForm() {
+  const t = useTranslations('auth');
+  const router = useRouter();
+  const { form, submit } = useAppForm(schema, { password: '' }, async ({ password }) => {
+    // The token is after `#`, which browsers never send to a server
+    const token = window.location.hash.slice(1);
+    if (!token) throw new ApiError(400, 'LINK_EXPIRED');
+    const me = await api<Me>('/auth/reset-password', { method: 'POST', body: { token, password } });
+    router.replace('/', { locale: me.locale });
+  });
+
+  return (
+    <>
+      <PageTitle>{t('reset')}</PageTitle>
+      <form onSubmit={submit} noValidate className="space-y-5">
+        <Field
+          form={form}
+          name="password"
+          label={t('newPassword')}
+          hint={t('passwordHint')}
+          type="password"
+          autoComplete="new-password"
+          dir="ltr"
+        />
+        <FormFooter form={form}>{t('savePassword')}</FormFooter>
+      </form>
+      <Link href="/forgot-password" className="text-primary mt-6 inline-block py-2 underline">
+        {t('newLink')}
+      </Link>
+    </>
+  );
+}

@@ -18,9 +18,14 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'pnpm --filter @dowr/api start',
+      command: 'pnpm --filter @dowr/api migrate:deploy && pnpm --filter @dowr/api start',
       url: `${process.env.API_URL}/v1/health`,
       cwd: '../..',
+      // Never the development data
+      env: {
+        DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
+        REDIS_URL: process.env.TEST_REDIS_URL ?? '',
+      },
       reuseExistingServer: !process.env.CI,
     },
     {

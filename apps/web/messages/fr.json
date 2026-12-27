@@ -1,8 +1,141 @@
 {
-  "common": { "language": "Langue" },
+  "common": {
+    "language": "Langue",
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "save": "Enregistrer",
+    "saved": "Modifications enregistrées.",
+    "cancel": "Annuler"
+  },
   "home": {
     "title": "Scannez, prenez votre numéro, attendez où vous voulez.",
     "description": "Dowr remplace la salle d'attente bondée. Vos clients suivent leur tour sur leur téléphone, sans application.",
-    "status": "Bientôt disponible en Tunisie."
+    "status": "Bientôt disponible en Tunisie.",
+    "register": "Créer un compte",
+    "login": "Se connecter"
+  },
+  "titles": {
+    "login": "Connexion",
+    "register": "Créer un compte",
+    "forgot": "Mot de passe oublié",
+    "reset": "Nouveau mot de passe",
+    "home": "Accueil",
+    "business": "Entreprise",
+    "team": "Équipe",
+    "profile": "Profil",
+    "newBusiness": "Nouvelle entreprise"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Le lien est peut-être incorrect ou n'existe plus.",
+    "action": "Retour à l'accueil"
+  },
+  "auth": {
+    "login": "Se connecter",
+    "register": "Créer un compte",
+    "name": "Votre nom",
+    "email": "Email",
+    "password": "Mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "passwordHint": "8 caractères au minimum.",
+    "forgotLink": "Mot de passe oublié ?",
+    "registerLink": "Pas encore de compte ? Créez-en un",
+    "loginLink": "Déjà un compte ? Connectez-vous",
+    "forgot": "Mot de passe oublié",
+    "forgotText": "Indiquez votre email pour recevoir un lien.",
+    "sendLink": "Envoyer le lien",
+    "forgotSent": "Si un compte existe avec cet email, le lien arrive dans quelques instants.",
+    "backToLogin": "Retour à la connexion",
+    "reset": "Choisir un mot de passe",
+    "savePassword": "Enregistrer le mot de passe",
+    "newLink": "Recevoir un nouveau lien"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "home": "Accueil",
+    "business": "Entreprise",
+    "team": "Équipe",
+    "profile": "Profil",
+    "switchBusiness": "Changer d'entreprise"
+  },
+  "dashboard": {
+    "hello": "Bonjour {name}",
+    "soon": "Votre espace est prêt. La file d'attente arrive dans la prochaine étape.",
+    "setHours": "Définir les horaires",
+    "invite": "Inviter l'équipe"
+  },
+  "business": {
+    "title": "Entreprise",
+    "createTitle": "Créez votre entreprise",
+    "create": "Créer l'entreprise",
+    "profile": "Informations",
+    "name": "Nom de l'entreprise",
+    "address": "Adresse",
+    "languages": "Langues de vos clients",
+    "languagesRequired": "Choisissez au moins une langue.",
+    "hours": "Horaires d'ouverture",
+    "saveHours": "Enregistrer les horaires"
+  },
+  "hours": {
+    "mon": "Lundi",
+    "tue": "Mardi",
+    "wed": "Mercredi",
+    "thu": "Jeudi",
+    "fri": "Vendredi",
+    "sat": "Samedi",
+    "sun": "Dimanche",
+    "closed": "Fermé",
+    "opens": "ouverture",
+    "closes": "fermeture",
+    "nextDay": "le lendemain",
+    "addBreak": "Ajouter une pause",
+    "removeBreak": "Supprimer la pause"
+  },
+  "team": {
+    "title": "Équipe",
+    "members": "Membres",
+    "invite": "Inviter une personne",
+    "name": "Nom",
+    "email": "Email",
+    "role": "Rôle",
+    "roleHint": "Un employé appelle les clients. Un gérant modifie aussi les files et les services.",
+    "OWNER": "Propriétaire",
+    "MANAGER": "Gérant",
+    "STAFF": "Employé",
+    "pending": "invitation envoyée",
+    "remove": "Retirer",
+    "confirmRemove": "Retirer {name} de l'équipe ?",
+    "sendInvite": "Envoyer l'invitation",
+    "invited": "Invitation envoyée."
+  },
+  "profile": {
+    "title": "Profil",
+    "details": "Vos informations",
+    "name": "Nom",
+    "password": "Mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "passwordSaved": "Mot de passe modifié. Vos autres appareils sont déconnectés.",
+    "logout": "Se déconnecter"
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire.",
+    "email": "Indiquez un email valide, comme nom@exemple.com.",
+    "passwordShort": "Utilisez au moins 8 caractères.",
+    "tooLong": "Ce texte est trop long.",
+    "invalid": "Cette valeur n'est pas valide."
+  },
+  "errors": {
+    "INTERNAL": "Une erreur est survenue de notre côté. Réessayez dans un instant.",
+    "OFFLINE": "Pas de connexion. Vérifiez votre réseau, puis réessayez.",
+    "RATE_LIMITED": "Trop de tentatives. Patientez quelques minutes.",
+    "VALIDATION": "Vérifiez les informations saisies.",
+    "BAD_CREDENTIALS": "Email ou mot de passe incorrect.",
+    "EMAIL_TAKEN": "Cet email a déjà un compte. Connectez-vous ou réinitialisez le mot de passe.",
+    "LINK_EXPIRED": "Ce lien n'est plus valable. Demandez-en un nouveau.",
+    "WRONG_PASSWORD": "Le mot de passe actuel est incorrect.",
+    "ALREADY_MEMBER": "Cette personne fait déjà partie de l'équipe.",
+    "OWNER_PROTECTED": "Le propriétaire ne peut pas être modifié ni retiré.",
+    "FORBIDDEN": "Vous n'avez pas accès à cette action.",
+    "NOT_FOUND": "Cet élément n'existe plus."
   }
 }

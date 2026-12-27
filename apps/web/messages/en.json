@@ -1,8 +1,141 @@
 {
-  "common": { "language": "Language" },
+  "common": {
+    "language": "Language",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "save": "Save",
+    "saved": "Changes saved.",
+    "cancel": "Cancel"
+  },
   "home": {
     "title": "Scan, get your number, and wait wherever you want.",
     "description": "Dowr replaces the crowded waiting room. Your customers follow their turn on their phone, without an app.",
-    "status": "Coming soon in Tunisia."
+    "status": "Coming soon in Tunisia.",
+    "register": "Create an account",
+    "login": "Log in"
+  },
+  "titles": {
+    "login": "Log in",
+    "register": "Create an account",
+    "forgot": "Forgot password",
+    "reset": "New password",
+    "home": "Home",
+    "business": "Business",
+    "team": "Team",
+    "profile": "Profile",
+    "newBusiness": "New business"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The link may be wrong, or it no longer exists.",
+    "action": "Back to home"
+  },
+  "auth": {
+    "login": "Log in",
+    "register": "Create an account",
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least 8 characters.",
+    "forgotLink": "Forgot your password?",
+    "registerLink": "No account yet? Create one",
+    "loginLink": "Already have an account? Log in",
+    "forgot": "Forgot password",
+    "forgotText": "Enter your email to receive a link.",
+    "sendLink": "Send the link",
+    "forgotSent": "If this email has an account, the link will arrive in a moment.",
+    "backToLogin": "Back to log in",
+    "reset": "Choose a password",
+    "savePassword": "Save password",
+    "newLink": "Get a new link"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "business": "Business",
+    "team": "Team",
+    "profile": "Profile",
+    "switchBusiness": "Switch business"
+  },
+  "dashboard": {
+    "hello": "Hello {name}",
+    "soon": "Your space is ready. The queue comes in the next step.",
+    "setHours": "Set opening hours",
+    "invite": "Invite your team"
+  },
+  "business": {
+    "title": "Business",
+    "createTitle": "Create your business",
+    "create": "Create business",
+    "profile": "Details",
+    "name": "Business name",
+    "address": "Address",
+    "languages": "Your customers' languages",
+    "languagesRequired": "Choose at least one language.",
+    "hours": "Opening hours",
+    "saveHours": "Save opening hours"
+  },
+  "hours": {
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday",
+    "sun": "Sunday",
+    "closed": "Closed",
+    "opens": "opens",
+    "closes": "closes",
+    "nextDay": "the next day",
+    "addBreak": "Add a break",
+    "removeBreak": "Remove the break"
+  },
+  "team": {
+    "title": "Team",
+    "members": "Members",
+    "invite": "Invite someone",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "roleHint": "Staff call customers. Managers can also change queues and services.",
+    "OWNER": "Owner",
+    "MANAGER": "Manager",
+    "STAFF": "Staff",
+    "pending": "invitation sent",
+    "remove": "Remove",
+    "confirmRemove": "Remove {name} from the team?",
+    "sendInvite": "Send invitation",
+    "invited": "Invitation sent."
+  },
+  "profile": {
+    "title": "Profile",
+    "details": "Your details",
+    "name": "Name",
+    "password": "Password",
+    "currentPassword": "Current password",
+    "passwordSaved": "Password changed. Your other devices are logged out.",
+    "logout": "Log out"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email, like name@example.com.",
+    "passwordShort": "Use at least 8 characters.",
+    "tooLong": "This text is too long.",
+    "invalid": "This value is not valid."
+  },
+  "errors": {
+    "INTERNAL": "Something went wrong on our side. Try again in a moment.",
+    "OFFLINE": "No connection. Check your network, then try again.",
+    "RATE_LIMITED": "Too many attempts. Wait a few minutes.",
+    "VALIDATION": "Check the information you entered.",
+    "BAD_CREDENTIALS": "Wrong email or password.",
+    "EMAIL_TAKEN": "This email already has an account. Log in or reset the password.",
+    "LINK_EXPIRED": "This link no longer works. Get a new one.",
+    "WRONG_PASSWORD": "The current password is wrong.",
+    "ALREADY_MEMBER": "This person is already in the team.",
+    "OWNER_PROTECTED": "The owner cannot be changed or removed.",
+    "FORBIDDEN": "You don't have access to this action.",
+    "NOT_FOUND": "This item no longer exists."
   }
 }

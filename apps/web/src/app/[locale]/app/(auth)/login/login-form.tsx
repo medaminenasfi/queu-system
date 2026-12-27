@@ -1,0 +1,50 @@
+'use client';
+
+import { loginSchema, type Me } from '@dowr/shared';
+import { useTranslations } from 'next-intl';
+import { Field, FormFooter, useAppForm } from '@/components/ui/form';
+import { PageTitle } from '@/components/ui/section';
+import { Link, useRouter } from '@/i18n/navigation';
+import { api } from '@/lib/api';
+
+export function LoginForm() {
+  const t = useTranslations('auth');
+  const router = useRouter();
+  const { form, submit } = useAppForm(loginSchema, { email: '', password: '' }, async (body) => {
+    const me = await api<Me>('/auth/login', { method: 'POST', body });
+    router.replace('/', { locale: me.locale });
+  });
+
+  return (
+    <>
+      <PageTitle>{t('login')}</PageTitle>
+      <form onSubmit={submit} noValidate className="space-y-5">
+        <Field
+          form={form}
+          name="email"
+          label={t('email')}
+          type="email"
+          autoComplete="email"
+          dir="ltr"
+        />
+        <Field
+          form={form}
+          name="password"
+          label={t('password')}
+          type="password"
+          autoComplete="current-password"
+          dir="ltr"
+        />
+        <FormFooter form={form}>{t('login')}</FormFooter>
+      </form>
+      <div className="mt-6 flex flex-col items-start gap-1">
+        <Link href="/forgot-password" className="text-primary py-2 underline">
+          {t('forgotLink')}
+        </Link>
+        <Link href="/register" className="text-primary py-2 underline">
+          {t('registerLink')}
+        </Link>
+      </div>
+    </>
+  );
+}
