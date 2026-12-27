@@ -221,6 +221,8 @@ export interface QueueSetup {
   queues: QueueSettings[];
   counters: CounterSettings[];
   branches: { id: string; name: string }[];
+  /** The page for customers. Add `/{queue id}` for one queue. */
+  publicUrl: string;
   /** Message services connected to Dowr. */
   channels: { sms: boolean; whatsapp: boolean };
 }
@@ -268,6 +270,8 @@ export interface LiveQueue {
 /** The customer's own ticket. No name, phone, note or answer. */
 export interface TicketView {
   code: string;
+  /** Changes when staff send the customer to another service. */
+  serviceId: string;
   status: TicketStatus;
   ahead: number;
   waitMinutes: number;
@@ -309,11 +313,11 @@ export interface PublicQueue extends PublicQueueSummary {
   needsLocation: boolean;
   /** This device already has a ticket here. */
   myTicket: string | null;
-  /** That ticket was taken online, and this visitor has just scanned the code. */
-  canCheckIn: boolean;
 }
 export interface TicketDetails {
   ticket: TicketView;
+  /** The service these details are about. */
+  serviceId: string;
   business: PublicBusiness;
   queueName: LocalizedText;
   service: LocalizedText;

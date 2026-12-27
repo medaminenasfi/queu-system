@@ -96,7 +96,8 @@ _Phase = phase of this module, or `core N`. ❌ = not included in the plan._
 |---|---|---|---|
 | "Now serving" screen, with all counters | ❌ | ✅ | 4 |
 | Ding + voice (AR/FR) | ❌ | ✅ | 6 |
-| Promo slides / videos | ❌ | ✅ | 6 |
+| Promo pictures (10 at most) | ❌ | ✅ | 6 |
+| Promo videos | ❌ | Not built | — |
 
 ### 5.8 Statistics
 | Feature | Free | Pro Ultimate | Phase |
@@ -270,7 +271,7 @@ model NotificationLog {
   id        String   @id @default(cuid())
   ticketId  String
   channel   String                             // PUSH | SMS | WHATSAPP
-  type      String                             // ALMOST | CALLED
+  type      String                             // ALMOST | LEAVE | CALLED
   status    String
   createdAt DateTime @default(now())
   ticket    Ticket   @relation(fields: [ticketId], references: [id])
@@ -315,13 +316,14 @@ POST   /v1/tickets/:id/arrived | /served | /no-show | /recall
 PATCH  /v1/tickets/:id/note
 POST   /v1/tickets/:id/priority          (Phase 5)
 POST   /v1/tickets/:id/move              (Phase 5)
-POST   /v1/tickets/:id/transfer          (Phase 6)
+POST   /v1/tickets/:id/transfer          { serviceId, counterId? }
+POST   /v1/tickets/:id/check-in          (staff: "Is here")
 
 # Public (customer)
 GET    /v1/public/queue/:slug/:queueId
 POST   /v1/public/queue/:queueId/join
 GET    /v1/public/ticket/:publicToken
-POST   /v1/public/ticket/:publicToken/push-subscribe | /coming | /delay | /cancel | /feedback
+POST   /v1/public/ticket/:publicToken/push-subscribe | /coming | /delay | /check-in | /cancel | /feedback
 
 # Entry points (core Phase 3) + poster
 GET    /v1/entry-points/:id/poster.pdf
@@ -332,8 +334,18 @@ DELETE /v1/queues/:id/display-key        (disconnect the screens)
 POST   /v1/display/session               (key → cookie)
 GET    /v1/display/:queueId
 
+# Branches and TV pictures
+GET    /v1/businesses/:id/branches
+POST   /v1/businesses/:id/branches
+PATCH  /v1/branches/:id
+DELETE /v1/branches/:id
+GET    /v1/businesses/:id/slides
+POST   /v1/businesses/:id/slides
+DELETE /v1/slides/:id
+
 # Statistics
 GET    /v1/businesses/:id/stats/overview | /wait-times | /heatmap   ?range=today|7d|30d
+GET    /v1/businesses/:id/stats/staff | /export   (same ranges, ?branch=; export is a CSV)
 GET    /v1/businesses/:id/feedback
 GET    /v1/businesses/:id/usage
 ```

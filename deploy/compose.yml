@@ -30,6 +30,8 @@ x-api: &api
     SMS_GATEWAY_URL: ${SMS_GATEWAY_URL:-}
     SMS_GATEWAY_TOKEN: ${SMS_GATEWAY_TOKEN:-}
     SMS_SENDER: ${SMS_SENDER:-Dowr}
+    WHATSAPP_API_URL: ${WHATSAPP_API_URL:-}
+    WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
     SENTRY_DSN: ${SENTRY_DSN:-}
 
 services:
@@ -75,6 +77,9 @@ services:
       CONTACT_EMAIL: ${CONTACT_EMAIL:?the legal pages need it}
       CONTACT_WHATSAPP: ${CONTACT_WHATSAPP:-}
       PRO_PRICE_TND: ${PRO_PRICE_TND:-}
+      # The pricing page only promises what is connected
+      SMS_ENABLED: ${SMS_GATEWAY_URL:+1}
+      WHATSAPP_ENABLED: ${WHATSAPP_API_URL:+1}
 
   migrate:
     <<: *api

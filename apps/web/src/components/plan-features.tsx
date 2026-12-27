@@ -1,9 +1,10 @@
 import { PLAN_LIMITS, type Plan } from '@dowr/shared';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { SiteConfig } from '@/lib/site-config';
 
 /** The numbers come from the limits the API enforces. Only list what is built. */
-export function PlanFeatures({ plan }: { plan: Plan }) {
+export function PlanFeatures({ plan, config }: { plan: Plan; config: SiteConfig }) {
   const t = useTranslations('plans');
   const { FREE } = PLAN_LIMITS;
   const items =
@@ -29,7 +30,12 @@ export function PlanFeatures({ plan }: { plan: Plan }) {
           t('colors'),
           t('control'),
           t('order'),
-          t('sms'),
+          t('transfer'),
+          t('remote'),
+          t('branches'),
+          // Only promised once Dowr is connected to the service
+          ...(config.sms ? [t('sms')] : []),
+          ...(config.whatsappAlerts ? [t('whatsapp')] : []),
         ];
   return (
     <ul className="space-y-2.5">

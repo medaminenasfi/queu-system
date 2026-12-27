@@ -30,7 +30,8 @@ export const privacy: LegalContent = {
       heading: 'Qui les voit',
       text: [
         "Seule l'équipe de l'établissement voit votre nom, votre téléphone, votre réponse et les notes. L'écran de la salle d'attente et les pages publiques n'affichent que des numéros.",
-        "Si l'établissement envoie des alertes par SMS, notre prestataire SMS reçoit votre numéro de téléphone et le texte du message, uniquement pour l'envoyer.",
+        "Si l'établissement envoie des alertes par SMS, notre prestataire SMS reçoit votre numéro de téléphone et le texte du message, uniquement pour l'envoyer. Pour une alerte WhatsApp, c'est Meta qui les reçoit.",
+        "Si l'établissement vérifie que vous êtes sur place, la position de votre téléphone est comparée une fois à la sienne, puis oubliée. Elle n'est jamais enregistrée.",
         "Ne donnez pas d'informations médicales : elles ne sont pas nécessaires pour prendre un numéro.",
       ],
     },
@@ -98,7 +99,8 @@ export const privacy: LegalContent = {
       heading: 'من يراها',
       text: [
         'فريق المؤسسة وحده يرى اسمك وهاتفك وجوابك والملاحظات. لا تعرض شاشة قاعة الانتظار والصفحات العامة إلا الأرقام.',
-        'إذا كانت المؤسسة ترسل تنبيهات SMS، يتلقى مزوّد خدمة الرسائل رقم هاتفك ونص الرسالة لإرسالها فقط.',
+        'إذا كانت المؤسسة ترسل تنبيهات SMS، يتلقى مزوّد خدمة الرسائل رقم هاتفك ونص الرسالة لإرسالها فقط. أما تنبيهات واتساب فتتلقاها شركة Meta.',
+        'إذا كانت المؤسسة تتحقق من وجودك في المكان، نقارن موقع هاتفك بموقعها مرة واحدة ثم ننساه. لا نحفظه أبدًا.',
         'لا تكتب معلومات طبية: فهي غير لازمة لأخذ رقم.',
       ],
     },
@@ -164,7 +166,8 @@ export const privacy: LegalContent = {
       heading: 'Who sees it',
       text: [
         "Only the business's team sees your name, phone, answer and the notes. The waiting-room screen and the public pages only show numbers.",
-        'If the business sends SMS alerts, our SMS provider receives your phone number and the text of the message, only to deliver it.',
+        'If the business sends SMS alerts, our SMS provider receives your phone number and the text of the message, only to deliver it. For a WhatsApp alert, Meta receives them.',
+        "If the business checks that you are there, your phone's location is compared once with its own, then forgotten. It is never stored.",
         'Do not give medical information: it is not needed to take a number.',
       ],
     },

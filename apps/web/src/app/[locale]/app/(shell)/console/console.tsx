@@ -62,20 +62,15 @@ export function Console() {
           ))}
         </select>
       )}
-      <QueueConsole key={queue.id} queue={queue} counters={data.counters} />
+      <QueueConsole key={queue.id} queue={queue} setup={data} />
     </>
   );
 }
 
 const apply = (_: LiveQueue | undefined, __: string, state: unknown) => state as LiveQueue;
 
-function QueueConsole({
-  queue,
-  counters,
-}: {
-  queue: QueueSettings;
-  counters: QueueSetup['counters'];
-}) {
+function QueueConsole({ queue, setup }: { queue: QueueSettings; setup: QueueSetup }) {
+  const { counters } = setup;
   const t = useTranslations('console');
   const common = useTranslations('common');
   const errorText = useErrorText();
@@ -148,6 +143,7 @@ function QueueConsole({
           )}
           waiting={data.waiting.length}
           clockOffset={clockOffset}
+          setup={data.canTransfer ? setup : null}
           busy={busy}
           run={run}
           onChoose={chooseCounter}
@@ -179,7 +175,8 @@ function QueueConsole({
         title={t('waiting', { count: data.waiting.length })}
         empty={t('nobody')}
         tickets={data.waiting}
-        counters={counters}
+        setup={setup}
+        canTransfer={data.canTransfer}
         canWriteNotes={data.canWriteNotes}
         canReorder={data.canReorder}
         busy={busy}
@@ -189,7 +186,7 @@ function QueueConsole({
         <TicketList
           title={t('noShows')}
           tickets={data.noShows}
-          counters={counters}
+          setup={setup}
           canWriteNotes={data.canWriteNotes}
           busy={busy}
           run={run}

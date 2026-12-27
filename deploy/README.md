@@ -58,7 +58,22 @@ docker compose -f deploy/compose.yml up -d backup
 docker compose -f deploy/compose.yml logs backup    # must show no WARNING
 ```
 
-## 7. Check
+## 7. SMS and WhatsApp (optional)
+Both stay off, and hidden from the pricing page, while their settings in `deploy/.env` are empty.
+
+**SMS:** the request in `apps/api/src/notifications/sms.channel.ts` is generic. Adapt it to the provider's format, then set `SMS_GATEWAY_URL` and `SMS_GATEWAY_TOKEN`.
+
+**WhatsApp:** create a WhatsApp Business account at Meta, then submit these templates (category *Utility*) in French (`fr`), Arabic (`ar`) and English (`en`). `{{1}}` is the number, with the counter when there is one; `{{2}}` is the business.
+
+| Name | French | Arabic | English |
+|---|---|---|---|
+| `dowr_almost` | Bientôt votre tour, numéro {{1}}, chez {{2}}. Rapprochez-vous. | اقترب دورك، رقم {{1}}، لدى {{2}}. اقترب من المكان. | Almost your turn, number {{1}}, at {{2}}. Please come closer. |
+| `dowr_leave` | Partez maintenant : numéro {{1}} chez {{2}}. Scannez le code à l'entrée. | انطلق الآن: رقم {{1}} لدى {{2}}. امسح الرمز عند المدخل. | Leave now: number {{1}} at {{2}}. Scan the code at the door. |
+| `dowr_called` | C'est votre tour ! Numéro {{1}} chez {{2}}. Présentez-vous maintenant. | حان دورك! رقم {{1}} لدى {{2}}. تفضّل الآن. | It's your turn! Number {{1}} at {{2}}. Please come in now. |
+
+Once all are approved, set `WHATSAPP_API_URL` and `WHATSAPP_TOKEN`, restart, and send one to your own phone before you sell credits.
+
+## 8. Check
 | Check | How |
 |---|---|
 | Everything runs | `docker compose -f deploy/compose.yml ps`: all "healthy" or "Up" |

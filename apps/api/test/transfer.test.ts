@@ -69,6 +69,7 @@ describe('transfer', () => {
     expect(details).toMatchObject({
       queueName: { fr: 'Prélèvement' },
       service: { fr: 'Prise de sang' },
+      serviceId: blood.services[0]!.id,
       ticket: { code: 'B2', status: 'WAITING', ahead: 0 },
     });
   });

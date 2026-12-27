@@ -59,25 +59,40 @@ export default async function BusinessPage({ params }: Props) {
       ) : (
         <>
           <h1 className="mb-5 text-3xl font-semibold">{t('chooseQueue')}</h1>
-          <ul className="space-y-3">
-            {queues.map((queue) => (
-              <li key={queue.id}>
-                <Link
-                  href={`/q/${slug}/${queue.id}`}
-                  className="border-border bg-surface hover:border-primary block rounded-xl border p-4"
-                >
-                  <span className="text-lg font-medium">{localize(queue.name, locale)}</span>
-                  <span className="text-muted block">
-                    {queue.blocked ? t(queue.blocked) : t('waiting', { count: queue.waiting })}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {byBranch(queues).map(({ branch, queues }) => (
+            <section key={branch?.id ?? ''} className="mb-6">
+              {branch && <h2 className="text-lg font-semibold">{branch.name}</h2>}
+              {branch?.address && <p className="text-muted">{branch.address}</p>}
+              <ul className="mt-3 space-y-3">
+                {queues.map((queue) => (
+                  <li key={queue.id}>
+                    <Link
+                      href={`/q/${slug}/${queue.id}`}
+                      className="border-border bg-surface hover:border-primary block rounded-xl border p-4"
+                    >
+                      <span className="text-lg font-medium">{localize(queue.name, locale)}</span>
+                      <span className="text-muted block">
+                        {queue.blocked ? t(queue.blocked) : t('waiting', { count: queue.waiting })}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </>
       )}
     </PublicShell>
   );
+}
+
+function byBranch(queues: PublicQueueSummary[]) {
+  const groups = new Map<string, PublicQueueSummary[]>();
+  for (const queue of queues) {
+    const id = queue.branch?.id ?? '';
+    groups.set(id, [...(groups.get(id) ?? []), queue]);
+  }
+  return [...groups.values()].map((queues) => ({ branch: queues[0]!.branch, queues }));
 }
 
 async function QueuePage({ queue, locale }: { queue: PublicQueue; locale: Locale }) {
@@ -90,6 +105,9 @@ async function QueuePage({ queue, locale }: { queue: PublicQueue; locale: Locale
   return (
     <PublicShell business={business}>
       <h1 className="text-3xl font-semibold">{localize(queue.name, locale)}</h1>
+      {queue.branch && (
+        <p>{[queue.branch.name, queue.branch.address].filter(Boolean).join(' · ')}</p>
+      )}
       <p className="text-muted mt-1 mb-6">
         {t('waiting', { count: queue.waiting })}
         {queue.waiting > 0 && (
@@ -122,7 +140,15 @@ async function QueuePage({ queue, locale }: { queue: PublicQueue; locale: Locale
           )}
         </>
       ) : (
-        <JoinForm queue={queue} />
+        <>
+          {queue.checkInMin !== null && (
+            <div className="border-primary bg-surface mb-6 rounded-lg border-s-4 px-4 py-3">
+              <h2 className="font-semibold">{t('remoteTitle')}</h2>
+              <p className="mt-1">{t('remoteText', { count: queue.checkInMin })}</p>
+            </div>
+          )}
+          <JoinForm queue={queue} />
+        </>
       )}
     </PublicShell>
   );

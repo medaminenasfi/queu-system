@@ -1,21 +1,24 @@
 'use client';
 
 import {
+  type BranchSummary,
   type BusinessDetails,
   DAYS,
+  type StaffStats,
   STATS_RANGES,
   type StatsDay,
   type StatsHour,
   type StatsOverview,
   type StatsRange,
 } from '@dowr/shared';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
-import { buttonVariants } from '@/components/ui/button';
-import { Alert, useErrorText } from '@/components/ui/form';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Alert, controlClass, useErrorText } from '@/components/ui/form';
 import { Section } from '@/components/ui/section';
 import { UpgradeNote } from '@/components/upgrade-note';
 import { Link } from '@/i18n/navigation';
+import { download } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useApi } from '@/lib/use-api';
 
@@ -23,15 +26,37 @@ export function Stats({ business }: { business: BusinessDetails }) {
   const t = useTranslations('stats');
   const errorText = useErrorText();
   const format = useFormatter();
+  const locale = useLocale();
   const [range, setRange] = useState<StatsRange>('today');
+  const [branch, setBranch] = useState('');
+  const [failure, setFailure] = useState<unknown>(null);
   const path = `/businesses/${business.id}/stats`;
-  const { data, error } = useApi<StatsOverview>(`${path}/overview?range=${range}`);
+  const query = `range=${range}${branch && `&branch=${branch}`}`;
+  const { data, error } = useApi<StatsOverview>(`${path}/overview?${query}`);
   const isPro = business.plan === 'PRO';
+  const { data: branches = [] } = useApi<BranchSummary[]>(
+    isPro ? `/businesses/${business.id}/branches` : null,
+  );
   const details = data?.details;
   const percent = (value: number) => format.number(value, { style: 'percent' });
 
   return (
     <Section title={t('title')}>
+      {branches.length > 1 && (
+        <select
+          aria-label={t('branch')}
+          value={branch}
+          onChange={(event) => setBranch(event.target.value)}
+          className={cn(controlClass, 'mb-3 max-w-md')}
+        >
+          <option value="">{t('allBranches')}</option>
+          {branches.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </select>
+      )}
       {isPro && (
         <div
           role="group"
@@ -77,8 +102,8 @@ export function Stats({ business }: { business: BusinessDetails }) {
 
       {isPro && range !== 'today' && (
         <>
-          <DailyWait key={range} path={path} range={range} />
-          <BusyHours path={path} range={range} />
+          <DailyWait key={query} path={path} query={query} />
+          <BusyHours path={path} query={query} />
         </>
       )}
       {details && details.platforms.length > 0 && range !== 'today' && (
@@ -94,14 +119,65 @@ export function Stats({ business }: { business: BusinessDetails }) {
         </Block>
       )}
       {isPro && (
-        <Link
-          href="/feedback"
-          className={buttonVariants({ variant: 'outline', className: 'mt-6 w-full sm:w-auto' })}
-        >
-          {t('feedback')}
-        </Link>
+        <>
+          <Team path={path} query={query} />
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Link href="/feedback" className={buttonVariants({ variant: 'outline' })}>
+              {t('feedback')}
+            </Link>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setFailure(null);
+                download(`${path}/export?${query}&locale=${locale}`, `dowr-${range}.csv`).catch(
+                  setFailure,
+                );
+              }}
+            >
+              {t('export')}
+            </Button>
+          </div>
+          <p className="text-muted mt-2 text-sm">{t('exportHint')}</p>
+          {failure !== null && <Alert kind="error">{errorText(failure)}</Alert>}
+        </>
       )}
     </Section>
+  );
+}
+
+function Team({ path, query }: { path: string; query: string }) {
+  const t = useTranslations('stats');
+  const { data = [] } = useApi<StaffStats[]>(`${path}/staff?${query}`);
+  if (data.length === 0) return null;
+  return (
+    <Block title={t('staff')}>
+      <table className="w-full max-w-xl text-start">
+        <thead className="text-muted text-sm">
+          <tr>
+            <th className="py-2 text-start font-normal">{t('person')}</th>
+            <th className="px-2 text-end font-normal">{t('servedShort')}</th>
+            <th className="px-2 text-end font-normal">{t('noShowShort')}</th>
+            <th className="text-end font-normal">{t('serviceTime')}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-border divide-y">
+          {data.map(({ id, name, served, noShows, serviceMinutes }) => (
+            <tr key={id}>
+              <th scope="row" className="py-2.5 text-start font-medium">
+                {name ?? t('automatic')}
+              </th>
+              <td className="px-2 text-end tabular-nums">{served}</td>
+              <td className="px-2 text-end tabular-nums">{noShows}</td>
+              <td className="text-end whitespace-nowrap tabular-nums">
+                {serviceMinutes === null
+                  ? '–'
+                  : t('minutes', { count: Math.round(serviceMinutes) })}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Block>
   );
 }
 
@@ -124,10 +200,10 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** One bar per day. Tapping works like hovering, because owners use a phone. */
-function DailyWait({ path, range }: { path: string; range: StatsRange }) {
+function DailyWait({ path, query }: { path: string; query: string }) {
   const t = useTranslations('stats');
   const format = useFormatter();
-  const { data } = useApi<StatsDay[]>(`${path}/wait-times?range=${range}`);
+  const { data } = useApi<StatsDay[]>(`${path}/wait-times?${query}`);
   const [picked, setPicked] = useState<number | null>(null);
   if (!data) return null;
   const measured = data.some(({ waitMinutes }) => waitMinutes !== null);
@@ -186,10 +262,10 @@ function DailyWait({ path, range }: { path: string; range: StatsRange }) {
 }
 
 /** A real table, shaded: darker means busier. The numbers are written, so colour is never alone. */
-function BusyHours({ path, range }: { path: string; range: StatsRange }) {
+function BusyHours({ path, query }: { path: string; query: string }) {
   const t = useTranslations('stats');
   const day = useTranslations('hours');
-  const { data } = useApi<StatsHour[]>(`${path}/heatmap?range=${range}`);
+  const { data } = useApi<StatsHour[]>(`${path}/heatmap?${query}`);
   if (!data) return null;
   if (data.length === 0) return null;
   const hours = data.map(({ hour }) => hour);

@@ -107,20 +107,20 @@
 ## Phase 6: Advanced Features
 **Goal:** Pro Ultimate has every promised feature. ✅ Module complete after this
 ### Tasks
-- [ ] Remote join + check-in at the door
-- [ ] Optional location check
-- [ ] WhatsApp notifications (credits)
-- [ ] Display: ding + voice AR/FR, promo slides
-- [ ] Transfer a ticket
-- [ ] Branches + migration of existing data
-- [ ] Statistics per staff member, CSV export
-- [ ] Remove branding
-- [ ] Update the pricing page with the new features
+- [x] Remote join + check-in at the door
+- [x] Optional location check
+- [ ] WhatsApp notifications (credits): built, no real message sent yet (needs a Meta account and 3 approved templates)
+- [x] Display: ding + voice AR/FR (EN too), promo pictures. Videos are not built
+- [x] Transfer a ticket
+- [x] Branches + migration of existing data
+- [x] Statistics per staff member, CSV export
+- [x] Remove branding
+- [x] Update the pricing page with the new features
 ### Acceptance criteria
-- [ ] Every row in PLAN.md §5 works
-- [ ] Existing businesses keep all their data after the branch migration (test)
-- [ ] A remote customer who doesn't check in in time loses the turn, as configured
-- [ ] Tests pass
+- [ ] Every row in PLAN.md §5 works (missing: real SMS and WhatsApp, Google / phone login, videos on the TV)
+- [x] Existing businesses keep all their data after the branch migration (test)
+- [x] A remote customer who doesn't check in in time loses the turn, as configured
+- [x] Tests pass
 
 ---
 

@@ -32,6 +32,8 @@ export default defineConfig({
       command: 'pnpm start',
       env: {
         PRO_PRICE_TND: '50',
+        SMS_ENABLED: '1',
+        WHATSAPP_ENABLED: '1',
         CONTACT_EMAIL: 'hello@dowr.test',
         CONTACT_WHATSAPP: '+216 20 000 000',
       },

@@ -15,6 +15,8 @@ import { Thanks } from './thanks';
 
 const RING_EVERY_MS = 3_000;
 const RINGS = 20;
+/** People who joined online see "Leave now" when the wait gets this short, in minutes. */
+const LEAVE_MINUTES = 20;
 
 type Action = 'coming' | 'delay' | 'cancel';
 const apply = (current: TicketDetails | undefined, _event: string, ticket: unknown) =>
@@ -53,7 +55,20 @@ export function TicketScreen({ token, initial }: { token: string; initial: Ticke
     setBusy(false);
   };
 
-  const { status, code, ahead } = ticket;
+  const { status, code, ahead, needsCheckIn } = ticket;
+  // Opened after a scan at the door: that is the check-in. Refused, silently, without a scan
+  useEffect(() => {
+    if (!needsCheckIn) return;
+    api(`${path}/check-in`, { method: 'POST' }).then(refresh, () => {});
+  }, [needsCheckIn, path, refresh]);
+
+  // Sent to another service: the names on the page change too. Tries again after every live update,
+  // because one that arrives during the request wins over its answer
+  const isOutdated = ticket.serviceId !== details.serviceId;
+  useEffect(() => {
+    if (isOutdated) void refresh();
+  }, [isOutdated, ticket, refresh]);
+
   useEffect(() => {
     const title = document.title;
     if (status === 'WAITING') document.title = t('tabWaiting', { count: ahead, code });
@@ -80,7 +95,9 @@ export function TicketScreen({ token, initial }: { token: string; initial: Ticke
   );
 
   if (status === 'CALLED') {
-    return <Called ticket={ticket} busy={busy} onComing={() => act('coming')} notices={notices} />;
+    return (
+      <Called details={details} busy={busy} onComing={() => act('coming')} notices={notices} />
+    );
   }
   if (status === 'WAITING') {
     return <Waiting token={token} details={details} busy={busy} act={act} notices={notices} />;
@@ -151,9 +168,21 @@ function Waiting({
         </p>
       </TicketCard>
 
+      {ticket.needsCheckIn && (
+        <div className="border-accent bg-accent/15 mt-5 rounded-lg border-s-4 px-4 py-3">
+          <p className="font-semibold">
+            {t(ticket.waitMinutes <= LEAVE_MINUTES || ticket.ahead <= 2 ? 'leaveNow' : 'notHere')}
+          </p>
+          <p>{t('notHereText')}</p>
+        </div>
+      )}
       <div className="mt-5 space-y-3">
         <PushButton token={token} pushKey={details.pushKey} />
-        {details.smsAlerts && <p className="font-medium">{push('sms')}</p>}
+        {details.messages && (
+          <p className="font-medium">
+            {push(details.messages === 'WHATSAPP' ? 'whatsapp' : 'sms')}
+          </p>
+        )}
         <SoundButton />
       </div>
       {waitingMessage && (
@@ -240,18 +269,18 @@ function SoundButton() {
 }
 
 function Called({
-  ticket,
+  details,
   busy,
   onComing,
   notices,
 }: {
-  ticket: TicketView;
+  details: TicketDetails;
   busy: boolean;
   onComing: () => void;
   notices: React.ReactNode;
 }) {
   const t = useTranslations('ticket');
-  const { calledAt, comingAt, code, counter } = ticket;
+  const { calledAt, comingAt, code, counter, needsCheckIn } = details.ticket;
 
   // Rings until the customer answers. Being called again rings again.
   useEffect(() => {
@@ -279,6 +308,9 @@ function Called({
           <bdi>{code}</bdi>
         </p>
         {counter && <p className="text-2xl font-semibold">{t('goTo', { counter })}</p>}
+        {needsCheckIn && (
+          <p className="text-xl font-semibold">{t('scanSoon', { count: details.checkInMin })}</p>
+        )}
       </div>
       <div className="mx-auto w-full max-w-md">
         {comingAt ? (

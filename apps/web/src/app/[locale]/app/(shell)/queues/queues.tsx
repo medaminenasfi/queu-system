@@ -66,7 +66,7 @@ export function Queues() {
           </ul>
         )}
         {isFirst || adding ? (
-          <CreateQueue business={business} path={path} isFirst={isFirst} />
+          <CreateQueue business={business} path={path} setup={data} />
         ) : hasRoom(business.plan, 'queues', data.queues.length) ? (
           <Button variant="outline" onClick={() => setAdding(true)}>
             {t('add')}
@@ -83,11 +83,11 @@ export function Queues() {
 function CreateQueue({
   business,
   path,
-  isFirst,
+  setup: { queues, branches },
 }: {
   business: BusinessDetails;
   path: string;
-  isFirst: boolean;
+  setup: QueueSetup;
 }) {
   const t = useTranslations('queues');
   const router = useRouter();
@@ -97,6 +97,7 @@ function CreateQueue({
       name: {},
       services: [{ name: {}, avgMinutes: 15 }],
       counterLabel: t('firstCounter'),
+      branchId: branches[0]?.id,
     },
     async (body) => {
       const queue = await api<QueueSettings>(path, { method: 'POST', body });
@@ -104,7 +105,7 @@ function CreateQueue({
     },
   );
   return (
-    <Section title={t(isFirst ? 'createFirst' : 'add')}>
+    <Section title={t(queues.length === 0 ? 'createFirst' : 'add')}>
       <form method="post" noValidate onSubmit={submit} className="max-w-md space-y-5">
         <LocalizedFields
           form={form}
@@ -129,6 +130,15 @@ function CreateQueue({
           min={1}
           max={480}
         />
+        {branches.length > 1 && (
+          <Field form={form} name="branchId" label={t('branch')}>
+            {branches.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </Field>
+        )}
         <FormFooter form={form}>{t('create')}</FormFooter>
       </form>
     </Section>

@@ -37,9 +37,11 @@ export function PublicShell({
       </header>
       <div className="flex flex-1 flex-col">{children}</div>
       <footer className="text-muted mt-8 flex justify-center gap-6 text-sm">
-        <Link href="/" prefetch={false} className="py-2">
-          {t('by')}
-        </Link>
+        {business.branding && (
+          <Link href="/" prefetch={false} className="py-2">
+            {t('by')}
+          </Link>
+        )}
         <Link href="/privacy" prefetch={false} className="py-2">
           {t('privacy')}
         </Link>

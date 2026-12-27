@@ -17,7 +17,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { type CounterSettings, localize, noteSchema, type StaffTicket } from '@dowr/shared';
+import { localize, noteSchema, type QueueSetup, type StaffTicket } from '@dowr/shared';
 import { GripVertical } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -25,15 +25,17 @@ import { Button } from '@/components/ui/button';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
 import { cn } from '@/lib/cn';
 import type { Run } from './counter-card';
+import { TransferForm } from './transfer-form';
 
 interface Props {
   title: string;
   empty?: string;
   tickets: StaffTicket[];
-  counters: CounterSettings[];
+  setup: QueueSetup;
   canWriteNotes: boolean;
   busy: boolean;
   run: Run;
+  canTransfer?: boolean;
   /** People can be dragged to another place. */
   canReorder?: boolean;
   /** Shows "Call again", for people who missed their turn. */
@@ -105,7 +107,8 @@ export function TicketList({ title, empty, tickets: line, ...props }: Props) {
 
 function TicketRow({
   ticket,
-  counters,
+  setup,
+  canTransfer,
   canWriteNotes,
   busy,
   run,
@@ -117,7 +120,7 @@ function TicketRow({
   const locale = useLocale();
   const format = useFormatter();
   const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-  const person = counters.find(({ id }) => id === ticket.preferredCounterId);
+  const person = setup.counters.find(({ id }) => id === ticket.preferredCounterId);
   const details = [
     localize(ticket.service, locale),
     person && t('wants', { name: person.label }),
@@ -138,6 +141,15 @@ function TicketRow({
     transition,
     isDragging,
   } = useSortable({ id: ticket.id });
+
+  const hasDetails =
+    ticket.phone ||
+    ticket.answer ||
+    ticket.note ||
+    canWriteNotes ||
+    canReorder ||
+    canTransfer ||
+    (ticket.needsCheckIn && !recallTo);
 
   return (
     <li
@@ -168,6 +180,7 @@ function TicketRow({
             )}
             {ticket.customerName ?? t('noName')}
           </p>
+          {ticket.needsCheckIn && <p className="text-sm font-medium">{t('notHere')}</p>}
           <p className="text-muted text-sm">
             {details.map((detail, index) => (
               <span key={index}>
@@ -187,7 +200,7 @@ function TicketRow({
           </Button>
         )}
       </div>
-      {(ticket.phone || ticket.answer || ticket.note || canWriteNotes || canReorder) && (
+      {hasDetails && (
         <details className="mt-1">
           <summary className="text-primary min-h-9 cursor-pointer py-1.5 text-sm">
             {ticket.note ?? t('details')}
@@ -198,6 +211,16 @@ function TicketRow({
               <a href={`tel:${ticket.phone}`} className="text-primary block py-1 underline">
                 <bdi dir="ltr">{ticket.phone}</bdi>
               </a>
+            )}
+            {ticket.needsCheckIn && !recallTo && (
+              <Button
+                variant="outline"
+                disabled={busy}
+                className="w-full sm:me-3 sm:w-auto"
+                onClick={() => run(`/tickets/${ticket.id}/check-in`)}
+              >
+                {t('isHere')}
+              </Button>
             )}
             {canReorder && (
               <Button
@@ -211,6 +234,7 @@ function TicketRow({
                 {t(ticket.isPriority ? 'removePriority' : 'givePriority')}
               </Button>
             )}
+            {canTransfer && <TransferForm ticketId={ticket.id} setup={setup} run={run} />}
             {canWriteNotes && <NoteForm ticket={ticket} run={run} />}
           </div>
         </details>

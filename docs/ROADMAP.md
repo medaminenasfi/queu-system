@@ -14,7 +14,7 @@
 | 7 | 01-queue | 4 | Display, statistics & 🚀 launch | #6 | 🟨 |
 | 8 | 01-queue | 5 | SMS & smarter queues | #7 | 🟨 |
 | 9 | 00-core | 4 | Payments & more logins | #8 | ⬜ |
-| 10 | 01-queue | 6 | Advanced features | #8 | ⬜ |
+| 10 | 01-queue | 6 | Advanced features | #8 | 🟨 |
 
 **Progress:** 2 / 10 phases ✅ (#1 waits for a private GitHub repository, #3 for a server and a domain)
 

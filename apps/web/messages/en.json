@@ -47,7 +47,8 @@
     "display": "Screen",
     "pricing": "Pricing",
     "privacy": "Privacy",
-    "terms": "Terms of use"
+    "terms": "Terms of use",
+    "branches": "Branches"
   },
   "notFound": {
     "title": "Page not found",
@@ -87,7 +88,8 @@
     "queues": "Queues",
     "settings": "Settings",
     "subscription": "Subscription",
-    "feedback": "Private feedback"
+    "feedback": "Private feedback",
+    "branches": "Branches"
   },
   "dashboard": {
     "hello": "Hello {name}",
@@ -207,7 +209,13 @@
     "BAD_TARGET": "This queue no longer exists.",
     "DISPLAY_REVOKED": "This screen link no longer works.",
     "ALREADY_SENT": "You already sent feedback for this visit.",
-    "NOT_ENOUGH_CREDITS": "The balance cannot go below zero."
+    "NOT_ENOUGH_CREDITS": "The balance cannot go below zero.",
+    "LOCATION_REQUIRED": "Allow location in your browser, then try again.",
+    "TOO_FAR": "You seem too far away. Come closer to the entrance, then try again.",
+    "NO_LOCATION": "First set the location of the branch, in Settings > Branches.",
+    "BRANCH_IN_USE": "Move the queues of this branch first.",
+    "LAST_BRANCH": "At least one branch must stay.",
+    "TOO_MANY_SLIDES": "Delete a picture first."
   },
   "plan": {
     "title": "Your plan",
@@ -268,7 +276,7 @@
     "noHistory": "No changes.",
     "denied": "This account is not a Dowr administrator.",
     "logout": "Log out",
-    "credits": "SMS credits to add",
+    "credits": "Message credits to add",
     "creditsHint": "Balance: {count}. A negative number corrects a mistake.",
     "addCredits": "Add the credits",
     "creditsAdded": "Credits updated.",
@@ -301,7 +309,11 @@
     "tryAgain": "Check again",
     "hours": "Opening hours",
     "privacyLink": "Learn more",
-    "phoneSms": "You will get an SMS when your turn is close."
+    "phoneSms": "You will get an SMS when your turn is close.",
+    "remoteTitle": "You are joining online",
+    "remoteText": "When you arrive, scan the code at the door. You have {count, plural, one {# minute} other {# minutes}} after the call, or you lose your turn.",
+    "location": "Your phone will ask for your location, to check that you are here. It is checked once, then forgotten.",
+    "phoneWhatsapp": "You will get a WhatsApp message when your turn is close."
   },
   "wait": {
     "soon": "any moment now",
@@ -339,14 +351,19 @@
     "EXPIRED": "The day is over",
     "EXPIREDText": "This number is no longer valid. Scan the code on your next visit.",
     "tabWaiting": "{count} before you · {code}",
-    "tabCalled": "Your turn! · {code}"
+    "tabCalled": "Your turn! · {code}",
+    "notHere": "You are not here yet",
+    "notHereText": "When you arrive, scan the code at the door.",
+    "leaveNow": "Leave now",
+    "scanSoon": "Scan the code at the door within {count, plural, one {# minute} other {# minutes}}, or you lose your turn."
   },
   "settings": {
     "business": "Name, address, logo, colour and hours",
     "team": "Invite people and choose their role",
     "profile": "Your name, your password, log out",
     "subscription": "Your plan, its limits and Pro Ultimate",
-    "feedback": "What your customers write to you"
+    "feedback": "What your customers write to you",
+    "branches": "Address, location and hours of each branch"
   },
   "console": {
     "title": "Console",
@@ -391,7 +408,15 @@
     "givePriority": "Give priority",
     "removePriority": "Remove priority",
     "drag": "Move number {code}",
-    "dragHelp": "Press Space, move with the arrow keys, then press Space again."
+    "dragHelp": "Press Space, move with the arrow keys, then press Space again.",
+    "notHere": "Not here yet",
+    "isHere": "Is here",
+    "transfer": "Send to another service",
+    "transferTo": "Service",
+    "transferCounter": "Counter (optional)",
+    "anyCounter": "Any",
+    "transferHint": "The person keeps their order of arrival. In another queue they get a new number.",
+    "send": "Send"
   },
   "queues": {
     "title": "Queues",
@@ -439,7 +464,20 @@
     "smsTitle": "SMS alerts",
     "smsHint": "One SMS costs one credit. It is only sent when the customer left a phone number and got no free notification.",
     "smsAlmost": "SMS when 2 people are left ahead",
-    "smsCalled": "SMS when it is their turn"
+    "smsCalled": "SMS when it is their turn",
+    "useWhatsapp": "Try WhatsApp first",
+    "useWhatsappHint": "A WhatsApp message costs one credit too.",
+    "remoteTitle": "Joining online",
+    "allowRemote": "Accept customers who are not here yet",
+    "allowRemoteHint": "Share the link on Instagram, Google Maps or WhatsApp.",
+    "checkInMin": "Minutes to arrive after the call",
+    "checkInHint": "Without a scan at the door in this time, the customer loses their turn.",
+    "maxDistance": "Maximum distance to join (metres)",
+    "maxDistanceHint": "Empty: no check. For example 200. Has no effect when joining online is on.",
+    "setLocation": "Set the location of the branch",
+    "voices": "Read calls out loud on the TV",
+    "voicesHint": "Turn the sound on at the TV. The available languages depend on the device.",
+    "branch": "Branch"
   },
   "counters": {
     "title": "Counters",
@@ -467,7 +505,8 @@
     "iphone1": "In Safari, tap Share, then \"Add to Home Screen\".",
     "iphone2": "Open Dowr from the Home Screen.",
     "iphone3": "Tap \"Alert me even if the page is closed\".",
-    "sms": "You will also get an SMS."
+    "sms": "You will also get an SMS.",
+    "whatsapp": "You will also get a WhatsApp message."
   },
   "footer": {
     "by": "Powered by Dowr",
@@ -497,15 +536,19 @@
     "today": "Customers served today",
     "unlimited": "Unlimited queues, services, counters, team and numbers",
     "push": "Alerts even when the page is closed",
-    "tv": "TV screen for the waiting room",
-    "stats": "Statistics: waits, busy hours, missed turns",
+    "tv": "TV screen with spoken calls and your pictures",
+    "stats": "Statistics by day and by person, Excel export",
     "thanks": "Google review and private feedback after the visit",
     "choose": "Customers choose their person and can ask for more time",
-    "colors": "Your colours, your questions, your messages",
+    "colors": "Your colours, questions and messages, without the Dowr name",
     "control": "Maximum size, automatic closing, notes",
     "noStop": "When Pro Ultimate ends, you go back to the Free plan. Nothing is deleted.",
     "order": "Priority customers and a line you can reorder",
-    "sms": "SMS alerts, with credits"
+    "sms": "SMS alerts, with credits",
+    "remote": "Joining online, with check-in at the door",
+    "transfer": "Transfer to another service or counter",
+    "branches": "Several branches in one account",
+    "whatsapp": "WhatsApp alerts, with credits"
   },
   "subscription": {
     "current": "Your plan",
@@ -523,7 +566,8 @@
     "whatsapp": "Message us on WhatsApp",
     "email": "Send an email",
     "message": "Hello, I would like Pro Ultimate for {business}.",
-    "see": "See Pro Ultimate"
+    "see": "See Pro Ultimate",
+    "branches": "Branches"
   },
   "stats": {
     "title": "Your activity",
@@ -550,7 +594,17 @@
     "ANDROID": "Android",
     "OTHER": "Other",
     "upgrade": "Average wait, busy hours and missed turns are part of Pro Ultimate.",
-    "feedback": "Read private feedback"
+    "feedback": "Read private feedback",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "staff": "By person",
+    "person": "Person",
+    "servedShort": "Served",
+    "noShowShort": "Missed",
+    "serviceTime": "Time",
+    "automatic": "Automatic call",
+    "export": "Download (CSV)",
+    "exportHint": "Opens in Excel. Without names or phone numbers."
   },
   "feedback": {
     "intro": "All feedback, unsorted. Customers are not named, and their messages are erased after 30 days.",
@@ -577,7 +631,8 @@
     "colorHint": "For the pages your customers see. Choose a colour that is dark enough.",
     "review": "Google review link",
     "reviewHint": "In Google Maps, open your profile, then \"Ask for reviews\". Every served customer will see it.",
-    "upgrade": "Your colour and reviews after the visit are part of Pro Ultimate."
+    "upgrade": "Your colour and reviews after the visit are part of Pro Ultimate.",
+    "hideBranding": "Hide “Powered by Dowr”"
   },
   "tv": {
     "title": "TV screen",
@@ -589,7 +644,12 @@
     "here": "Open on this device",
     "connected": "A screen link is active.",
     "remove": "Disconnect the screens",
-    "upgrade": "The TV screen is part of Pro Ultimate."
+    "upgrade": "The TV screen is part of Pro Ultimate.",
+    "slides": "Pictures on the TV",
+    "slidesText": "Offers, opening hours, advice: they rotate next to the numbers. 10 pictures at most.",
+    "addSlide": "Add a picture",
+    "removeSlide": "Delete picture {number}",
+    "slide": "Picture {number}"
   },
   "display": {
     "next": "Next",
@@ -598,20 +658,40 @@
     "CLOSED": "Closed",
     "reconnecting": "Reconnecting…",
     "openAgain": "Open the link created in the queue settings again.",
-    "upgrade": "This screen needs Pro Ultimate."
+    "upgrade": "This screen needs Pro Ultimate.",
+    "soundOn": "Turn sound on",
+    "noVoice": "No voice on this device: {languages}"
   },
   "credits": {
-    "title": "SMS credits",
+    "title": "Message credits",
     "balance": "{count, plural, =0 {No credits} one {# credit} other {# credits}}",
-    "text": "One credit sends one SMS. Turn SMS on in the settings of each queue.",
-    "unavailable": "SMS are not available yet.",
-    "low": "You have few SMS credits left ({count}). Without credits, your customers stop getting SMS.",
+    "text": "One credit sends one SMS or WhatsApp message. Turn alerts on in the settings of each queue.",
+    "unavailable": "SMS and WhatsApp are not available yet.",
+    "low": "You have few message credits left ({count}). Without credits, your customers stop getting messages.",
     "seeCredits": "See credits",
     "history": "History",
     "PACK": "Pack bought",
     "CORRECTION": "Correction",
     "SMS": "SMS sent",
-    "REFUND": "Given back: SMS not sent",
-    "askSms": "Hello, I would like an SMS pack for {business}."
+    "REFUND": "Given back: message not sent",
+    "askSms": "Hello, I would like a pack of message credits for {business}.",
+    "WHATSAPP": "WhatsApp message sent"
+  },
+  "branches": {
+    "text": "Every queue belongs to a branch.",
+    "name": "Name",
+    "address": "Address",
+    "addressHint": "Empty: the address of the business.",
+    "add": "Add a branch",
+    "edit": "Edit",
+    "remove": "Delete",
+    "queues": "{count, plural, =0 {No queues} one {# queue} other {# queues}}",
+    "location": "Location",
+    "locationText": "Needed to check that customers are here. Do it at the branch, with your phone.",
+    "useMine": "Use my current location",
+    "seeMap": "See on the map",
+    "forget": "Clear the location",
+    "sameHours": "Same hours as the business",
+    "upgrade": "The Free plan includes one branch. Pro Ultimate has no limit."
   }
 }

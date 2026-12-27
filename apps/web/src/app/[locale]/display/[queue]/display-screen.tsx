@@ -1,12 +1,15 @@
 'use client';
 
 import { type DisplayDetails, type DisplayState, localize } from '@dowr/shared';
-import { WifiOff } from 'lucide-react';
+import { Volume2, WifiOff } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { LOCALE_NAMES } from '@/components/locale-switcher';
 import { useErrorText } from '@/components/ui/form';
 import type { ApiError } from '@/lib/api';
+import { chime, isSoundOn, unlockSound } from '@/lib/chime';
 import { cn } from '@/lib/cn';
+import { announce, missingVoices } from '@/lib/speak';
 import { useApi } from '@/lib/use-api';
 import { useLive } from '@/lib/use-live';
 import { DisplayMessage } from '../display-message';
@@ -14,6 +17,9 @@ import { DisplayMessage } from '../display-message';
 const HIGHLIGHT_MS = 15_000;
 const REFRESH_MS = 60_000;
 const RETRY_MS = 10_000;
+const SLIDE_MS = 12_000;
+const NOTICE_MS = 10_000;
+const CHIME_MS = 1_300;
 
 const apply = (current: DisplayDetails | undefined, _event: string, display: unknown) =>
   current && { ...current, display: display as DisplayState };
@@ -74,14 +80,15 @@ function LiveDisplay({
 
   if (error && [401, 403].includes(error.status)) return <Problem error={error} />;
 
-  const { counters, next, state, business } = display;
+  const { counters, next, state, business, slides } = display;
   const columns =
     counters.length === 4 ? 2 : Math.min(Math.max(counters.length, 1), counters.length > 9 ? 4 : 3);
   const rows = Math.max(1, Math.ceil(counters.length / columns));
   const longest = Math.max(2, ...counters.map(({ code }) => code?.length ?? 0));
   // As large as the screen allows, whatever the number of counters
-  const codeSize = `min(${36 / rows}vh, ${110 / columns / longest}vw)`;
-  const labelSize = `min(${9 / rows + 1}vh, ${9 / columns + 1}vw)`;
+  const share = slides.length > 0 ? 0.55 : 1;
+  const codeSize = `min(${36 / rows}vh, ${(110 * share) / columns / longest}vw)`;
+  const labelSize = `min(${9 / rows + 1}vh, ${(9 * share) / columns + 1}vw)`;
 
   return (
     <main className="bg-foreground flex h-dvh flex-col gap-[2vh] overflow-hidden p-[2.5vh] text-white">
@@ -97,31 +104,34 @@ function LiveDisplay({
         <h1 className="truncate">{localize(display.name, locale)}</h1>
       </header>
 
-      <ul
-        aria-live="polite"
-        className="grid min-h-0 flex-1 gap-[2vh]"
-        style={{
-          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-          gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-        }}
-      >
-        {counters.map(({ id, label, code }) => (
-          <li
-            key={id}
-            className={cn(
-              'flex flex-col items-center justify-center overflow-hidden rounded-2xl text-center transition-colors duration-500',
-              fresh.has(id) ? 'bg-accent text-foreground' : 'bg-white/10',
-            )}
-          >
-            <span className="max-w-full truncate px-4" style={{ fontSize: labelSize }}>
-              <bdi>{label}</bdi>
-            </span>
-            <span className="leading-none font-bold tabular-nums" style={{ fontSize: codeSize }}>
-              <bdi>{code ?? '–'}</bdi>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div className="flex min-h-0 flex-1 gap-[2vh]">
+        <ul
+          aria-live="polite"
+          className="grid min-h-0 flex-1 gap-[2vh]"
+          style={{
+            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+          }}
+        >
+          {counters.map(({ id, label, code }) => (
+            <li
+              key={id}
+              className={cn(
+                'flex flex-col items-center justify-center overflow-hidden rounded-2xl text-center transition-colors duration-500',
+                fresh.has(id) ? 'bg-accent text-foreground' : 'bg-white/10',
+              )}
+            >
+              <span className="max-w-full truncate px-4" style={{ fontSize: labelSize }}>
+                <bdi>{label}</bdi>
+              </span>
+              <span className="leading-none font-bold tabular-nums" style={{ fontSize: codeSize }}>
+                <bdi>{code ?? '–'}</bdi>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {slides.length > 0 && <Slides urls={slides} />}
+      </div>
 
       <footer className="flex items-center justify-between gap-6 text-[min(4.5vh,5vw)]">
         {next.length > 0 ? (
@@ -144,10 +154,89 @@ function LiveDisplay({
               {t('reconnecting')}
             </span>
           )}
-          <span>Dowr</span>
+          <Sound display={display} />
+          {business.branding && <span>Dowr</span>}
         </p>
       </footer>
     </main>
+  );
+}
+
+/** One picture at a time, next to the numbers. */
+function Slides({ urls }: { urls: string[] }) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setIndex((value) => value + 1), SLIDE_MS);
+    return () => clearInterval(timer);
+  }, []);
+  const shown = index % urls.length;
+  return (
+    <div aria-hidden className="relative w-[43%] overflow-hidden rounded-2xl bg-white/10">
+      {urls.map((url, position) => (
+        <img
+          key={url}
+          src={url}
+          alt=""
+          className={cn(
+            'absolute inset-0 size-full object-contain transition-opacity duration-700',
+            position === shown ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Rings, then reads the number out. Browsers want a click first, after every start of the TV. */
+function Sound({ display }: { display: DisplayState }) {
+  const t = useTranslations('display');
+  const [on, setOn] = useState(false);
+  const [missing, setMissing] = useState('');
+  const { counters, voices } = display;
+  const known = useRef(new Map(counters.map(({ id, calledAt }) => [id, calledAt])));
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const later = (work: () => void, delay: number) => {
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      work();
+    }, delay);
+    timers.current.add(timer);
+  };
+
+  useEffect(() => {
+    const before = known.current;
+    known.current = new Map(counters.map(({ id, calledAt }) => [id, calledAt]));
+    const called = counters.filter(({ id, calledAt }) => calledAt && before.get(id) !== calledAt);
+    if (called.length === 0 || !isSoundOn()) return;
+    chime();
+    later(() => called.forEach(({ code, label }) => announce(code!, label, voices)), CHIME_MS);
+  }, [counters, voices]);
+  useEffect(() => {
+    const running = timers.current;
+    // Some browsers load their voices only after the first question
+    missingVoices(['fr']);
+    return () => running.forEach(clearTimeout);
+  }, []);
+
+  const start = async () => {
+    setOn(await unlockSound());
+    chime();
+    const names = missingVoices(voices).map((locale) => LOCALE_NAMES[locale]);
+    setMissing(names.join(', '));
+    later(() => setMissing(''), NOTICE_MS);
+  };
+  if (missing) return <span role="status">{t('noVoice', { languages: missing })}</span>;
+  if (on) return <Volume2 aria-hidden className="size-[1em]" />;
+  return (
+    <button
+      type="button"
+      autoFocus
+      onClick={start}
+      className="bg-accent text-foreground flex items-center gap-2 rounded-lg px-4 py-1 font-semibold"
+    >
+      <Volume2 aria-hidden className="size-[1em]" />
+      {t('soundOn')}
+    </button>
   );
 }
 

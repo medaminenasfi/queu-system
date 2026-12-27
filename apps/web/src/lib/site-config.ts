@@ -8,6 +8,9 @@ export interface SiteConfig {
   email: string | null;
   /** Digits only, with the country code. */
   whatsapp: string | null;
+  /** Dowr is connected to a service that sends these messages. */
+  sms: boolean;
+  whatsappAlerts: boolean;
   /** Who runs the service, for the legal pages. */
   operator: string;
 }
@@ -19,6 +22,8 @@ export async function siteConfig(): Promise<SiteConfig> {
     proPrice: price > 0 ? price : null,
     email: process.env.CONTACT_EMAIL || null,
     whatsapp: process.env.CONTACT_WHATSAPP?.replace(/\D/g, '') || null,
+    sms: Boolean(process.env.SMS_ENABLED),
+    whatsappAlerts: Boolean(process.env.WHATSAPP_ENABLED),
     operator: process.env.OPERATOR_NAME || 'Dowr',
   };
 }

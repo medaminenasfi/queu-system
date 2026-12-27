@@ -109,8 +109,13 @@ export async function openShop(browser: Browser, name: string, services = [{ fr:
   const owner = await visitor(browser);
   const email = newEmail();
   await signUp(owner, email, name);
-  const me = await call<{ memberships: { business: { id: string } }[] }>(owner, 'GET', '/me');
-  const businessId = me.memberships[0]!.business.id;
+  const me = await call<{ memberships: { business: { id: string; slug: string } }[] }>(
+    owner,
+    'GET',
+    '/me',
+  );
+  // The test database keeps earlier runs, so the slug is not always the name
+  const { id: businessId, slug } = me.memberships[0]!.business;
   const base = `/businesses/${businessId}`;
   const queue = await call<{ id: string; counterIds: string[] }>(owner, 'POST', `${base}/queues`, {
     name: { fr: 'Coiffure', ar: 'حلاقة', en: 'Haircuts' },
@@ -125,13 +130,13 @@ export async function openShop(browser: Browser, name: string, services = [{ fr:
   });
   const callNext = () =>
     call(owner, 'POST', `/queues/${queue.id}/call-next`, { counterId: queue.counterIds[0] });
-  return { owner, email, businessId, queue, scanUrl: code.url, callNext };
+  return { owner, email, businessId, slug, queue, scanUrl: code.url, callNext };
 }
 
 export async function openSetting(
   page: Page,
   text: typeof en,
-  item: 'business' | 'team' | 'profile' | 'subscription' | 'feedback',
+  item: 'business' | 'team' | 'profile' | 'subscription' | 'feedback' | 'branches',
 ) {
   await page.getByRole('link', { name: text.nav.settings }).click();
   await page.getByRole('link', { name: text.settings[item] }).click();

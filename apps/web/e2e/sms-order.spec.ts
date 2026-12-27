@@ -85,7 +85,7 @@ test('the owner buys credits, and a customer gets an SMS', async ({ browser }) =
   );
 
   await owner.goto(`${APP}/en`);
-  await expect(owner.getByText(/few SMS credits left \(9\)/)).toBeVisible();
+  await expect(owner.getByText(/few message credits left \(9\)/)).toBeVisible();
   await openSetting(owner, en, 'subscription');
   await expect(owner.getByText('9 credits')).toBeVisible();
   await owner.getByText(en.credits.history).click();

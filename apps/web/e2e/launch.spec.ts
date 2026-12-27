@@ -89,7 +89,8 @@ test('after the visit: review and private feedback, then statistics for the owne
   await owner.goto(`${APP}/en`);
   await owner.getByRole('button', { name: en.stats['7d'] }).click();
   await expect(owner.getByRole('definition').first()).toHaveText('1');
-  await expect(owner.getByRole('cell', { name: '1', exact: true })).toHaveCount(1);
+  const hours = owner.getByRole('table').first();
+  await expect(hours.getByRole('cell', { name: '1', exact: true })).toHaveCount(1);
   await expectNoOverflow(owner);
   await owner.getByRole('link', { name: en.stats.feedback }).click();
   await expect(owner.getByText('Too long a wait')).toBeVisible();

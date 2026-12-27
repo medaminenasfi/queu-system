@@ -7,6 +7,7 @@ import { Field, FormFooter, useAppForm } from '@/components/ui/form';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { unlockSound } from '@/lib/chime';
+import { currentPosition } from '@/lib/position';
 
 export function JoinForm({ queue }: { queue: PublicQueue }) {
   const t = useTranslations('join');
@@ -25,9 +26,10 @@ export function JoinForm({ queue }: { queue: PublicQueue }) {
       locale,
     },
     async (values) => {
+      const location = queue.needsLocation ? await currentPosition() : null;
       const { publicToken } = await api<{ publicToken: string }>(`/public/queue/${queue.id}/join`, {
         method: 'POST',
-        body: values,
+        body: { ...values, location },
       });
       router.replace(`/ticket/${publicToken}`);
     },
@@ -86,7 +88,13 @@ export function JoinForm({ queue }: { queue: PublicQueue }) {
         form={form}
         name="phone"
         label={t(queue.phoneRequired ? 'phoneRequired' : 'phone')}
-        hint={t(queue.smsAlerts ? 'phoneSms' : 'phoneHint')}
+        hint={t(
+          queue.messages === 'WHATSAPP'
+            ? 'phoneWhatsapp'
+            : queue.messages
+              ? 'phoneSms'
+              : 'phoneHint',
+        )}
         type="tel"
         autoComplete="tel"
         dir="ltr"
@@ -99,6 +107,7 @@ export function JoinForm({ queue }: { queue: PublicQueue }) {
           hint={t('answer')}
         />
       )}
+      {queue.needsLocation && <p className="text-muted text-sm">{t('location')}</p>}
       <FormFooter form={form}>{t('submit')}</FormFooter>
       <p className="text-muted text-sm">
         {t('privacy')} <LegalLink href="/privacy">{t('privacyLink')}</LegalLink>

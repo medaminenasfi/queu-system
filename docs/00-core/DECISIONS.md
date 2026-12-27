@@ -139,6 +139,20 @@
 - **Consequences:** a phone that accepts a push but shows nothing gets no SMS
 - **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
 
+### ADR-019 · Joining online, branches and TV details
+- **Date:** 2026-12-27
+- **Decision:**
+  1. Someone who joined online has `checkInMin` minutes (5 by default) after the call to scan the code at the door. Then the usual no-show rule applies
+  2. A transfer to another queue gives a new number at the end of that line, and the wait is counted again from there
+  3. The visitor's location is compared once and never stored
+  4. Every business has at least one branch; existing queues moved to it
+  5. The CSV has no names, phones, notes or answers
+  6. WhatsApp is tried before SMS when the owner chooses it. "Accepted by Meta" counts as sent, because delivery reports are not read
+  7. The TV shows pictures only. The voice comes from the TV's own browser
+- **Why:** (2) numbers are unique per queue and day. (3) and (5) minimal personal data. (7) videos need much more storage and bandwidth on one server
+- **Consequences:** a number without WhatsApp can cost a credit and receive nothing. A TV without an Arabic voice stays silent in Arabic, and the screen says so
+- **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
+
 <!-- Template
 ### ADR-XXX · Title
 - **Date:**

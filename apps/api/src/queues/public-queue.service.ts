@@ -25,7 +25,6 @@ import { toPublicBusiness } from '../entry-points/entry-points.service.js';
 import { JoinSessionService } from '../entry-points/join-session.service.js';
 import type { Branch, Business, Queue } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { needsCheckIn } from './check-in.js';
 import { estimateLine } from './estimate.js';
 import { AlertsService } from './alerts.service.js';
 import { LineService } from './line.service.js';
@@ -102,7 +101,6 @@ export class PublicQueueService {
       checkInMin: !isHere && takesRemote(queue) ? queue.checkInMin : null,
       needsLocation: isHere && checkedPlace(queue) !== null,
       myTicket: mine?.publicToken ?? null,
-      canCheckIn: isHere && mine !== null && needsCheckIn(mine),
     };
   }
 
@@ -154,6 +152,7 @@ export class PublicQueueService {
     const plan = effectivePlan(queue.business);
     return {
       ticket: view,
+      serviceId: ticket.serviceId,
       business: toPublicBusiness(queue.business),
       queueName: queue.name as LocalizedText,
       service: ticket.service.name as LocalizedText,

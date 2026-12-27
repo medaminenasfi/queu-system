@@ -12,7 +12,7 @@ import { PlanSummary } from '../business/plan-summary';
 import { ContactButtons } from './contact-buttons';
 import { Credits } from './credits';
 
-const LIMITS = ['queues', 'services', 'counters', 'members', 'ticketsPerDay'] as const;
+const LIMITS = ['queues', 'services', 'counters', 'members', 'branches', 'ticketsPerDay'] as const;
 
 export function Subscription({ config }: { config: SiteConfig }) {
   const nav = useTranslations('nav');
@@ -65,7 +65,7 @@ function Offer({ business, config }: { business: BusinessDetails; config: SiteCo
     <Section title={t(renews ? 'renew' : 'upgrade')}>
       <div className="space-y-5">
         <ProPrice price={config.proPrice} />
-        {!renews && <PlanFeatures plan="PRO" />}
+        {!renews && <PlanFeatures plan="PRO" config={config} />}
         <p className="text-muted max-w-prose">{t('how')}</p>
         <ContactButtons config={config} text={t('message', { business: business.name })} />
       </div>

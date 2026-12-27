@@ -1,10 +1,11 @@
 'use client';
 
-import { type LiveQueue, localize, type StaffTicket } from '@dowr/shared';
+import { type LiveQueue, localize, type QueueSetup, type StaffTicket } from '@dowr/shared';
 import { BellRing } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { TransferForm } from './transfer-form';
 
 export type Run = (path: string, body?: object, method?: 'POST' | 'PATCH') => Promise<void>;
 type Counter = LiveQueue['counters'][number];
@@ -17,6 +18,7 @@ export function CounterCard({
   next,
   waiting,
   clockOffset,
+  setup,
   busy,
   run,
   onChoose,
@@ -27,6 +29,8 @@ export function CounterCard({
   next: StaffTicket | undefined;
   waiting: number;
   clockOffset: number;
+  /** Null: the plan doesn't include transfers. */
+  setup: QueueSetup | null;
   busy: boolean;
   run: Run;
   onChoose: (counterId: string) => void;
@@ -76,6 +80,7 @@ export function CounterCard({
           </p>
           <p className="mt-2 text-lg font-medium">{current.customerName ?? t('noName')}</p>
           <p className="text-muted">{localize(current.service, locale)}</p>
+          {current.needsCheckIn && <p className="mt-1 font-medium">{t('notHere')}</p>}
           {current.answer && <p className="mt-1">{current.answer}</p>}
           {current.note && <p className="mt-1 italic">{current.note}</p>}
           {current.status === 'CALLED' && current.noShowAt && (
@@ -124,6 +129,9 @@ export function CounterCard({
             </Button>
           )}
         </div>
+      )}
+      {current && setup && (
+        <TransferForm key={current.id} ticketId={current.id} setup={setup} run={run} />
       )}
       {current?.status === 'CALLED' && waiting > 0 && (
         <p className="text-muted mt-3 text-sm">{t('waiting', { count: waiting })}</p>

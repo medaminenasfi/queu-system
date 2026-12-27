@@ -13,7 +13,7 @@ export default async function PricingPage(props: PageProps<'/[locale]/pricing'>)
   await prepareLocale(props);
   const t = await getTranslations('plans');
   const home = await getTranslations('home');
-  const { proPrice } = await siteConfig();
+  const config = await siteConfig();
   return (
     <>
       <SiteHeader />
@@ -24,14 +24,14 @@ export default async function PricingPage(props: PageProps<'/[locale]/pricing'>)
           <section className="border-border bg-surface rounded-xl border p-6">
             <h2 className="text-xl font-semibold">{t('FREE')}</h2>
             <p className="mt-3 mb-6 text-2xl font-semibold">{t('freePrice')}</p>
-            <PlanFeatures plan="FREE" />
+            <PlanFeatures plan="FREE" config={config} />
           </section>
           <section className="border-primary bg-surface rounded-xl border-2 p-6">
             <h2 className="text-xl font-semibold">{t('PRO')}</h2>
             <div className="mt-3 mb-6">
-              <ProPrice price={proPrice} />
+              <ProPrice price={config.proPrice} />
             </div>
-            <PlanFeatures plan="PRO" />
+            <PlanFeatures plan="PRO" config={config} />
           </section>
         </div>
         <p className="text-muted mt-6 max-w-prose">{t('noStop')}</p>

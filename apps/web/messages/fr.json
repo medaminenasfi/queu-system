@@ -47,7 +47,8 @@
     "display": "Écran",
     "pricing": "Tarifs",
     "privacy": "Confidentialité",
-    "terms": "Conditions d'utilisation"
+    "terms": "Conditions d'utilisation",
+    "branches": "Lieux"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -87,7 +88,8 @@
     "queues": "Files",
     "settings": "Réglages",
     "subscription": "Abonnement",
-    "feedback": "Avis privés"
+    "feedback": "Avis privés",
+    "branches": "Lieux"
   },
   "dashboard": {
     "hello": "Bonjour {name}",
@@ -207,7 +209,13 @@
     "BAD_TARGET": "Cette file n'existe plus.",
     "DISPLAY_REVOKED": "Ce lien d'écran ne fonctionne plus.",
     "ALREADY_SENT": "Vous avez déjà envoyé un avis pour cette visite.",
-    "NOT_ENOUGH_CREDITS": "Le solde ne peut pas devenir négatif."
+    "NOT_ENOUGH_CREDITS": "Le solde ne peut pas devenir négatif.",
+    "LOCATION_REQUIRED": "Autorisez la position dans votre navigateur, puis réessayez.",
+    "TOO_FAR": "Vous semblez trop loin. Approchez-vous de l'entrée, puis réessayez.",
+    "NO_LOCATION": "Enregistrez d'abord la position du lieu, dans Réglages > Lieux.",
+    "BRANCH_IN_USE": "Déplacez d'abord les files de ce lieu.",
+    "LAST_BRANCH": "Il faut garder au moins un lieu.",
+    "TOO_MANY_SLIDES": "Supprimez d'abord une image."
   },
   "plan": {
     "title": "Votre plan",
@@ -268,7 +276,7 @@
     "noHistory": "Aucun changement.",
     "denied": "Ce compte n'est pas administrateur de Dowr.",
     "logout": "Se déconnecter",
-    "credits": "Crédits SMS à ajouter",
+    "credits": "Crédits messages à ajouter",
     "creditsHint": "Solde : {count}. Un nombre négatif corrige une erreur.",
     "addCredits": "Ajouter les crédits",
     "creditsAdded": "Crédits mis à jour.",
@@ -301,7 +309,11 @@
     "tryAgain": "Vérifier à nouveau",
     "hours": "Horaires d'ouverture",
     "privacyLink": "En savoir plus",
-    "phoneSms": "Vous recevrez un SMS quand votre tour approche."
+    "phoneSms": "Vous recevrez un SMS quand votre tour approche.",
+    "remoteTitle": "Vous prenez un numéro en ligne",
+    "remoteText": "Quand vous arrivez, scannez le code à l'entrée. Vous avez {count, plural, one {# minute} other {# minutes}} après l'appel, sinon vous perdez votre tour.",
+    "location": "Votre téléphone va demander votre position, pour vérifier que vous êtes sur place. Elle est vérifiée une fois, puis oubliée.",
+    "phoneWhatsapp": "Vous recevrez un message WhatsApp quand votre tour approche."
   },
   "wait": {
     "soon": "d'un instant à l'autre",
@@ -339,14 +351,19 @@
     "EXPIRED": "La journée est terminée",
     "EXPIREDText": "Ce numéro n'est plus valable. Scannez le code lors de votre prochaine visite.",
     "tabWaiting": "{count} avant vous · {code}",
-    "tabCalled": "Votre tour ! · {code}"
+    "tabCalled": "Votre tour ! · {code}",
+    "notHere": "Vous n'êtes pas encore sur place",
+    "notHereText": "À votre arrivée, scannez le code à l'entrée.",
+    "leaveNow": "Partez maintenant",
+    "scanSoon": "{count, plural, one {Scannez le code à l'entrée dans la minute, sinon vous perdez votre tour.} other {Scannez le code à l'entrée dans les # minutes, sinon vous perdez votre tour.}}"
   },
   "settings": {
     "business": "Nom, adresse, logo, couleur et horaires",
     "team": "Inviter des personnes et choisir leur rôle",
     "profile": "Votre nom, votre mot de passe, déconnexion",
     "subscription": "Votre formule, vos limites et Pro Ultimate",
-    "feedback": "Ce que vos clients vous écrivent"
+    "feedback": "Ce que vos clients vous écrivent",
+    "branches": "Adresse, position et horaires de chaque lieu"
   },
   "console": {
     "title": "Console",
@@ -391,7 +408,15 @@
     "givePriority": "Donner la priorité",
     "removePriority": "Retirer la priorité",
     "drag": "Déplacer le numéro {code}",
-    "dragHelp": "Appuyez sur Espace, déplacez avec les flèches, puis appuyez à nouveau sur Espace."
+    "dragHelp": "Appuyez sur Espace, déplacez avec les flèches, puis appuyez à nouveau sur Espace.",
+    "notHere": "Pas encore sur place",
+    "isHere": "Est sur place",
+    "transfer": "Envoyer vers un autre service",
+    "transferTo": "Service",
+    "transferCounter": "Poste (facultatif)",
+    "anyCounter": "N'importe lequel",
+    "transferHint": "La personne garde son ordre d'arrivée. Dans une autre file, elle reçoit un nouveau numéro.",
+    "send": "Envoyer"
   },
   "queues": {
     "title": "Files d'attente",
@@ -439,7 +464,20 @@
     "smsTitle": "Alertes SMS",
     "smsHint": "Un SMS coûte un crédit. Il part uniquement si le client a laissé son téléphone et n'a pas reçu de notification gratuite.",
     "smsAlmost": "SMS quand il reste 2 personnes avant",
-    "smsCalled": "SMS quand c'est son tour"
+    "smsCalled": "SMS quand c'est son tour",
+    "useWhatsapp": "Essayer d'abord WhatsApp",
+    "useWhatsappHint": "Un message WhatsApp coûte aussi un crédit.",
+    "remoteTitle": "Prise de numéro en ligne",
+    "allowRemote": "Accepter les clients qui ne sont pas encore sur place",
+    "allowRemoteHint": "Partagez le lien sur Instagram, Google Maps ou WhatsApp.",
+    "checkInMin": "Minutes pour arriver après l'appel",
+    "checkInHint": "Sans scan à l'entrée dans ce délai, le client perd son tour.",
+    "maxDistance": "Distance maximale pour rejoindre (mètres)",
+    "maxDistanceHint": "Vide : pas de vérification. Par exemple 200. Sans effet si la prise de numéro en ligne est activée.",
+    "setLocation": "Enregistrer la position du lieu",
+    "voices": "Annoncer les appels à voix haute sur la TV",
+    "voicesHint": "Le son s'active sur la TV. Les langues disponibles dépendent de l'appareil.",
+    "branch": "Lieu"
   },
   "counters": {
     "title": "Postes",
@@ -467,7 +505,8 @@
     "iphone1": "Dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».",
     "iphone2": "Ouvrez Dowr depuis l'écran d'accueil.",
     "iphone3": "Touchez « M'alerter même si la page est fermée ».",
-    "sms": "Vous recevrez aussi un SMS."
+    "sms": "Vous recevrez aussi un SMS.",
+    "whatsapp": "Vous recevrez aussi un message WhatsApp."
   },
   "footer": {
     "by": "Propulsé par Dowr",
@@ -497,15 +536,19 @@
     "today": "Nombre de clients servis aujourd'hui",
     "unlimited": "Files, services, postes, équipe et numéros illimités",
     "push": "Alertes même quand la page est fermée",
-    "tv": "Écran TV pour la salle d'attente",
-    "stats": "Statistiques : attente, heures chargées, absences",
+    "tv": "Écran TV avec annonces vocales et vos images",
+    "stats": "Statistiques par jour et par personne, export Excel",
     "thanks": "Avis Google et avis privés après la visite",
     "choose": "Le client choisit sa personne et peut demander plus de temps",
-    "colors": "Vos couleurs, vos questions, vos messages",
+    "colors": "Vos couleurs, vos questions, vos messages, sans la mention Dowr",
     "control": "Taille maximale, fermeture automatique, notes",
     "noStop": "Quand Pro Ultimate se termine, vous repassez à la formule Gratuite. Rien n'est supprimé.",
     "order": "Clients prioritaires et ordre de la file modifiable",
-    "sms": "Alertes SMS, avec des crédits"
+    "sms": "Alertes SMS, avec des crédits",
+    "remote": "Prise de numéro en ligne et vérification à l'arrivée",
+    "transfer": "Transfert vers un autre service ou poste",
+    "branches": "Plusieurs lieux dans un seul compte",
+    "whatsapp": "Alertes WhatsApp, avec des crédits"
   },
   "subscription": {
     "current": "Votre formule",
@@ -523,7 +566,8 @@
     "whatsapp": "Écrire sur WhatsApp",
     "email": "Envoyer un email",
     "message": "Bonjour, je souhaite Pro Ultimate pour {business}.",
-    "see": "Voir Pro Ultimate"
+    "see": "Voir Pro Ultimate",
+    "branches": "Lieux"
   },
   "stats": {
     "title": "Votre activité",
@@ -550,7 +594,17 @@
     "ANDROID": "Android",
     "OTHER": "Autre",
     "upgrade": "L'attente moyenne, les heures chargées et les tours manqués font partie de Pro Ultimate.",
-    "feedback": "Lire les avis privés"
+    "feedback": "Lire les avis privés",
+    "branch": "Lieu",
+    "allBranches": "Tous les lieux",
+    "staff": "Par personne",
+    "person": "Personne",
+    "servedShort": "Servis",
+    "noShowShort": "Absents",
+    "serviceTime": "Durée",
+    "automatic": "Appel automatique",
+    "export": "Télécharger (CSV)",
+    "exportHint": "S'ouvre dans Excel. Sans noms ni téléphones."
   },
   "feedback": {
     "intro": "Tous les avis, sans tri. Vos clients ne sont pas nommés, et leurs messages sont effacés après 30 jours.",
@@ -577,7 +631,8 @@
     "colorHint": "Pour les pages vues par vos clients. Choisissez une couleur assez foncée.",
     "review": "Lien d'avis Google",
     "reviewHint": "Dans Google Maps, ouvrez votre fiche, puis « Demander des avis ». Tous les clients servis le verront.",
-    "upgrade": "Votre couleur et les avis après la visite font partie de Pro Ultimate."
+    "upgrade": "Votre couleur et les avis après la visite font partie de Pro Ultimate.",
+    "hideBranding": "Masquer « Propulsé par Dowr »"
   },
   "tv": {
     "title": "Écran TV",
@@ -589,7 +644,12 @@
     "here": "Ouvrir sur cet appareil",
     "connected": "Un lien d'écran est actif.",
     "remove": "Déconnecter les écrans",
-    "upgrade": "L'écran TV fait partie de Pro Ultimate."
+    "upgrade": "L'écran TV fait partie de Pro Ultimate.",
+    "slides": "Images sur l'écran TV",
+    "slidesText": "Promotions, horaires, conseils : elles défilent à côté des numéros. 10 images au maximum.",
+    "addSlide": "Ajouter une image",
+    "removeSlide": "Supprimer l'image {number}",
+    "slide": "Image {number}"
   },
   "display": {
     "next": "Suivants",
@@ -598,20 +658,40 @@
     "CLOSED": "Fermé",
     "reconnecting": "Reconnexion…",
     "openAgain": "Ouvrez à nouveau le lien créé dans les réglages de la file.",
-    "upgrade": "Cet écran nécessite Pro Ultimate."
+    "upgrade": "Cet écran nécessite Pro Ultimate.",
+    "soundOn": "Activer le son",
+    "noVoice": "Pas de voix sur cet appareil : {languages}"
   },
   "credits": {
-    "title": "Crédits SMS",
+    "title": "Crédits messages",
     "balance": "{count, plural, =0 {Aucun crédit} one {# crédit} other {# crédits}}",
-    "text": "Un crédit envoie un SMS. Activez les SMS dans les réglages de chaque file.",
-    "unavailable": "Les SMS ne sont pas encore disponibles.",
-    "low": "Il vous reste peu de crédits SMS ({count}). Sans crédit, vos clients ne reçoivent plus de SMS.",
+    "text": "Un crédit envoie un SMS ou un message WhatsApp. Activez les alertes dans les réglages de chaque file.",
+    "unavailable": "Les SMS et WhatsApp ne sont pas encore disponibles.",
+    "low": "Il vous reste peu de crédits messages ({count}). Sans crédit, vos clients ne reçoivent plus ni SMS ni WhatsApp.",
     "seeCredits": "Voir les crédits",
     "history": "Historique",
     "PACK": "Pack acheté",
     "CORRECTION": "Correction",
     "SMS": "SMS envoyé",
-    "REFUND": "Remboursé : SMS non envoyé",
-    "askSms": "Bonjour, je souhaite un pack SMS pour {business}."
+    "REFUND": "Remboursé : message non envoyé",
+    "askSms": "Bonjour, je souhaite un pack de crédits messages pour {business}.",
+    "WHATSAPP": "Message WhatsApp envoyé"
+  },
+  "branches": {
+    "text": "Chaque file appartient à un lieu.",
+    "name": "Nom",
+    "address": "Adresse",
+    "addressHint": "Vide : l'adresse de l'entreprise.",
+    "add": "Ajouter un lieu",
+    "edit": "Modifier",
+    "remove": "Supprimer",
+    "queues": "{count, plural, =0 {Aucune file} one {# file} other {# files}}",
+    "location": "Position",
+    "locationText": "Nécessaire pour vérifier que les clients sont sur place. Faites-le depuis le lieu, avec votre téléphone.",
+    "useMine": "Utiliser ma position actuelle",
+    "seeMap": "Voir sur la carte",
+    "forget": "Effacer la position",
+    "sameHours": "Mêmes horaires que l'entreprise",
+    "upgrade": "La formule Gratuite comprend un lieu. Pro Ultimate n'a pas de limite."
   }
 }

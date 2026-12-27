@@ -19,6 +19,7 @@ import { useApi } from '@/lib/use-api';
 import { HoursEditor } from './hours-editor';
 import { LogoForm } from './logo-form';
 import { LookForm } from './look-form';
+import { SlidesForm } from './slides-form';
 
 export function BusinessSettings() {
   const t = useTranslations('business');
@@ -37,6 +38,7 @@ export function BusinessSettings() {
           <ProfileForm business={data} />
           <LogoForm business={data} />
           <LookForm business={data} />
+          <SlidesForm business={data} />
           <HoursForm business={data} />
         </div>
       )}

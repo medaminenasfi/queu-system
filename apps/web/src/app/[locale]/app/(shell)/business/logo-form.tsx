@@ -4,11 +4,11 @@ import type { BusinessDetails } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSession } from '@/components/session-provider';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
+import { FileButton } from '@/components/ui/file-button';
 import { Alert, useErrorText } from '@/components/ui/form';
 import { Section } from '@/components/ui/section';
 import { api } from '@/lib/api';
-import { cn } from '@/lib/cn';
 
 export function LogoForm({ business }: { business: BusinessDetails }) {
   const t = useTranslations('logo');
@@ -47,26 +47,9 @@ export function LogoForm({ business }: { business: BusinessDetails }) {
         )}
         <p className="text-muted">{t('hint')}</p>
         <div className="flex flex-wrap gap-3">
-          <label
-            className={cn(
-              buttonVariants({ variant: 'outline' }),
-              'focus-within:outline-accent cursor-pointer focus-within:outline-3',
-              busy && 'pointer-events-none opacity-55',
-            )}
-          >
+          <FileButton busy={busy} onFile={(file) => void run(() => upload(file))}>
             {t(busy ? 'uploading' : 'choose')}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={busy}
-              className="sr-only"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = '';
-                if (file) void run(() => upload(file));
-              }}
-            />
-          </label>
+          </FileButton>
           {logoUrl && (
             <Button
               variant="danger"

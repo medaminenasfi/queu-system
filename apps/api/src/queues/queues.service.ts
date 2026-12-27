@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   type CounterSettings,
   type createCounterSchema,
@@ -15,11 +15,13 @@ import {
   type updateCounterSchema,
   type updateQueueSchema,
   type updateServiceSchema,
+  type Urls,
 } from '@dowr/shared';
 import type { z } from 'zod';
 import { AuditService } from '../audit/audit.service.js';
 import type { CurrentMembership } from '../auth/auth.guard.js';
 import { AppError } from '../common/app-error.js';
+import { URLS } from '../config/config.tokens.js';
 import { TargetRegistry } from '../entry-points/target-registry.js';
 import { type Counter, Prisma, type Queue, type Service } from '../generated/prisma/client.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -43,6 +45,7 @@ export class QueuesService {
     private readonly audit: AuditService,
     private readonly live: LiveService,
     private readonly notifications: NotificationsService,
+    @Inject(URLS) private readonly urls: Urls,
     targets: TargetRegistry,
   ) {
     targets.register('QUEUE', async (businessId, id) => {
@@ -52,7 +55,8 @@ export class QueuesService {
 
   async list(businessId: string): Promise<QueueSetup> {
     const orderBy = { createdAt: 'asc' } as const;
-    const [queues, counters, branches] = await Promise.all([
+    const [{ slug }, queues, counters, branches] = await Promise.all([
+      this.prisma.business.findUniqueOrThrow({ where: { id: businessId } }),
       this.prisma.queue.findMany({ where: { businessId }, orderBy, include: WITH_LINKS }),
       this.prisma.counter.findMany({
         where: { businessId },
@@ -73,6 +77,7 @@ export class QueuesService {
       queues: queues.map(toQueue),
       counters: counters.map(toCounter),
       branches,
+      publicUrl: this.urls.business(slug),
       channels,
     };
   }

@@ -294,6 +294,7 @@ function toView(
 ): TicketView {
   return {
     code: ticket.displayCode,
+    serviceId: ticket.serviceId,
     status: ticket.status,
     ...estimate,
     counter,

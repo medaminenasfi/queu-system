@@ -11,8 +11,11 @@ import {
   updateQueueSchema,
   updateServiceSchema,
 } from '@dowr/shared';
+import { LOCALES } from '@dowr/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { CopyButton } from '@/components/copy-button';
+import { LOCALE_NAMES } from '@/components/locale-switcher';
 import { LocalizedFields } from '@/components/localized-fields';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -68,7 +71,7 @@ export function QueueEditor({ id }: { id: string }) {
           hasRoom={hasRoom(business.plan, 'services', services.length)}
           onChange={reload}
         />
-        <Settings business={business} queue={queue} onChange={reload} />
+        <Settings business={business} queue={queue} setup={data} onChange={reload} />
         <TvLink business={business} queue={queue} onChange={reload} />
       </div>
     </>
@@ -197,15 +200,19 @@ const toNumber = (value: string) => (value === '' || value === null ? null : Num
 function Settings({
   business,
   queue,
+  setup,
   onChange,
 }: {
   business: BusinessDetails;
   queue: QueueSettings;
+  setup: QueueSetup;
   onChange: () => void;
 }) {
   const t = useTranslations('queues');
   const common = useTranslations('common');
   const isFree = business.plan === 'FREE';
+  const { branches, channels, publicUrl } = setup;
+  const link = `${publicUrl}/${queue.id}`;
   const { form, submit, saved } = useAppForm(
     updateQueueSchema,
     {
@@ -218,6 +225,12 @@ function Settings({
       autoClose: queue.autoClose,
       smsAlmost: queue.smsAlmost,
       smsCalled: queue.smsCalled,
+      useWhatsapp: queue.useWhatsapp,
+      allowRemote: queue.allowRemote,
+      checkInMin: queue.checkInMin,
+      maxDistance: queue.maxDistance,
+      voices: queue.voices,
+      branchId: queue.branchId,
       question: queue.question ?? {},
       waitingMessage: queue.waitingMessage ?? {},
     },
@@ -248,6 +261,15 @@ function Settings({
           hint={t('autoCallHint')}
         />
         <CheckField form={form} name="phoneRequired" label={t('phoneRequired')} />
+        {branches.length > 1 && (
+          <Field form={form} name="branchId" label={t('branch')}>
+            {branches.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </Field>
+        )}
 
         <fieldset className="border-border space-y-5 border-t pt-5">
           <legend className="pe-3 font-semibold">Pro Ultimate</legend>
@@ -284,12 +306,86 @@ function Settings({
             label={t('autoClose')}
             hint={t('autoCloseHint')}
           />
-          <div role="group" aria-label={t('smsTitle')}>
-            <p className="font-medium">{t('smsTitle')}</p>
-            <p className="text-muted mb-1 text-sm">{t('smsHint')}</p>
-            <CheckField form={form} name="smsAlmost" label={t('smsAlmost')} />
-            <CheckField form={form} name="smsCalled" label={t('smsCalled')} />
+          {(channels.sms || channels.whatsapp) && (
+            <div role="group" aria-label={t('smsTitle')}>
+              <p className="font-medium">{t('smsTitle')}</p>
+              <p className="text-muted mb-1 text-sm">{t('smsHint')}</p>
+              <CheckField form={form} name="smsAlmost" label={t('smsAlmost')} />
+              <CheckField form={form} name="smsCalled" label={t('smsCalled')} />
+              {channels.whatsapp && (
+                <CheckField
+                  form={form}
+                  name="useWhatsapp"
+                  label={t('useWhatsapp')}
+                  hint={t('useWhatsappHint')}
+                />
+              )}
+            </div>
+          )}
+          <div role="group" aria-label={t('remoteTitle')} className="space-y-3">
+            <p className="font-medium">{t('remoteTitle')}</p>
+            <CheckField
+              form={form}
+              name="allowRemote"
+              label={t('allowRemote')}
+              hint={t('allowRemoteHint')}
+            />
+            {queue.allowRemote && !isFree && (
+              <div className="space-y-2">
+                <p dir="ltr" className="text-sm break-all">
+                  {link}
+                </p>
+                <CopyButton text={link} />
+              </div>
+            )}
+            <Field
+              form={form}
+              name="checkInMin"
+              label={t('checkInMin')}
+              hint={t('checkInHint')}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={60}
+              readOnly={isFree}
+            />
           </div>
+          <div>
+            <Field
+              form={form}
+              name="maxDistance"
+              label={t('maxDistance')}
+              hint={t('maxDistanceHint')}
+              type="number"
+              inputMode="numeric"
+              min={50}
+              max={5000}
+              readOnly={isFree}
+              options={{ setValueAs: toNumber }}
+            />
+            {!isFree && (
+              <Link href="/branches" className="text-primary inline-block py-2 underline">
+                {t('setLocation')}
+              </Link>
+            )}
+          </div>
+          <fieldset>
+            <legend className="font-medium">{t('voices')}</legend>
+            <p className="text-muted text-sm">{t('voicesHint')}</p>
+            <div className="flex flex-wrap gap-x-6">
+              {LOCALES.map((locale) => (
+                <label key={locale} className="flex min-h-11 items-center gap-2">
+                  <input
+                    type="checkbox"
+                    value={locale}
+                    {...form.register('voices')}
+                    className="accent-primary size-5"
+                  />
+                  {LOCALE_NAMES[locale]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </fieldset>
         <FormFooter form={form} saved={saved} savedText={common('saved')}>
           {common('save')}

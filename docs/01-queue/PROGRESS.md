@@ -11,10 +11,10 @@
 | 3 | Staff console, entry points & push | 🟨 | `feat/queue-phase-3` | 2026-12-27 | — |
 | 4 | Display, statistics & 🚀 launch | 🟨 | `feat/queue-phase-4` | 2026-12-27 | — |
 | 5 | SMS & smarter queues | 🟨 | `feat/queue-phase-5` | 2026-12-27 | — |
-| 6 | Advanced features | ⬜ | — | — | — |
+| 6 | Advanced features | 🟨 | `feat/queue-phase-6` | 2026-12-27 | — |
 
-**Current phase:** 6
-**Next task:** transfer, remote join
+**Current phase:** none open; phases 2 to 6 wait for the owner (see the log)
+**Next task:** core Phase 4
 
 ---
 
@@ -24,6 +24,14 @@ _(Written before coding a phase: steps, files, models, endpoints, tests, risks.)
 ---
 
 ## Log
+### 2026-12-27 · Phase 6 built (no real WhatsApp message yet)
+- ✅ Done: joining online with check-in by scan, location check, transfer, branches, WhatsApp channel, TV voices and pictures, work per person, CSV, hiding "Powered by Dowr"
+- 🧪 How to test: `pnpm dev`, activate Pro Ultimate in the admin area. Automatic: `apps/api/test/{remote,transfer,branches}.test.ts`, `apps/web/e2e/advanced.spec.ts`
+- 📋 Evidence: old data moved to a first branch by the real migration (test); a remote customer who doesn't scan in time loses the turn (test); the CSV is searched for names (none)
+- 🐛 Found by a test: after a transfer, the customer's page could keep the old service name
+- ⏭️ Next: core Phase 4
+- ⚠️ Not done: no WhatsApp message was ever sent, no voice was ever heard (the test uses a fake one), no real TV, no promo videos
+
 ### 2026-12-27 · Phase 5 built (no SMS provider yet)
 - ✅ Done: SMS credits with history and refunds, SMS alerts, low-credit warning, wait shown as a range, priority, drag to reorder (mouse, touch, keyboard)
 - 🧪 How to test: `pnpm dev`, add credits in the admin area, turn SMS on in a queue; messages arrive in Mailpit (http://localhost:8035). Automatic: `apps/api/test/sms.test.ts`, `apps/web/e2e/sms-order.spec.ts`

@@ -1,7 +1,15 @@
 'use client';
 
 import type { Role } from '@dowr/shared';
-import { ChevronRight, CreditCard, MessageSquare, Store, UserRound, Users } from 'lucide-react';
+import {
+  ChevronRight,
+  CreditCard,
+  MapPin,
+  MessageSquare,
+  Store,
+  UserRound,
+  Users,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { useSession } from '@/components/session-provider';
@@ -10,6 +18,7 @@ import { Link } from '@/i18n/navigation';
 
 const ITEMS = [
   { href: '/business', key: 'business', icon: Store, roles: ['OWNER'] },
+  { href: '/branches', key: 'branches', icon: MapPin, roles: ['OWNER'] },
   { href: '/subscription', key: 'subscription', icon: CreditCard, roles: ['OWNER'] },
   { href: '/feedback', key: 'feedback', icon: MessageSquare, roles: ['OWNER', 'MANAGER'] },
   { href: '/team', key: 'team', icon: Users, roles: ['OWNER'] },
