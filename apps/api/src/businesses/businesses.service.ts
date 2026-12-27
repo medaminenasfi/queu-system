@@ -3,6 +3,7 @@ import {
   type BusinessDetails,
   type createBusinessSchema,
   effectivePlan,
+  hasFeature,
   type inviteMemberSchema,
   type Locale,
   type MemberSummary,
@@ -62,6 +63,15 @@ export class BusinessesService {
 
   async update(userId: string, id: string, input: z.infer<typeof updateBusinessSchema>) {
     const { openingHours, ...rest } = input;
+    const current = await this.prisma.business.findUniqueOrThrow({ where: { id } });
+    const paid = { themeColor: 'colors', googleReviewUrl: 'thanks' } as const;
+    for (const key of ['themeColor', 'googleReviewUrl'] as const) {
+      const feature = paid[key];
+      const isNew = input[key] && input[key] !== current[key];
+      if (isNew && !hasFeature(effectivePlan(current), feature)) {
+        throw new AppError(403, 'PLAN_FEATURE', 'Not included in this plan', { feature });
+      }
+    }
     const business = await this.prisma.business.update({
       where: { id },
       data: {
@@ -168,7 +178,7 @@ export class BusinessesService {
 }
 
 function toDetails(business: Business): BusinessDetails {
-  const { id, name, slug, logoUrl, address, timezone } = business;
+  const { id, name, slug, logoUrl, address, timezone, themeColor, googleReviewUrl } = business;
   return {
     id,
     name,
@@ -176,6 +186,8 @@ function toDetails(business: Business): BusinessDetails {
     logoUrl,
     address,
     timezone,
+    themeColor,
+    googleReviewUrl,
     languages: business.languages as Locale[],
     openingHours: business.openingHours as OpeningHours | null,
     plan: effectivePlan(business),

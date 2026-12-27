@@ -10,9 +10,20 @@
   "home": {
     "title": "Scannez, prenez votre numéro, attendez où vous voulez.",
     "description": "Dowr remplace la salle d'attente bondée. Vos clients suivent leur tour sur leur téléphone, sans application.",
-    "status": "Bientôt disponible en Tunisie.",
     "register": "Créer un compte",
-    "login": "Se connecter"
+    "login": "Se connecter",
+    "seePricing": "Voir les tarifs",
+    "howTitle": "Comment ça marche",
+    "step1": "Le client scanne",
+    "step1Text": "Un QR code ou un support NFC à l'entrée. Rien à installer.",
+    "step2": "Il attend où il veut",
+    "step2Text": "Son numéro, sa place et l'attente estimée se mettent à jour en direct.",
+    "step3": "Vous l'appelez",
+    "step3Text": "Un seul bouton, depuis n'importe quel téléphone. Le sien sonne.",
+    "forTitle": "Pour les commerces où l'on attend",
+    "forText": "Coiffeurs, cabinets sans rendez-vous, laboratoires, réparation de téléphones, pharmacies.",
+    "noPhone": "Un client sans smartphone ? Vous l'ajoutez en deux touches et il garde sa place comme les autres.",
+    "start": "Commencer gratuitement"
   },
   "titles": {
     "login": "Connexion",
@@ -30,7 +41,13 @@
     "ticket": "Votre ticket",
     "console": "Console",
     "queues": "Files d'attente",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "feedback": "Avis privés",
+    "subscription": "Abonnement",
+    "display": "Écran",
+    "pricing": "Tarifs",
+    "privacy": "Confidentialité",
+    "terms": "Conditions d'utilisation"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -55,7 +72,8 @@
     "backToLogin": "Retour à la connexion",
     "reset": "Choisir un mot de passe",
     "savePassword": "Enregistrer le mot de passe",
-    "newLink": "Recevoir un nouveau lien"
+    "newLink": "Recevoir un nouveau lien",
+    "legal": "En créant un compte, vous acceptez les <terms>conditions</terms> et la <privacy>politique de confidentialité</privacy>."
   },
   "nav": {
     "label": "Navigation principale",
@@ -67,7 +85,9 @@
     "entryPoints": "Codes",
     "console": "Console",
     "queues": "Files",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "subscription": "Abonnement",
+    "feedback": "Avis privés"
   },
   "dashboard": {
     "hello": "Bonjour {name}",
@@ -104,7 +124,14 @@
     "closes": "fermeture",
     "nextDay": "le lendemain",
     "addBreak": "Ajouter une pause",
-    "removeBreak": "Supprimer la pause"
+    "removeBreak": "Supprimer la pause",
+    "monShort": "lun.",
+    "tueShort": "mar.",
+    "wedShort": "mer.",
+    "thuShort": "jeu.",
+    "friShort": "ven.",
+    "satShort": "sam.",
+    "sunShort": "dim."
   },
   "team": {
     "title": "Équipe",
@@ -122,7 +149,7 @@
     "confirmRemove": "Retirer {name} de l'équipe ?",
     "sendInvite": "Envoyer l'invitation",
     "invited": "Invitation envoyée.",
-    "upgrade": "Le plan Gratuit est pour une seule personne. Passez à Pro Ultimate pour inviter votre équipe : contactez-nous et nous l'activons pour vous."
+    "upgrade": "La formule Gratuite est pour une seule personne. Pro Ultimate permet d'inviter votre équipe."
   },
   "profile": {
     "title": "Profil",
@@ -143,7 +170,9 @@
     "phone": "Entrez un numéro valide, par exemple 20 123 456.",
     "minutes": "Entrez un nombre de minutes valide.",
     "number": "Entrez un nombre entier entre 1 et 1000.",
-    "prefix": "Une ou deux lettres de A à Z."
+    "prefix": "Une ou deux lettres de A à Z.",
+    "colorLight": "Cette couleur est trop claire pour un texte blanc.",
+    "googleUrl": "Collez un lien Google, comme https://g.page/r/…"
   },
   "errors": {
     "INTERNAL": "Une erreur est survenue de notre côté. Réessayez dans un instant.",
@@ -174,7 +203,9 @@
     "COUNTER_IN_USE": "Terminez d'abord avec le client de ce poste.",
     "NO_SERVICE": "Ajoutez ou activez un service avant d'ouvrir la file.",
     "NO_COUNTER": "Ajoutez ou activez un poste avant d'ouvrir la file.",
-    "BAD_TARGET": "Cette file n'existe plus."
+    "BAD_TARGET": "Cette file n'existe plus.",
+    "DISPLAY_REVOKED": "Ce lien d'écran ne fonctionne plus.",
+    "ALREADY_SENT": "Vous avez déjà envoyé un avis pour cette visite."
   },
   "plan": {
     "title": "Votre plan",
@@ -261,7 +292,8 @@
     "DAY_FULL": "Plus de numéros aujourd'hui",
     "DAY_FULLText": "Tous les numéros du jour ont été distribués. Adressez-vous à l'accueil.",
     "tryAgain": "Vérifier à nouveau",
-    "hours": "Horaires d'ouverture"
+    "hours": "Horaires d'ouverture",
+    "privacyLink": "En savoir plus"
   },
   "wait": {
     "soon": "d'un instant à l'autre",
@@ -300,9 +332,11 @@
     "tabCalled": "Votre tour ! · {code}"
   },
   "settings": {
-    "business": "Nom, adresse, logo, horaires et formule",
+    "business": "Nom, adresse, logo, couleur et horaires",
     "team": "Inviter des personnes et choisir leur rôle",
-    "profile": "Votre nom, votre mot de passe, déconnexion"
+    "profile": "Votre nom, votre mot de passe, déconnexion",
+    "subscription": "Votre formule, vos limites et Pro Ultimate",
+    "feedback": "Ce que vos clients vous écrivent"
   },
   "console": {
     "title": "Console",
@@ -316,7 +350,7 @@
     "CLOSED": "Fermée",
     "reconnecting": "Connexion perdue. Les informations peuvent être anciennes.",
     "limitNear": "{count} numéros sur {limit} donnés aujourd'hui.",
-    "limitReached": "Les {limit} numéros gratuits du jour sont utilisés ({count}). Pro Ultimate n'a pas de limite : contactez-nous.",
+    "limitReached": "Les {limit} numéros gratuits du jour sont utilisés ({count}). Pro Ultimate n'a pas de limite.",
     "noCounter": "Aucun poste n'est lié à cette file. Ajoutez-en un dans « Files ».",
     "nowServing": "En cours",
     "free": "Personne pour le moment.",
@@ -349,7 +383,7 @@
     "serviceCount": "{count, plural, one {# service} other {# services}}",
     "add": "Ajouter une file",
     "createFirst": "Créer votre file",
-    "upgrade": "La formule Gratuite comprend une file. Pro Ultimate n'a pas de limite : contactez-nous.",
+    "upgrade": "La formule Gratuite comprend une file. Pro Ultimate n'a pas de limite.",
     "name": "Nom de la file",
     "nameHint": "Par exemple : « Coiffure » ou « Accueil ».",
     "firstService": "Premier service",
@@ -365,7 +399,7 @@
     "services": "Services",
     "serviceName": "Nom du service",
     "addService": "Ajouter un service",
-    "upgradeServices": "La formule Gratuite comprend un service. Pro Ultimate n'a pas de limite : contactez-nous.",
+    "upgradeServices": "La formule Gratuite comprend un service. Pro Ultimate n'a pas de limite.",
     "edit": "Modifier",
     "off": "désactivé",
     "turnOff": "Désactiver",
@@ -378,7 +412,7 @@
     "autoCall": "Appeler automatiquement le suivant après une absence",
     "autoCallHint": "S'arrête après deux absences de suite.",
     "phoneRequired": "Téléphone obligatoire pour prendre un numéro",
-    "upgradeSettings": "Ces options font partie de Pro Ultimate. Contactez-nous pour l'activer.",
+    "upgradeSettings": "Ces options font partie de Pro Ultimate.",
     "maxSize": "Nombre maximum de personnes en attente",
     "maxSizeHint": "Vide : pas de limite.",
     "question": "Question posée au client",
@@ -394,7 +428,7 @@
     "off": "désactivé",
     "edit": "Modifier",
     "add": "Ajouter un poste",
-    "upgrade": "La formule Gratuite comprend un poste. Pro Ultimate n'a pas de limite : contactez-nous.",
+    "upgrade": "La formule Gratuite comprend un poste. Pro Ultimate n'a pas de limite.",
     "label": "Nom",
     "labelHint": "Le client le voit quand il est appelé.",
     "person": "Personne",
@@ -414,5 +448,134 @@
     "iphone1": "Dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».",
     "iphone2": "Ouvrez Dowr depuis l'écran d'accueil.",
     "iphone3": "Touchez « M'alerter même si la page est fermée »."
+  },
+  "footer": {
+    "by": "Propulsé par Dowr",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "pricing": "Tarifs",
+    "contact": "Nous écrire",
+    "label": "Informations"
+  },
+  "plans": {
+    "title": "Deux formules, sans surprise",
+    "intro": "Commencez gratuitement. Passez à Pro Ultimate quand vous en avez besoin.",
+    "FREE": "Gratuit",
+    "PRO": "Pro Ultimate",
+    "freePrice": "0 TND",
+    "month": "{price} TND par mois",
+    "year": "ou {price} TND par an, soit 2 mois offerts",
+    "ask": "Contactez-nous pour connaître le prix.",
+    "queues": "{count, plural, one {# file d''attente} other {# files d''attente}}",
+    "services": "{count, plural, one {# service} other {# services}}",
+    "counters": "{count, plural, one {# poste} other {# postes}}",
+    "members": "{count, plural, one {# personne} other {# personnes}}",
+    "ticketsPerDay": "{count, plural, one {# numéro par jour} other {# numéros par jour}}",
+    "qr": "QR code et NFC, affiche à imprimer",
+    "live": "Page de suivi en direct, avec son",
+    "walkIn": "Clients sans smartphone",
+    "today": "Nombre de clients servis aujourd'hui",
+    "unlimited": "Files, services, postes, équipe et numéros illimités",
+    "push": "Alertes même quand la page est fermée",
+    "tv": "Écran TV pour la salle d'attente",
+    "stats": "Statistiques : attente, heures chargées, absences",
+    "thanks": "Avis Google et avis privés après la visite",
+    "choose": "Le client choisit sa personne et peut demander plus de temps",
+    "colors": "Vos couleurs, vos questions, vos messages",
+    "control": "Taille maximale, fermeture automatique, notes",
+    "noStop": "Quand Pro Ultimate se termine, vous repassez à la formule Gratuite. Rien n'est supprimé."
+  },
+  "subscription": {
+    "current": "Votre formule",
+    "usage": "Utilisation",
+    "queues": "Files",
+    "services": "Services",
+    "counters": "Postes",
+    "members": "Personnes",
+    "ticketsPerDay": "Numéros aujourd'hui",
+    "of": "{used} sur {limit}",
+    "noLimit": "{used}, sans limite",
+    "upgrade": "Passer à Pro Ultimate",
+    "renew": "Prolonger Pro Ultimate",
+    "how": "Écrivez-nous avec le nom de votre entreprise. Nous activons la formule dès réception du paiement.",
+    "whatsapp": "Écrire sur WhatsApp",
+    "email": "Envoyer un email",
+    "message": "Bonjour, je souhaite Pro Ultimate pour {business}.",
+    "see": "Voir Pro Ultimate"
+  },
+  "stats": {
+    "title": "Votre activité",
+    "range": "Période",
+    "today": "Aujourd'hui",
+    "7d": "7 jours",
+    "30d": "30 jours",
+    "served": "Clients servis",
+    "wait": "Attente moyenne",
+    "noShow": "Tours manqués",
+    "left": "Ont quitté la file",
+    "minutes": "{count} min",
+    "outOf": "{count} sur {total}",
+    "none": "Aucune donnée",
+    "daily": "Attente moyenne par jour",
+    "tapDay": "Touchez une barre pour voir le jour.",
+    "day": "{date} : {wait}, {count, plural, =0 {aucun client servi} one {# client servi} other {# clients servis}}",
+    "noWait": "pas d'attente mesurée",
+    "busy": "Heures chargées",
+    "busyText": "Nombre de clients arrivés, par jour et par heure.",
+    "hour": "Heure",
+    "phones": "Tours manqués par téléphone",
+    "IOS": "iPhone",
+    "ANDROID": "Android",
+    "OTHER": "Autre",
+    "upgrade": "L'attente moyenne, les heures chargées et les tours manqués font partie de Pro Ultimate.",
+    "feedback": "Lire les avis privés"
+  },
+  "feedback": {
+    "intro": "Tous les avis, sans tri. Vos clients ne sont pas nommés, et leurs messages sont effacés après 30 jours.",
+    "empty": "Aucun avis pour l'instant. Vos clients peuvent en laisser un après leur visite.",
+    "stars": "{count} sur 5",
+    "noComment": "Sans message",
+    "upgrade": "Les avis après la visite font partie de Pro Ultimate."
+  },
+  "thanks": {
+    "title": "Comment s'est passée votre visite ?",
+    "google": "Laisser un avis sur Google",
+    "private": "Écrire à l'établissement en privé",
+    "rating": "Votre note",
+    "star": "{count, plural, one {# étoile} other {# étoiles}}",
+    "comment": "Votre message (facultatif)",
+    "commentHint": "Visible par l'établissement uniquement.",
+    "send": "Envoyer",
+    "choose": "Choisissez une note ou écrivez un message.",
+    "sent": "Merci, votre avis a été envoyé."
+  },
+  "look": {
+    "title": "Couleur et avis Google",
+    "color": "Couleur de vos pages",
+    "colorHint": "Pour les pages vues par vos clients. Choisissez une couleur assez foncée.",
+    "review": "Lien d'avis Google",
+    "reviewHint": "Dans Google Maps, ouvrez votre fiche, puis « Demander des avis ». Tous les clients servis le verront.",
+    "upgrade": "Votre couleur et les avis après la visite font partie de Pro Ultimate."
+  },
+  "tv": {
+    "title": "Écran TV",
+    "text": "Affiche les numéros appelés et les suivants, jamais les noms.",
+    "create": "Créer le lien de l'écran",
+    "replace": "Créer un nouveau lien",
+    "replaceHint": "Un nouveau lien déconnecte les écrans actuels.",
+    "open": "Ouvrez ce lien dans le navigateur de la TV. Il ne sera plus affiché ici.",
+    "here": "Ouvrir sur cet appareil",
+    "connected": "Un lien d'écran est actif.",
+    "remove": "Déconnecter les écrans",
+    "upgrade": "L'écran TV fait partie de Pro Ultimate."
+  },
+  "display": {
+    "next": "Suivants",
+    "waiting": "{count, plural, =0 {Personne n''attend} one {# personne attend} other {# personnes attendent}}",
+    "PAUSED": "En pause",
+    "CLOSED": "Fermé",
+    "reconnecting": "Reconnexion…",
+    "openAgain": "Ouvrez à nouveau le lien créé dans les réglages de la file.",
+    "upgrade": "Cet écran nécessite Pro Ultimate."
   }
 }

@@ -38,6 +38,11 @@ export class RealtimeService {
     this.server?.in(`user:${userId}`).socketsLeave(room);
   }
 
+  /** The secret behind this room is no longer valid. */
+  closeRoom(room: string) {
+    this.server?.in(room).disconnectSockets(true);
+  }
+
   disconnectUser(userId: string) {
     this.server?.in(`user:${userId}`).disconnectSockets(true);
   }

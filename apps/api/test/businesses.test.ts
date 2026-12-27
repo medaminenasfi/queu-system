@@ -98,7 +98,7 @@ describe('access control', () => {
     await other.client.delete(`${url}/members/${memberId}`).expect(403);
   });
 
-  it('needs a login on every route that is not explicitly public', async () => {
+  it('needs a login, or a TV key, on every route that is not explicitly public', async () => {
     const PUBLIC = [
       'get /v1/health',
       'post /v1/auth/register',
@@ -112,11 +112,13 @@ describe('access control', () => {
       'get /v1/public/queue/:slug/:queue',
       'post /v1/public/queue/:queue/join',
       'get /v1/public/ticket/:token',
+      'post /v1/public/ticket/:token/feedback',
       'post /v1/public/ticket/:token/coming',
       'post /v1/public/ticket/:token/push-subscribe',
       'post /v1/public/ticket/:token/delay',
       'post /v1/public/ticket/:token/cancel',
       'get /v1/public/logos/:owner/:name',
+      'post /v1/display/session',
     ];
     type Layer = { route?: { path: string; methods: Record<string, boolean> } };
     const { router } = app.getHttpAdapter().getInstance() as { router: { stack: Layer[] } };

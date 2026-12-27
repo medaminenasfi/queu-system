@@ -6,6 +6,8 @@ const intl = createMiddleware(routing);
 const AREAS = ['app', 'admin'];
 /** Convenient links from the public site into the app. */
 const APP_LINKS = ['login', 'register'];
+/** Public pages that exist on every host, because the app links to them. */
+const SITE_LINKS = ['privacy', 'terms', 'pricing'];
 
 /**
  * One Next.js app serves three hosts:
@@ -28,6 +30,8 @@ export default function proxy(request: NextRequest) {
   const host = request.headers.get('host');
   const area = AREAS.find((name) => host === new URL(env(`${name.toUpperCase()}_URL`)).host);
   const url = request.nextUrl.clone();
+  // Served here too: a redirect between two hosts of the same server becomes a loop
+  if (SITE_LINKS.includes(rest[0] ?? '')) return response;
   if (area) {
     url.pathname = `/${locale}/${[area, ...rest].join('/')}`;
     return NextResponse.rewrite(url, { headers: response.headers });

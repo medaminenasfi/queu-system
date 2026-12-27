@@ -8,9 +8,10 @@ import {
   type QueueSettings,
   type QueueSetup,
 } from '@dowr/shared';
-import { Copy, FileDown } from 'lucide-react';
+import { FileDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { CopyButton } from '@/components/copy-button';
 import { useSession } from '@/components/session-provider';
 import { Button } from '@/components/ui/button';
 import {
@@ -79,7 +80,6 @@ function EntryPointRow({
   const t = useTranslations('entryPoints');
   const locale = useLocale();
   const errorText = useErrorText();
-  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const run = async (work: () => Promise<unknown>) => {
@@ -135,13 +135,7 @@ function EntryPointRow({
           {t('poster')}
         </Button>
         {item.type === 'NFC' && <NfcWriter url={item.url} />}
-        <Button
-          variant="outline"
-          onClick={() => navigator.clipboard.writeText(item.url).then(() => setCopied(true))}
-        >
-          <Copy aria-hidden className="size-5" />
-          {t(copied ? 'copied' : 'copy')}
-        </Button>
+        <CopyButton text={item.url} />
       </div>
     </li>
   );

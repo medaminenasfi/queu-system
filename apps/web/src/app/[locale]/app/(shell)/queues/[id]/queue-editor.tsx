@@ -24,10 +24,12 @@ import {
   useErrorText,
 } from '@/components/ui/form';
 import { PageTitle, Section } from '@/components/ui/section';
+import { UpgradeNote } from '@/components/upgrade-note';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 import { useBusiness } from '@/lib/use-business';
+import { TvLink } from './tv-link';
 
 export function QueueEditor({ id }: { id: string }) {
   const t = useTranslations('queues');
@@ -67,6 +69,7 @@ export function QueueEditor({ id }: { id: string }) {
           onChange={reload}
         />
         <Settings business={business} queue={queue} onChange={reload} />
+        <TvLink business={business} queue={queue} onChange={reload} />
       </div>
     </>
   );
@@ -120,7 +123,7 @@ function Services({
           {t('addService')}
         </Button>
       ) : (
-        <p className="text-muted mt-3">{t('upgradeServices')}</p>
+        <UpgradeNote className="mt-3">{t('upgradeServices')}</UpgradeNote>
       )}
     </Section>
   );
@@ -246,7 +249,7 @@ function Settings({
 
         <fieldset className="border-border space-y-5 border-t pt-5">
           <legend className="pe-3 font-semibold">Pro Ultimate</legend>
-          {isFree && <p className="text-muted">{t('upgradeSettings')}</p>}
+          {isFree && <UpgradeNote>{t('upgradeSettings')}</UpgradeNote>}
           <Field
             form={form}
             name="maxSize"

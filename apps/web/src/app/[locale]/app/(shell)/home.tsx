@@ -8,7 +8,9 @@ import { buttonVariants } from '@/components/ui/button';
 import { PageTitle, Section } from '@/components/ui/section';
 import { Link } from '@/i18n/navigation';
 import { useApi } from '@/lib/use-api';
+import { useBusiness } from '@/lib/use-business';
 import { NewBusiness } from './new-business/new-business';
+import { Stats } from './stats';
 
 export function Home() {
   const t = useTranslations('dashboard');
@@ -24,7 +26,18 @@ export function Home() {
         </Link>
       </Section>
       {current.role === 'OWNER' && <Checklist businessId={current.business.id} />}
+      {current.role !== 'STAFF' && <Activity />}
     </>
+  );
+}
+
+function Activity() {
+  const { data } = useBusiness();
+  if (!data) return null;
+  return (
+    <div className="mt-6">
+      <Stats key={data.id} business={data} />
+    </div>
   );
 }
 

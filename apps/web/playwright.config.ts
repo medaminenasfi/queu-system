@@ -30,6 +30,11 @@ export default defineConfig({
     },
     {
       command: 'pnpm start',
+      env: {
+        PRO_PRICE_TND: '50',
+        CONTACT_EMAIL: 'hello@dowr.test',
+        CONTACT_WHATSAPP: '+216 20 000 000',
+      },
       url: `${process.env.PUBLIC_URL}/fr`,
       reuseExistingServer: !process.env.CI,
     },

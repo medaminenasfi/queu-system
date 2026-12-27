@@ -19,6 +19,7 @@ import {
   useErrorText,
 } from '@/components/ui/form';
 import { PageTitle, Section } from '@/components/ui/section';
+import { UpgradeNote } from '@/components/upgrade-note';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 
@@ -47,7 +48,7 @@ export function Team() {
         </Section>
         {full ? (
           <Section title={t('invite')}>
-            <p className="max-w-prose">{t('upgrade')}</p>
+            <UpgradeNote>{t('upgrade')}</UpgradeNote>
           </Section>
         ) : (
           <InviteForm key={path} path={path} onInvited={reload} />

@@ -16,6 +16,7 @@ import { useSession } from '@/components/session-provider';
 import { Button } from '@/components/ui/button';
 import { Alert, Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
 import { Section } from '@/components/ui/section';
+import { UpgradeNote } from '@/components/upgrade-note';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 
@@ -63,7 +64,7 @@ export function Counters({ business, setup, onChange }: Props) {
           {t('add')}
         </Button>
       ) : (
-        <p className="text-muted mt-3">{t('upgrade')}</p>
+        <UpgradeNote className="mt-3">{t('upgrade')}</UpgradeNote>
       )}
     </Section>
   );

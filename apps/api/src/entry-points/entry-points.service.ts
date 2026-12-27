@@ -1,14 +1,16 @@
 import { randomInt } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  createEntryPointSchema,
-  EntryPointSummary,
-  Locale,
-  PublicBusiness,
-  ScanResult,
-  TargetType,
-  updateEntryPointSchema,
-  Urls,
+import {
+  type createEntryPointSchema,
+  effectivePlan,
+  type EntryPointSummary,
+  hasFeature,
+  type Locale,
+  type PublicBusiness,
+  type ScanResult,
+  type TargetType,
+  type updateEntryPointSchema,
+  type Urls,
 } from '@dowr/shared';
 import type { z } from 'zod';
 import { isUniqueViolation } from '../auth/auth.service.js';
@@ -104,6 +106,8 @@ export class EntryPointsService {
 }
 
 /** Everything a visitor may know about a business. */
-export function toPublicBusiness({ name, slug, logoUrl, languages }: Business): PublicBusiness {
-  return { name, slug, logoUrl, languages: languages as Locale[] };
+export function toPublicBusiness(business: Business): PublicBusiness {
+  const { name, slug, logoUrl, languages, themeColor } = business;
+  const color = hasFeature(effectivePlan(business), 'colors') ? themeColor : null;
+  return { name, slug, logoUrl, languages: languages as Locale[], color };
 }

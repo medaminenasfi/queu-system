@@ -301,6 +301,7 @@ function toQueue(
     noShowAfterMin: queue.noShowAfterMin,
     autoCallNext: queue.autoCallNext,
     autoClose: queue.autoClose,
+    hasDisplay: queue.displayKeyHash !== null,
     services: queue.services.map(toService),
     counterIds: queue.counters.map((counter) => counter.id),
   };

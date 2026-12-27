@@ -18,7 +18,7 @@ import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 import { HoursEditor } from './hours-editor';
 import { LogoForm } from './logo-form';
-import { PlanSummary } from './plan-summary';
+import { LookForm } from './look-form';
 
 export function BusinessSettings() {
   const t = useTranslations('business');
@@ -34,9 +34,9 @@ export function BusinessSettings() {
       {!data && !error && <p className="text-muted">{common('loading')}</p>}
       {data && (
         <div key={data.id} className="space-y-6">
-          <PlanSummary business={data} />
           <ProfileForm business={data} />
           <LogoForm business={data} />
+          <LookForm business={data} />
           <HoursForm business={data} />
         </div>
       )}

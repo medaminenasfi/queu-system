@@ -1,12 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   effectivePlan,
+  type feedbackSchema,
   hasFeature,
   hasRoom,
   type JoinBlock,
   type joinSchema,
   type LocalizedText,
   type OpeningHours,
+  type Platform,
   type PublicBusiness,
   type PublicQueue,
   type PublicQueueSummary,
@@ -15,6 +17,7 @@ import {
   type Urls,
 } from '@dowr/shared';
 import type { z } from 'zod';
+import { isUniqueViolation } from '../auth/auth.service.js';
 import { AppError } from '../common/app-error.js';
 import { URLS } from '../config/config.tokens.js';
 import { toPublicBusiness } from '../entry-points/entry-points.service.js';
@@ -29,6 +32,7 @@ import { IN_QUEUE } from './queue-lock.js';
 export interface Visitor {
   joinToken?: string;
   deviceId?: string;
+  platform?: Platform;
 }
 
 /** What customers see and do, without an account. Never returns names, phones, notes or answers. */
@@ -103,7 +107,8 @@ export class PublicQueueService {
       throw new AppError(403, 'SCAN_FIRST', 'Scan the code first');
     }
     const { locale, ...ticket } = input;
-    const options = { source: session.source, locale, deviceId: visitor.deviceId };
+    const { deviceId, platform } = visitor;
+    const options = { source: session.source, locale, deviceId, platform };
     try {
       const { publicToken } = await this.line.join(queueId, ticket, options);
       return { publicToken };
@@ -120,7 +125,7 @@ export class PublicQueueService {
     const [ticket, view] = await Promise.all([
       this.prisma.ticket.findUnique({
         where: { publicToken },
-        include: { service: true, queue: { include: { business: true } } },
+        include: { service: true, feedback: true, queue: { include: { business: true } } },
       }),
       this.live.ticket(publicToken),
     ]);
@@ -137,6 +142,12 @@ export class PublicQueueService {
         : null,
       canDelay: hasFeature(plan, 'delay'),
       pushKey: this.alerts.publicKey(plan),
+      thanks: hasFeature(plan, 'thanks')
+        ? {
+            reviewUrl: queue.business.googleReviewUrl,
+            feedbackSent: ticket.feedback !== null,
+          }
+        : null,
       realtimeUrl: this.urls.realtime(),
     };
   }
@@ -148,6 +159,25 @@ export class PublicQueueService {
     });
     if (!ticket) throw notFound();
     await this.alerts.subscribe(ticket, effectivePlan(ticket.queue.business), input);
+  }
+
+  /** Every served customer may write, happy or not. Once per visit. */
+  async feedback(publicToken: string, input: z.infer<typeof feedbackSchema>) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { publicToken },
+      include: { queue: { include: { business: true } } },
+    });
+    if (!ticket) throw notFound();
+    if (!hasFeature(effectivePlan(ticket.queue.business), 'thanks')) {
+      throw new AppError(403, 'PLAN_FEATURE', 'Not included in this plan', { feature: 'thanks' });
+    }
+    if (ticket.status !== 'SERVED') throw new AppError(409, 'BAD_STATUS', 'Not served yet');
+    try {
+      await this.prisma.feedback.create({ data: { ticketId: ticket.id, ...input } });
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+      throw new AppError(409, 'ALREADY_SENT', 'Feedback was already sent');
+    }
   }
 
   /** The secret link gives access to one ticket only. */

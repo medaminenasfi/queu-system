@@ -68,6 +68,10 @@ services:
       ADMIN_URL: https://admin.${ROOT_DOMAIN}${URL_PORT:-}
       API_URL: https://api.${ROOT_DOMAIN}${URL_PORT:-}
       API_INTERNAL_URL: http://api:4100
+      OPERATOR_NAME: ${OPERATOR_NAME:?the legal pages need it}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:?the legal pages need it}
+      CONTACT_WHATSAPP: ${CONTACT_WHATSAPP:-}
+      PRO_PRICE_TND: ${PRO_PRICE_TND:-}
 
   migrate:
     <<: *api

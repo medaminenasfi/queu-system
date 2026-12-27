@@ -12,6 +12,8 @@ export function createUrls(env: UrlEnv) {
     /** Printed on QR codes and written to NFC tags: must never change shape. */
     entryPoint: (code: string) => join(env.PUBLIC_URL, `t/${encodeURIComponent(code)}`),
     ticket: (locale: Locale, token: string) => join(env.PUBLIC_URL, `${locale}/ticket/${token}`),
+    /** The key stays after the #, so it never reaches a server log. */
+    display: (locale: Locale, key: string) => join(env.PUBLIC_URL, `${locale}/display#${key}`),
     app: (locale: Locale, path = '') => join(env.APP_URL, `${locale}/${path}`),
     admin: (locale: Locale, path = '') => join(env.ADMIN_URL, `${locale}/${path}`),
     api: (path: string) => join(env.API_URL, `v1/${path.replace(/^\/+/, '')}`),

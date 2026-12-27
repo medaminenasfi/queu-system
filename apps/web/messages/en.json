@@ -8,11 +8,22 @@
     "cancel": "Cancel"
   },
   "home": {
-    "title": "Scan, get your number, and wait wherever you want.",
+    "title": "Scan, get your number, wait wherever you want.",
     "description": "Dowr replaces the crowded waiting room. Your customers follow their turn on their phone, without an app.",
-    "status": "Coming soon in Tunisia.",
     "register": "Create an account",
-    "login": "Log in"
+    "login": "Log in",
+    "seePricing": "See pricing",
+    "howTitle": "How it works",
+    "step1": "The customer scans",
+    "step1Text": "A QR code or an NFC stand at the door. Nothing to install.",
+    "step2": "They wait where they like",
+    "step2Text": "Their number, place and estimated wait update live.",
+    "step3": "You call them",
+    "step3Text": "One button, from any phone. Theirs rings.",
+    "forTitle": "For places where people wait",
+    "forText": "Barbers, walk-in clinics, medical labs, phone repair shops, pharmacies.",
+    "noPhone": "A customer without a smartphone? Add them in two taps and they keep their place like everyone else.",
+    "start": "Start for free"
   },
   "titles": {
     "login": "Log in",
@@ -30,7 +41,13 @@
     "ticket": "Your ticket",
     "console": "Console",
     "queues": "Queues",
-    "settings": "Settings"
+    "settings": "Settings",
+    "feedback": "Private feedback",
+    "subscription": "Subscription",
+    "display": "Screen",
+    "pricing": "Pricing",
+    "privacy": "Privacy",
+    "terms": "Terms of use"
   },
   "notFound": {
     "title": "Page not found",
@@ -55,7 +72,8 @@
     "backToLogin": "Back to log in",
     "reset": "Choose a password",
     "savePassword": "Save password",
-    "newLink": "Get a new link"
+    "newLink": "Get a new link",
+    "legal": "By creating an account, you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>."
   },
   "nav": {
     "label": "Main navigation",
@@ -67,7 +85,9 @@
     "entryPoints": "Codes",
     "console": "Console",
     "queues": "Queues",
-    "settings": "Settings"
+    "settings": "Settings",
+    "subscription": "Subscription",
+    "feedback": "Private feedback"
   },
   "dashboard": {
     "hello": "Hello {name}",
@@ -104,7 +124,14 @@
     "closes": "closes",
     "nextDay": "the next day",
     "addBreak": "Add a break",
-    "removeBreak": "Remove the break"
+    "removeBreak": "Remove the break",
+    "monShort": "Mon",
+    "tueShort": "Tue",
+    "wedShort": "Wed",
+    "thuShort": "Thu",
+    "friShort": "Fri",
+    "satShort": "Sat",
+    "sunShort": "Sun"
   },
   "team": {
     "title": "Team",
@@ -122,7 +149,7 @@
     "confirmRemove": "Remove {name} from the team?",
     "sendInvite": "Send invitation",
     "invited": "Invitation sent.",
-    "upgrade": "The Free plan is for one person. Move to Pro Ultimate to invite your team: contact us and we will activate it for you."
+    "upgrade": "The Free plan is for one person. Pro Ultimate lets you invite your team."
   },
   "profile": {
     "title": "Profile",
@@ -143,7 +170,9 @@
     "phone": "Enter a valid phone number, like 20 123 456.",
     "minutes": "Enter a valid number of minutes.",
     "number": "Enter a whole number from 1 to 1000.",
-    "prefix": "One or two letters from A to Z."
+    "prefix": "One or two letters from A to Z.",
+    "colorLight": "This colour is too light for white text.",
+    "googleUrl": "Paste a Google link, like https://g.page/r/…"
   },
   "errors": {
     "INTERNAL": "Something went wrong on our side. Try again in a moment.",
@@ -174,7 +203,9 @@
     "COUNTER_IN_USE": "Finish with the customer at this counter first.",
     "NO_SERVICE": "Add or turn on a service before opening the queue.",
     "NO_COUNTER": "Add or turn on a counter before opening the queue.",
-    "BAD_TARGET": "This queue no longer exists."
+    "BAD_TARGET": "This queue no longer exists.",
+    "DISPLAY_REVOKED": "This screen link no longer works.",
+    "ALREADY_SENT": "You already sent feedback for this visit."
   },
   "plan": {
     "title": "Your plan",
@@ -261,7 +292,8 @@
     "DAY_FULL": "No more numbers today",
     "DAY_FULLText": "All of today's numbers were given out. Please ask at the desk.",
     "tryAgain": "Check again",
-    "hours": "Opening hours"
+    "hours": "Opening hours",
+    "privacyLink": "Learn more"
   },
   "wait": {
     "soon": "any moment now",
@@ -300,9 +332,11 @@
     "tabCalled": "Your turn! · {code}"
   },
   "settings": {
-    "business": "Name, address, logo, opening hours and plan",
+    "business": "Name, address, logo, colour and hours",
     "team": "Invite people and choose their role",
-    "profile": "Your name, your password, log out"
+    "profile": "Your name, your password, log out",
+    "subscription": "Your plan, its limits and Pro Ultimate",
+    "feedback": "What your customers write to you"
   },
   "console": {
     "title": "Console",
@@ -316,7 +350,7 @@
     "CLOSED": "Closed",
     "reconnecting": "Connection lost. This may be out of date.",
     "limitNear": "{count} of {limit} numbers given out today.",
-    "limitReached": "All {limit} free numbers for today are used ({count}). Pro Ultimate has no limit: contact us.",
+    "limitReached": "All {limit} free numbers for today are used ({count}). Pro Ultimate has no limit.",
     "noCounter": "No counter is linked to this queue. Add one under \"Queues\".",
     "nowServing": "Now serving",
     "free": "Nobody at the moment.",
@@ -349,7 +383,7 @@
     "serviceCount": "{count, plural, one {# service} other {# services}}",
     "add": "Add a queue",
     "createFirst": "Create your queue",
-    "upgrade": "The Free plan includes one queue. Pro Ultimate has no limit: contact us.",
+    "upgrade": "The Free plan includes one queue. Pro Ultimate has no limit.",
     "name": "Queue name",
     "nameHint": "For example: \"Haircuts\" or \"Reception\".",
     "firstService": "First service",
@@ -365,7 +399,7 @@
     "services": "Services",
     "serviceName": "Service name",
     "addService": "Add a service",
-    "upgradeServices": "The Free plan includes one service. Pro Ultimate has no limit: contact us.",
+    "upgradeServices": "The Free plan includes one service. Pro Ultimate has no limit.",
     "edit": "Edit",
     "off": "off",
     "turnOff": "Turn off",
@@ -378,7 +412,7 @@
     "autoCall": "Call the next person automatically after a no-show",
     "autoCallHint": "Stops after two no-shows in a row.",
     "phoneRequired": "Phone number required to join",
-    "upgradeSettings": "These options are part of Pro Ultimate. Contact us to activate it.",
+    "upgradeSettings": "These options are part of Pro Ultimate.",
     "maxSize": "Maximum number of people waiting",
     "maxSizeHint": "Empty: no limit.",
     "question": "Question for the customer",
@@ -394,7 +428,7 @@
     "off": "off",
     "edit": "Edit",
     "add": "Add a counter",
-    "upgrade": "The Free plan includes one counter. Pro Ultimate has no limit: contact us.",
+    "upgrade": "The Free plan includes one counter. Pro Ultimate has no limit.",
     "label": "Name",
     "labelHint": "Customers see it when they are called.",
     "person": "Person",
@@ -414,5 +448,134 @@
     "iphone1": "In Safari, tap Share, then \"Add to Home Screen\".",
     "iphone2": "Open Dowr from the Home Screen.",
     "iphone3": "Tap \"Alert me even if the page is closed\"."
+  },
+  "footer": {
+    "by": "Powered by Dowr",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "pricing": "Pricing",
+    "contact": "Email us",
+    "label": "Information"
+  },
+  "plans": {
+    "title": "Two plans, no surprises",
+    "intro": "Start for free. Move to Pro Ultimate when you need it.",
+    "FREE": "Free",
+    "PRO": "Pro Ultimate",
+    "freePrice": "0 TND",
+    "month": "{price} TND per month",
+    "year": "or {price} TND per year, 2 months free",
+    "ask": "Contact us for the price.",
+    "queues": "{count, plural, one {# queue} other {# queues}}",
+    "services": "{count, plural, one {# service} other {# services}}",
+    "counters": "{count, plural, one {# counter} other {# counters}}",
+    "members": "{count, plural, one {# person} other {# people}}",
+    "ticketsPerDay": "{count, plural, one {# number per day} other {# numbers per day}}",
+    "qr": "QR code and NFC, printable poster",
+    "live": "Live waiting page, with sound",
+    "walkIn": "Customers without a smartphone",
+    "today": "Customers served today",
+    "unlimited": "Unlimited queues, services, counters, team and numbers",
+    "push": "Alerts even when the page is closed",
+    "tv": "TV screen for the waiting room",
+    "stats": "Statistics: waits, busy hours, missed turns",
+    "thanks": "Google review and private feedback after the visit",
+    "choose": "Customers choose their person and can ask for more time",
+    "colors": "Your colours, your questions, your messages",
+    "control": "Maximum size, automatic closing, notes",
+    "noStop": "When Pro Ultimate ends, you go back to the Free plan. Nothing is deleted."
+  },
+  "subscription": {
+    "current": "Your plan",
+    "usage": "Usage",
+    "queues": "Queues",
+    "services": "Services",
+    "counters": "Counters",
+    "members": "People",
+    "ticketsPerDay": "Numbers today",
+    "of": "{used} of {limit}",
+    "noLimit": "{used}, no limit",
+    "upgrade": "Move to Pro Ultimate",
+    "renew": "Extend Pro Ultimate",
+    "how": "Write to us with the name of your business. We activate the plan as soon as the payment arrives.",
+    "whatsapp": "Message us on WhatsApp",
+    "email": "Send an email",
+    "message": "Hello, I would like Pro Ultimate for {business}.",
+    "see": "See Pro Ultimate"
+  },
+  "stats": {
+    "title": "Your activity",
+    "range": "Period",
+    "today": "Today",
+    "7d": "7 days",
+    "30d": "30 days",
+    "served": "Customers served",
+    "wait": "Average wait",
+    "noShow": "Missed turns",
+    "left": "Left the queue",
+    "minutes": "{count} min",
+    "outOf": "{count} of {total}",
+    "none": "No data",
+    "daily": "Average wait per day",
+    "tapDay": "Tap a bar to see the day.",
+    "day": "{date}: {wait}, {count, plural, =0 {nobody served} one {# customer served} other {# customers served}}",
+    "noWait": "no wait measured",
+    "busy": "Busy hours",
+    "busyText": "Customers who arrived, by day and hour.",
+    "hour": "Hour",
+    "phones": "Missed turns by phone",
+    "IOS": "iPhone",
+    "ANDROID": "Android",
+    "OTHER": "Other",
+    "upgrade": "Average wait, busy hours and missed turns are part of Pro Ultimate.",
+    "feedback": "Read private feedback"
+  },
+  "feedback": {
+    "intro": "All feedback, unsorted. Customers are not named, and their messages are erased after 30 days.",
+    "empty": "No feedback yet. Customers can leave some after their visit.",
+    "stars": "{count} out of 5",
+    "noComment": "No message",
+    "upgrade": "Feedback after the visit is part of Pro Ultimate."
+  },
+  "thanks": {
+    "title": "How was your visit?",
+    "google": "Leave a Google review",
+    "private": "Write to the business privately",
+    "rating": "Your rating",
+    "star": "{count, plural, one {# star} other {# stars}}",
+    "comment": "Your message (optional)",
+    "commentHint": "Only the business can see it.",
+    "send": "Send",
+    "choose": "Choose a rating or write a message.",
+    "sent": "Thank you, your feedback was sent."
+  },
+  "look": {
+    "title": "Colour and Google reviews",
+    "color": "Colour of your pages",
+    "colorHint": "For the pages your customers see. Choose a colour that is dark enough.",
+    "review": "Google review link",
+    "reviewHint": "In Google Maps, open your profile, then \"Ask for reviews\". Every served customer will see it.",
+    "upgrade": "Your colour and reviews after the visit are part of Pro Ultimate."
+  },
+  "tv": {
+    "title": "TV screen",
+    "text": "Shows the numbers being called and the next ones, never names.",
+    "create": "Create the screen link",
+    "replace": "Create a new link",
+    "replaceHint": "A new link disconnects the current screens.",
+    "open": "Open this link in the TV's browser. It will not be shown here again.",
+    "here": "Open on this device",
+    "connected": "A screen link is active.",
+    "remove": "Disconnect the screens",
+    "upgrade": "The TV screen is part of Pro Ultimate."
+  },
+  "display": {
+    "next": "Next",
+    "waiting": "{count, plural, =0 {Nobody is waiting} one {# person waiting} other {# people waiting}}",
+    "PAUSED": "Paused",
+    "CLOSED": "Closed",
+    "reconnecting": "Reconnecting…",
+    "openAgain": "Open the link created in the queue settings again.",
+    "upgrade": "This screen needs Pro Ultimate."
   }
 }

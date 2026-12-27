@@ -63,7 +63,7 @@ model Business {
   slug            String    @unique
   logoUrl         String?
   address         String?
-  themeColor      String    @default("#111827")
+  themeColor      String    @default("#0b6b57")
   languages       String[]  @default(["fr"])
   timezone        String    @default("Africa/Tunis")
   openingHours    Json?
@@ -176,6 +176,7 @@ model Queue {
   autoClose      Boolean    @default(false)
   dailyCounter   Int        @default(0)
   counterDate    DateTime?  @db.Date
+  displayKeyHash String?    @unique
   createdAt      DateTime   @default(now())
   business       Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
   services       Service[]
@@ -232,6 +233,7 @@ model Ticket {
   customerName       String?
   phone              String? // E.164
   deviceId           String?
+  platform           String? // IOS | ANDROID | OTHER; empty for walk-ins
   answer             String?
   note               String?
   locale             String       @default("fr")
@@ -250,6 +252,7 @@ model Ticket {
   handledBy          Member?      @relation(fields: [handledById], references: [id], onDelete: SetNull)
   pushSubscriptions  PushSubscription[]
   notifications      NotificationLog[]
+  feedback           Feedback?
 
   // The migration adds partial unique indexes that Prisma can't express:
   // one active ticket per device, per phone (in a queue) and per counter
@@ -267,6 +270,16 @@ model PushSubscription {
   ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   @@unique([ticketId, endpoint])
+}
+
+/// Private: only the business reads it, and it is not linked to a name on screen.
+model Feedback {
+  id        String   @id @default(cuid())
+  ticketId  String   @unique
+  rating    Int?
+  comment   String? // erased after 30 days
+  createdAt DateTime @default(now())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 }
 
 /// One row per message sent about a ticket. Never holds the message or the address.

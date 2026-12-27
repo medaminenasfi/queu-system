@@ -43,6 +43,8 @@ export interface PublicBusiness {
   slug: string;
   logoUrl: string | null;
   languages: Locale[];
+  /** The business's own colour. Null: Dowr's colours. */
+  color: string | null;
 }
 export const JOIN_SECONDS = 15 * 60;
 export const JOIN_COOKIE = 'dowr_join';

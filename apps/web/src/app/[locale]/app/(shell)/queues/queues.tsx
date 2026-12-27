@@ -15,6 +15,7 @@ import { LocalizedFields } from '@/components/localized-fields';
 import { Button } from '@/components/ui/button';
 import { Alert, Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
 import { PageTitle, Section } from '@/components/ui/section';
+import { UpgradeNote } from '@/components/upgrade-note';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
@@ -71,7 +72,7 @@ export function Queues() {
             {t('add')}
           </Button>
         ) : (
-          <p className="text-muted">{t('upgrade')}</p>
+          <UpgradeNote>{t('upgrade')}</UpgradeNote>
         )}
         {!isFirst && <Counters business={business} setup={data} onChange={reload} />}
       </div>

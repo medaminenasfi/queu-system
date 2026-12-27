@@ -1,5 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
+  DISPLAY_NEXT,
+  type DisplayState,
   effectivePlan,
   hasFeature,
   type LiveQueue,
@@ -11,6 +13,7 @@ import {
   type TicketView,
 } from '@dowr/shared';
 import type { Business, Queue, Service, Ticket } from '../generated/prisma/client.js';
+import { toPublicBusiness } from '../entry-points/entry-points.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import { AlertsService } from './alerts.service.js';
@@ -56,6 +59,12 @@ export class LiveService {
     realtime.registerRoom(
       'ticket',
       async (_user, publicToken) => (await prisma.ticket.count({ where: { publicToken } })) > 0,
+    );
+    // The same idea: the name can't be guessed, and changes when the TV link is replaced
+    realtime.registerRoom(
+      'display',
+      async (_user, displayKeyHash) =>
+        (await prisma.queue.count({ where: { displayKeyHash } })) > 0,
     );
   }
 
@@ -114,6 +123,28 @@ export class LiveService {
     };
   }
 
+  /** Copies safe fields one by one, so a new staff field can never appear on a TV. */
+  async display(id: string, live?: LiveQueue): Promise<DisplayState> {
+    const { name, state, counters, waiting } = live ?? (await this.queue(id));
+    const { business } = await this.prisma.queue.findUniqueOrThrow({
+      where: { id },
+      include: { business: true },
+    });
+    return {
+      business: toPublicBusiness(business),
+      name,
+      state,
+      counters: counters.map(({ id, label, current }) => ({
+        id,
+        label,
+        code: current?.code ?? null,
+        calledAt: current?.calledAt ?? null,
+      })),
+      next: waiting.slice(0, DISPLAY_NEXT).map(({ code }) => code),
+      waiting: waiting.length,
+    };
+  }
+
   async ticket(publicToken: string): Promise<TicketView | null> {
     const ticket = await this.prisma.ticket.findUnique({
       where: { publicToken },
@@ -149,8 +180,17 @@ export class LiveService {
   }
 
   private async send(queueId: string, changedIds: string[]) {
-    this.realtime.emit(`queue:${queueId}`, 'queue:updated', await this.queue(queueId));
+    const live = await this.queue(queueId);
+    this.realtime.emit(`queue:${queueId}`, 'queue:updated', live);
     const { queue, waiting, estimates } = await this.line(queueId);
+    if (queue.displayKeyHash && hasFeature(effectivePlan(queue.business), 'display')) {
+      const isCall = live.counters.some(
+        ({ current }) => current?.status === 'CALLED' && changedIds.includes(current.id),
+      );
+      const event = isCall ? 'display:called' : 'display:updated';
+      const state = await this.display(queueId, live);
+      this.realtime.emit(`display:${queue.displayKeyHash}`, event, state);
+    }
     const mayAlert = hasFeature(effectivePlan(queue.business), 'push');
     for (const [index, ticket] of waiting.entries()) {
       const view = toView(ticket, null, estimates[index]);

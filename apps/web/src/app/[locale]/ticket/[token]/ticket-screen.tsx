@@ -11,6 +11,7 @@ import { api } from '@/lib/api';
 import { chime, isSoundOn, unlockSound, vibrate } from '@/lib/chime';
 import { useLive } from '@/lib/use-live';
 import { PushButton } from './push-button';
+import { Thanks } from './thanks';
 
 const RING_EVERY_MS = 3_000;
 const RINGS = 20;
@@ -91,6 +92,7 @@ export function TicketScreen({ token, initial }: { token: string; initial: Ticke
         <h1 className="text-2xl font-semibold">{t(status)}</h1>
         <p className="text-muted mt-1">{t(`${status}Text`)}</p>
       </TicketCard>
+      {status === 'SERVED' && details.thanks && <Thanks token={token} thanks={details.thanks} />}
     </>
   );
 }

@@ -21,6 +21,10 @@ export const PRO_FEATURES = [
   'delay',
   'push',
   'notes',
+  'display',
+  'statistics',
+  'thanks',
+  'colors',
 ] as const;
 export type ProFeature = (typeof PRO_FEATURES)[number];
 
@@ -52,6 +56,9 @@ export const changePlanSchema = z.object({
     .nullable(),
   note: z.string().trim().max(300, 'tooLong').nullable(),
 });
+
+/** How much of each limit is used now. */
+export type PlanUsage = Record<LimitedResource, number>;
 
 export interface AdminBusiness {
   id: string;

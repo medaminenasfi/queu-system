@@ -1,5 +1,12 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Req, Res } from '@nestjs/common';
-import { type ApiEnv, JOIN_COOKIE, joinSchema, pushSubscriptionSchema } from '@dowr/shared';
+import {
+  type ApiEnv,
+  feedbackSchema,
+  JOIN_COOKIE,
+  joinSchema,
+  type Platform,
+  pushSubscriptionSchema,
+} from '@dowr/shared';
 import type { Request, Response } from 'express';
 import type { z } from 'zod';
 import { Public } from '../auth/auth.guard.js';
@@ -78,6 +85,16 @@ export class PublicQueueController {
 
   @RateLimit(ACT)
   @HttpCode(204)
+  @Post('ticket/:token/feedback')
+  async feedback(
+    @Param('token') token: string,
+    @Body(zod(feedbackSchema)) body: z.infer<typeof feedbackSchema>,
+  ) {
+    await this.queues.feedback(token, body);
+  }
+
+  @RateLimit(ACT)
+  @HttpCode(204)
   @Post('ticket/:token/coming')
   async coming(@Param('token') token: string) {
     await this.line.coming(await this.queues.idOf(token));
@@ -108,5 +125,12 @@ function visitorOf(request: Request) {
     joinToken: cookies[JOIN_COOKIE],
     // Only values we could have made ourselves
     deviceId: deviceId && /^[\w-]{43}$/.test(deviceId) ? deviceId : undefined,
+    platform: platformOf(request.get('user-agent') ?? ''),
   };
+}
+
+/** Only the kind of phone is kept, never the full text. */
+function platformOf(userAgent: string): Platform {
+  if (/iPhone|iPad|iPod/.test(userAgent)) return 'IOS';
+  return userAgent.includes('Android') ? 'ANDROID' : 'OTHER';
 }

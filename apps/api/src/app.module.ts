@@ -23,12 +23,17 @@ import { PlansService } from './plans/plans.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AlertsService } from './queues/alerts.service.js';
 import { ConsoleController } from './queues/console.controller.js';
+import { DisplayController, DisplayKeyController } from './queues/display.controller.js';
+import { DisplayService } from './queues/display.service.js';
 import { LineService } from './queues/line.service.js';
 import { LiveService } from './queues/live.service.js';
+import { PrivacyService } from './queues/privacy.service.js';
 import { PublicQueueController } from './queues/public-queue.controller.js';
 import { PublicQueueService } from './queues/public-queue.service.js';
 import { QueuesController } from './queues/queues.controller.js';
 import { QueuesService } from './queues/queues.service.js';
+import { StatsController } from './queues/stats.controller.js';
+import { StatsService } from './queues/stats.service.js';
 import { TimersService } from './queues/timers.service.js';
 import { RateLimitGuard } from './rate-limit/rate-limit.guard.js';
 import { RateLimitService } from './rate-limit/rate-limit.service.js';
@@ -51,6 +56,9 @@ import { StorageService } from './uploads/storage.service.js';
     QueuesController,
     ConsoleController,
     PublicQueueController,
+    DisplayKeyController,
+    DisplayController,
+    StatsController,
   ],
   providers: [
     // Order matters: cheap rate limits first, then login and roles
@@ -60,6 +68,7 @@ import { StorageService } from './uploads/storage.service.js';
     AuditService,
     AuthService,
     BusinessesService,
+    DisplayService,
     EntryPointsService,
     JobsService,
     JoinSessionService,
@@ -69,6 +78,7 @@ import { StorageService } from './uploads/storage.service.js';
     NotificationsService,
     PlansService,
     PosterService,
+    PrivacyService,
     PublicQueueService,
     PushChannel,
     QueuesService,
@@ -76,6 +86,7 @@ import { StorageService } from './uploads/storage.service.js';
     RealtimeGateway,
     RealtimeService,
     SessionService,
+    StatsService,
     StorageService,
     TargetRegistry,
     TimersService,

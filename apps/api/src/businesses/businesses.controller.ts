@@ -9,6 +9,7 @@ import type { z } from 'zod';
 import { CurrentUser, Roles } from '../auth/auth.guard.js';
 import type { AuthUser } from '../auth/session.service.js';
 import { zod } from '../common/zod.pipe.js';
+import { PlansService } from '../plans/plans.service.js';
 import { RateLimitService } from '../rate-limit/rate-limit.service.js';
 import { BusinessesService } from './businesses.service.js';
 
@@ -17,6 +18,7 @@ export class BusinessesController {
   constructor(
     private readonly businesses: BusinessesService,
     private readonly limits: RateLimitService,
+    private readonly plans: PlansService,
   ) {}
 
   @Post()
@@ -42,6 +44,12 @@ export class BusinessesController {
     @Body(zod(updateBusinessSchema)) body: z.infer<typeof updateBusinessSchema>,
   ) {
     return this.businesses.update(user.id, businessId, body);
+  }
+
+  @Roles('OWNER')
+  @Get(':businessId/usage')
+  usage(@Param('businessId') businessId: string) {
+    return this.plans.usage(businessId);
   }
 
   @Roles('OWNER')

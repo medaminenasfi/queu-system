@@ -2,6 +2,7 @@
 
 import { registerSchema } from '@dowr/shared';
 import { useLocale, useTranslations } from 'next-intl';
+import { LegalLink } from '@/components/legal-link';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
 import { PageTitle } from '@/components/ui/section';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -38,6 +39,12 @@ export function RegisterForm() {
           autoComplete="new-password"
           dir="ltr"
         />
+        <p className="text-muted text-sm">
+          {t.rich('legal', {
+            terms: (text) => <LegalLink href="/terms">{text}</LegalLink>,
+            privacy: (text) => <LegalLink href="/privacy">{text}</LegalLink>,
+          })}
+        </p>
         <FormFooter form={form}>{t('register')}</FormFooter>
       </form>
       <Link href="/login" className="text-primary mt-6 inline-block py-2 underline">

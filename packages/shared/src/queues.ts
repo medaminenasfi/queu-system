@@ -171,6 +171,8 @@ export interface QueueSettings {
   noShowAfterMin: number;
   autoCallNext: boolean;
   autoClose: boolean;
+  /** A TV link exists. The link itself is only shown when it is created. */
+  hasDisplay: boolean;
   services: ServiceSettings[];
   counterIds: string[];
 }
@@ -269,5 +271,7 @@ export interface TicketDetails {
   canDelay: boolean;
   /** Public key for web push. Null when this ticket can't use it. */
   pushKey: string | null;
+  /** After the visit. Null when the plan doesn't include it. */
+  thanks: { reviewUrl: string | null; feedbackSent: boolean } | null;
   realtimeUrl: string;
 }

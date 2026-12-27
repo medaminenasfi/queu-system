@@ -3,6 +3,7 @@ import {
   effectivePlan,
   hasFeature,
   type Locale,
+  type Platform,
   type TicketInput,
   type TicketSource,
 } from '@dowr/shared';
@@ -28,6 +29,7 @@ export interface JoinOptions {
   source: TicketSource;
   locale?: Locale;
   deviceId?: string;
+  platform?: Platform;
   now?: Date;
 }
 
@@ -45,7 +47,7 @@ export class LineService {
   ) {}
 
   async join(queueId: string, input: TicketInput, options: JoinOptions): Promise<Ticket> {
-    const { source, locale = 'fr', deviceId = null, now = new Date() } = options;
+    const { source, locale = 'fr', deviceId = null, platform = null, now = new Date() } = options;
     const ticket = await transaction(this.prisma, async (db) => {
       const found = await db.queue.findUnique({
         where: { id: queueId },
@@ -122,6 +124,7 @@ export class LineService {
           phone: input.phone,
           answer: queue.question && hasFeature(plan, 'question') ? (input.answer ?? null) : null,
           deviceId,
+          platform,
           locale,
           publicToken: randomToken(),
           joinedAt: now,
@@ -414,10 +417,19 @@ export class LineService {
     return ticket;
   }
 
-  /** The closed ticket may belong to another queue served by the same counter. */
+  /** A counter may serve several queues: their screens show it too. */
   private async publish(queueId: string, tickets: (Ticket | null)[]) {
     const changed = tickets.filter((ticket) => ticket !== null);
-    const queues = new Set([queueId, ...changed.map((ticket) => ticket.queueId)]);
+    const counters = changed.flatMap((ticket) => ticket.counterId ?? []);
+    const linked = await this.prisma.queue.findMany({
+      where: { counters: { some: { id: { in: counters } } } },
+      select: { id: true },
+    });
+    const queues = new Set([
+      queueId,
+      ...changed.map((ticket) => ticket.queueId),
+      ...linked.map(({ id }) => id),
+    ]);
     for (const id of queues) {
       const own = changed.filter((ticket) => ticket.queueId === id).map((ticket) => ticket.id);
       await this.live.publish(id, own);

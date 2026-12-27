@@ -8,6 +8,7 @@ import { useSession } from '@/components/session-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Alert, controlClass, useErrorText } from '@/components/ui/form';
 import { PageTitle } from '@/components/ui/section';
+import { UpgradeNote } from '@/components/upgrade-note';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -127,12 +128,14 @@ function QueueConsole({
       />
       {problem !== null && <Alert kind="error">{errorText(problem)}</Alert>}
       {ticketLimit !== null && ticketsToday >= ticketLimit * 0.8 && (
-        <p className="border-accent bg-accent/15 rounded-lg border px-4 py-3">
-          {t(ticketsToday >= ticketLimit ? 'limitReached' : 'limitNear', {
-            count: ticketsToday,
-            limit: ticketLimit,
-          })}
-        </p>
+        <div className="border-accent bg-accent/15 rounded-lg border px-4 py-3">
+          <UpgradeNote className="text-foreground">
+            {t(ticketsToday >= ticketLimit ? 'limitReached' : 'limitNear', {
+              count: ticketsToday,
+              limit: ticketLimit,
+            })}
+          </UpgradeNote>
+        </div>
       )}
 
       {counter ? (

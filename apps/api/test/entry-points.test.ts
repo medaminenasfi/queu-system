@@ -67,7 +67,7 @@ describe('entry points', () => {
     const { client } = await register(app);
     const { slug } = await createBusiness(client, 'Labo');
     const { body } = await browser(app).get(`/v1/public/queues/${slug}`).expect(200);
-    const business = { name: 'Labo', slug, logoUrl: null, languages: ['fr'] };
+    const business = { name: 'Labo', slug, logoUrl: null, languages: ['fr'], color: null };
     expect(body).toEqual({ business, queues: [] });
   });
 });

@@ -17,7 +17,7 @@ const ITEMS = [
 ] as const satisfies { href: string; key: string; icon: unknown; roles: readonly Role[] | null }[];
 
 /** Reached through the settings page: a phone has no room for more buttons. */
-const SETTINGS_PAGES = ['/business', '/team', '/profile'];
+const SETTINGS_PAGES = ['/business', '/subscription', '/feedback', '/team', '/profile'];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations('nav');

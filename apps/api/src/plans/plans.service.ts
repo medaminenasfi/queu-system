@@ -4,7 +4,10 @@ import {
   effectivePlan,
   hasRoom,
   type LimitedResource,
+  type OpeningHours,
   PLAN_LIMITS,
+  type PlanUsage,
+  serviceDateOf,
 } from '@dowr/shared';
 import type { z } from 'zod';
 import { AuditService } from '../audit/audit.service.js';
@@ -36,6 +39,24 @@ export class PlansService {
       const limit = PLAN_LIMITS[plan][resource];
       throw new AppError(403, 'PLAN_LIMIT', 'Plan limit reached', { resource, limit });
     }
+  }
+
+  /** Counted the same way as the limits. */
+  async usage(businessId: string): Promise<PlanUsage> {
+    const business = await this.prisma.business.findUniqueOrThrow({ where: { id: businessId } });
+    const today = serviceDateOf(
+      new Date(),
+      business.timezone,
+      business.openingHours as OpeningHours | null,
+    );
+    const [queues, services, counters, members, ticketsPerDay] = await Promise.all([
+      this.prisma.queue.count({ where: { businessId } }),
+      this.prisma.service.count({ where: { queue: { businessId }, isActive: true } }),
+      this.prisma.counter.count({ where: { businessId, isActive: true } }),
+      this.prisma.member.count({ where: { businessId } }),
+      this.prisma.ticket.count({ where: { queue: { businessId }, serviceDate: today } }),
+    ]);
+    return { queues, services, counters, members, ticketsPerDay };
   }
 
   async change(userId: string, businessId: string, input: z.infer<typeof changePlanSchema>) {

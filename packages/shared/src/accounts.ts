@@ -49,6 +49,37 @@ const optionalText = (max: number) =>
     .transform((value) => value || null)
     .nullable();
 
+/** Contrast between a colour and white text, from 1 to 21 (WCAG). */
+export function contrastWithWhite(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((start) => {
+    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+}
+export const DEFAULT_COLOR = '#0b6b57';
+/** Used for buttons with white text and for numbers on white: it must stay readable. */
+const themeColor = z
+  .string()
+  .toLowerCase()
+  .regex(/^#[0-9a-f]{6}$/, 'invalid')
+  .refine((value) => contrastWithWhite(value) >= 4.5, 'colorLight');
+
+/** Customers follow this link, so it may only lead to Google. */
+const GOOGLE_HOSTS =
+  /^([\w-]+\.)*(google\.(com|fr|tn|com\.tn|dz|co\.ma)|g\.page|goo\.gl|g\.co|share\.google)$/;
+const googleReviewUrl = z
+  .string()
+  .trim()
+  .max(500, 'tooLong')
+  .transform((value) => value || null)
+  .nullable()
+  .refine((value) => {
+    if (value === null) return true;
+    const url = URL.canParse(value) ? new URL(value) : null;
+    return url?.protocol === 'https:' && GOOGLE_HOSTS.test(url.hostname);
+  }, 'googleUrl');
+
 export const createBusinessSchema = z.object({
   name: z.string().trim().min(2, 'required').max(80, 'tooLong'),
   language: localeSchema,
@@ -62,6 +93,8 @@ export const updateBusinessSchema = z
       .min(1, 'required')
       .transform((values) => [...new Set(values)]),
     openingHours: openingHoursSchema.nullable(),
+    themeColor,
+    googleReviewUrl,
   })
   .partial();
 
@@ -94,6 +127,8 @@ export interface BusinessDetails {
   languages: Locale[];
   timezone: string;
   openingHours: OpeningHours | null;
+  themeColor: string;
+  googleReviewUrl: string | null;
   /** The plan in force now: an expired Pro Ultimate is FREE. */
   plan: Plan;
   planUntil: string | null;

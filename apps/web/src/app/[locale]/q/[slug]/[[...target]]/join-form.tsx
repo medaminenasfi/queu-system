@@ -2,6 +2,7 @@
 
 import { joinSchema, localize, type PublicQueue } from '@dowr/shared';
 import { useLocale, useTranslations } from 'next-intl';
+import { LegalLink } from '@/components/legal-link';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
@@ -99,7 +100,9 @@ export function JoinForm({ queue }: { queue: PublicQueue }) {
         />
       )}
       <FormFooter form={form}>{t('submit')}</FormFooter>
-      <p className="text-muted text-sm">{t('privacy')}</p>
+      <p className="text-muted text-sm">
+        {t('privacy')} <LegalLink href="/privacy">{t('privacyLink')}</LegalLink>
+      </p>
     </form>
   );
 }

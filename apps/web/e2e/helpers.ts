@@ -126,7 +126,7 @@ export async function openShop(browser: Browser, name: string, services = [{ fr:
 export async function openSetting(
   page: Page,
   text: typeof en,
-  item: 'business' | 'team' | 'profile',
+  item: 'business' | 'team' | 'profile' | 'subscription' | 'feedback',
 ) {
   await page.getByRole('link', { name: text.nav.settings }).click();
   await page.getByRole('link', { name: text.settings[item] }).click();

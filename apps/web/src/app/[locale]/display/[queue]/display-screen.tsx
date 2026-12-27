@@ -1,0 +1,204 @@
+'use client';
+
+import { type DisplayDetails, type DisplayState, localize } from '@dowr/shared';
+import { WifiOff } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import { useErrorText } from '@/components/ui/form';
+import type { ApiError } from '@/lib/api';
+import { cn } from '@/lib/cn';
+import { useApi } from '@/lib/use-api';
+import { useLive } from '@/lib/use-live';
+import { DisplayMessage } from '../display-message';
+
+const HIGHLIGHT_MS = 15_000;
+const REFRESH_MS = 60_000;
+const RETRY_MS = 10_000;
+
+const apply = (current: DisplayDetails | undefined, _event: string, display: unknown) =>
+  current && { ...current, display: display as DisplayState };
+
+export function DisplayScreen({ queueId }: { queueId: string }) {
+  const common = useTranslations('common');
+  const { data, error, reload } = useApi<DisplayDetails>(`/display/${queueId}`);
+  const failed = error !== undefined;
+  // Nobody stands next to a TV to press "try again"
+  useEffect(() => {
+    if (!failed) return;
+    const timer = setInterval(reload, RETRY_MS);
+    return () => clearInterval(timer);
+  }, [failed, reload]);
+
+  if (data) return <LiveDisplay queueId={queueId} initial={data} onReplaced={reload} />;
+  if (error) return <Problem error={error} />;
+  return <DisplayMessage>{common('loading')}</DisplayMessage>;
+}
+
+function Problem({ error }: { error: ApiError }) {
+  const t = useTranslations('display');
+  const errorText = useErrorText();
+  if (error.status === 401) return <DisplayMessage>{t('openAgain')}</DisplayMessage>;
+  if (error.status === 403) return <DisplayMessage>{t('upgrade')}</DisplayMessage>;
+  return <DisplayMessage>{errorText(error)}</DisplayMessage>;
+}
+
+function LiveDisplay({
+  queueId,
+  initial,
+  onReplaced,
+}: {
+  queueId: string;
+  initial: DisplayDetails;
+  onReplaced: () => void;
+}) {
+  const t = useTranslations('display');
+  const locale = useLocale();
+  const { data, error, online, refresh } = useLive<DisplayDetails>({
+    path: `/display/${queueId}`,
+    room: initial.room,
+    initial,
+    url: initial.realtimeUrl,
+    apply,
+  });
+  // A TV stays on for weeks: also notice a changed plan, logo or link
+  useEffect(() => {
+    const timer = setInterval(() => void refresh(), REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [refresh]);
+  const { display, room } = data ?? initial;
+  useEffect(() => {
+    if (room !== initial.room) onReplaced();
+  }, [room, initial.room, onReplaced]);
+  useWakeLock();
+  const fresh = useFreshCalls(display);
+
+  if (error && [401, 403].includes(error.status)) return <Problem error={error} />;
+
+  const { counters, next, state, business } = display;
+  const columns =
+    counters.length === 4 ? 2 : Math.min(Math.max(counters.length, 1), counters.length > 9 ? 4 : 3);
+  const rows = Math.max(1, Math.ceil(counters.length / columns));
+  const longest = Math.max(2, ...counters.map(({ code }) => code?.length ?? 0));
+  // As large as the screen allows, whatever the number of counters
+  const codeSize = `min(${36 / rows}vh, ${110 / columns / longest}vw)`;
+  const labelSize = `min(${9 / rows + 1}vh, ${9 / columns + 1}vw)`;
+
+  return (
+    <main className="bg-foreground flex h-dvh flex-col gap-[2vh] overflow-hidden p-[2.5vh] text-white">
+      <header className="flex items-center justify-between gap-6 text-[min(4vh,5vw)]">
+        <div className="flex min-w-0 items-center gap-4">
+          {business.logoUrl && (
+            <img src={business.logoUrl} alt="" className="max-h-[7vh] rounded-md bg-white" />
+          )}
+          <p className="truncate font-semibold">
+            <bdi>{business.name}</bdi>
+          </p>
+        </div>
+        <h1 className="truncate">{localize(display.name, locale)}</h1>
+      </header>
+
+      <ul
+        aria-live="polite"
+        className="grid min-h-0 flex-1 gap-[2vh]"
+        style={{
+          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+        }}
+      >
+        {counters.map(({ id, label, code }) => (
+          <li
+            key={id}
+            className={cn(
+              'flex flex-col items-center justify-center overflow-hidden rounded-2xl text-center transition-colors duration-500',
+              fresh.has(id) ? 'bg-accent text-foreground' : 'bg-white/10',
+            )}
+          >
+            <span className="max-w-full truncate px-4" style={{ fontSize: labelSize }}>
+              <bdi>{label}</bdi>
+            </span>
+            <span className="leading-none font-bold tabular-nums" style={{ fontSize: codeSize }}>
+              <bdi>{code ?? '–'}</bdi>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <footer className="flex items-center justify-between gap-6 text-[min(4.5vh,5vw)]">
+        {next.length > 0 ? (
+          <p className="flex min-w-0 items-baseline gap-[1.5vw] overflow-hidden">
+            <span className="text-white/70">{t('next')}</span>
+            {next.map((code) => (
+              <bdi key={code} className="font-semibold tabular-nums">
+                {code}
+              </bdi>
+            ))}
+          </p>
+        ) : (
+          <p className="text-white/70">{t('waiting', { count: display.waiting })}</p>
+        )}
+        <p className="flex shrink-0 items-center gap-4 text-white/70">
+          {state !== 'OPEN' && <span className="text-accent font-semibold">{t(state)}</span>}
+          {!online && (
+            <span role="status" className="flex items-center gap-2">
+              <WifiOff aria-hidden className="size-[1em]" />
+              {t('reconnecting')}
+            </span>
+          )}
+          <span>Dowr</span>
+        </p>
+      </footer>
+    </main>
+  );
+}
+
+/** Counters that have just called someone. Compares states, because a TV's clock may be wrong. */
+function useFreshCalls({ counters }: DisplayState) {
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set());
+  const known = useRef<Map<string, string | null> | null>(null);
+  const timers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+
+  useEffect(() => {
+    const before = known.current;
+    known.current = new Map(counters.map(({ id, calledAt }) => [id, calledAt]));
+    if (!before) return;
+    const called = counters.filter(({ id, calledAt }) => calledAt && before.get(id) !== calledAt);
+    if (called.length === 0) return;
+    const ids = called.map(({ id }) => id);
+    setFresh((current) => new Set([...current, ...ids]));
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      setFresh((current) => new Set([...current].filter((id) => !ids.includes(id))));
+    }, HIGHLIGHT_MS);
+    timers.current.add(timer);
+  }, [counters]);
+
+  useEffect(() => {
+    const running = timers.current;
+    return () => running.forEach(clearTimeout);
+  }, []);
+  return fresh;
+}
+
+/** Keeps the screen on, where the browser allows it. */
+function useWakeLock() {
+  useEffect(() => {
+    let lock: WakeLockSentinel | undefined;
+    let stopped = false;
+    const keepOn = async () => {
+      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+      try {
+        lock = await navigator.wakeLock.request('screen');
+        if (stopped) await lock.release();
+      } catch {
+        // Low battery or an old browser: the TV's own settings decide
+      }
+    };
+    void keepOn();
+    document.addEventListener('visibilitychange', keepOn);
+    return () => {
+      stopped = true;
+      document.removeEventListener('visibilitychange', keepOn);
+      void lock?.release();
+    };
+  }, []);
+}
