@@ -76,7 +76,7 @@
 - [x] Subscription page, upgrade messages, price from config (Q1 still open: until `PRO_PRICE_TND` is set, the pages say "contact us")
 - [x] Landing and pricing page in AR / FR / EN
 - [x] Daily anonymisation job; privacy policy and terms (written from what the code does; the owner must have them checked)
-- [ ] `MODE: AUDIT`, then production deploy
+- [ ] `MODE: AUDIT` (done on 2026-12-27, see PROGRESS.md; real devices and the legal check remain), then production deploy
 - [ ] Install in 3 businesses: 1 barber, 1 lab, 1 clinic
 ### Acceptance criteria
 - [ ] Every row in PLAN.md §5 up to this phase works, and limits are tested
@@ -128,6 +128,12 @@
 - Appointments + walk-ins together
 - Entrance kiosk for people without phones
 - Loyalty card integration
+
+**In the source plan, and not built** (the owner decides):
+- Videos on the TV: only pictures
+- Buying message credits online: the super admin adds the packs. Needs the price per pack (Q5)
+- Wait estimates per person and per hour of the day: the estimate uses the last 10 customers of each service
+- A "Skip" button in the console: staff can move someone down the line, or press No-show
 
 ### Definition of "complete"
 All phases ✅ · see PLAN.md §14

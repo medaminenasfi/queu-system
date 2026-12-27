@@ -56,7 +56,9 @@ export class AuthController {
     return this.auth.me(user.id);
   }
 
+  // Generous: a whole team may share one address
   @Public()
+  @RateLimit({ name: 'refresh', limit: 600, windowSeconds: QUARTER_HOUR })
   @HttpCode(204)
   @Post('auth/refresh')
   async refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
@@ -64,6 +66,7 @@ export class AuthController {
   }
 
   @Public()
+  @RateLimit({ name: 'logout', limit: 600, windowSeconds: QUARTER_HOUR })
   @HttpCode(204)
   @Post('auth/logout')
   async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {

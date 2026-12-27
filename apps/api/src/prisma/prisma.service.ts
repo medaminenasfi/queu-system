@@ -7,7 +7,11 @@ import { PrismaClient } from '../generated/prisma/client.js';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor(@Inject(ENV) env: ApiEnv) {
-    super({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL }) });
+    super({
+      adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
+      // The longer formats repeat the query, names and phones included, and errors are logged
+      errorFormat: 'minimal',
+    });
   }
 
   async onModuleDestroy() {

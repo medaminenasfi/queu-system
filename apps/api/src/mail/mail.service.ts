@@ -40,6 +40,10 @@ export class MailService implements OnModuleDestroy {
 <p><a href="${url}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#0b6b57;color:#fff;text-decoration:none">${escapeHtml(text.action)}</a></p>
 <p style="color:#556863;font-size:14px">${escapeHtml(text.footer)}</p></div>`,
       })
-      .catch((error: Error) => this.logger.error(`${kind} email failed: ${error.message}`));
+      .catch(({ code, responseCode }: { code?: string; responseCode?: number }) => {
+        // Never the message: mail servers repeat the address in it
+        const why = [code, responseCode].filter(Boolean).join(' ') || 'unknown reason';
+        this.logger.error(`${kind} email failed: ${why}`);
+      });
   }
 }

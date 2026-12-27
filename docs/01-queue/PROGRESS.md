@@ -24,6 +24,20 @@ _(Written before coding a phase: steps, files, models, endpoints, tests, risks.)
 ---
 
 ## Log
+### 2026-12-27 · MODE: AUDIT
+- **Verdict: go for staging, no-go for customers** until the open points below are closed
+- ✅ Checked
+  - Security: protection of every route reviewed, SQL is parameterised, no secret in the Git history, no known vulnerability in production packages
+  - Speed: on a simulated slow 4G phone (1.6 Mbit/s, 150 ms, processor 4 times slower), the join page is ready in 2.3 to 2.8 s (target: 3 s)
+  - Accessibility: no WCAG A or AA problem found by axe on 23 screens. It finds only part of all problems
+  - Languages: 658 texts, the same keys in French, Arabic and English
+- 🐛 Found and fixed
+  - When a mail server refused an email, the person's address was written to the logs (test: `apps/api/test/mail.test.ts`)
+  - Database errors could repeat names and phones in the logs: shorter format
+  - Two login routes had no rate limit
+- ⚠️ Open: real iPhone, Android, NFC tag and TV; legal check (Q4); Arabic review; staging server; a real SMS, WhatsApp message, payment and Google login
+- The differences with the source plan are listed at the end of `PHASES.md`
+
 ### 2026-12-27 · Phase 6 built (no real WhatsApp message yet)
 - ✅ Done: joining online with check-in by scan, location check, transfer, branches, WhatsApp channel, TV voices and pictures, work per person, CSV, hiding "Powered by Dowr"
 - 🧪 How to test: `pnpm dev`, activate Pro Ultimate in the admin area. Automatic: `apps/api/test/{remote,transfer,branches}.test.ts`, `apps/web/e2e/advanced.spec.ts`
