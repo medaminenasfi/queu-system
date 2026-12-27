@@ -18,7 +18,7 @@ const APP_LINKS = ['login', 'register'];
 export default function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (pathname.startsWith('/api/')) {
-    return NextResponse.rewrite(new URL(pathname.slice('/api'.length) + search, env('API_URL')));
+    return NextResponse.rewrite(new URL(pathname.slice('/api'.length) + search, apiUrl()));
   }
 
   const response = intl(request);
@@ -41,6 +41,9 @@ export default function proxy(request: NextRequest) {
   }
   return response;
 }
+
+/** Inside Docker the API has a private address. */
+const apiUrl = () => process.env.API_INTERNAL_URL || env('API_URL');
 
 function env(name: string) {
   const value = process.env[name];

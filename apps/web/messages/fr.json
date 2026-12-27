@@ -59,7 +59,7 @@
     "team": "Équipe",
     "profile": "Profil",
     "switchBusiness": "Changer d'entreprise",
-    "entryPoints": "QR et NFC"
+    "entryPoints": "Codes"
   },
   "dashboard": {
     "hello": "Bonjour {name}",

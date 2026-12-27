@@ -37,6 +37,9 @@ apps/
 packages/
   shared/                 → Zod schemas, types, plan limits, URL helper
 docs/                     → documentation
+scripts/dev.mjs           → one-command start
+deploy/                   → server setup: compose, Nginx, HTTPS, backups, guide
+Dockerfile                → production images (api, web)
 docker-compose.yml        → local services
 ```
 
@@ -45,9 +48,10 @@ docker-compose.yml        → local services
 |---|---|
 | `{ROOT_DOMAIN}` | Landing + public pages: `/t/:code`, `/q/:slug/:queueId`, `/ticket/:publicToken`, `/display/:queueId` |
 | `app.{ROOT_DOMAIN}` | Dashboard and staff console |
-| `api.{ROOT_DOMAIN}` | REST API and WebSocket |
+| `api.{ROOT_DOMAIN}` | WebSocket, health check, REST API for outside callers |
 | `admin.{ROOT_DOMAIN}` | Super admin |
 
+- Pages call the API at `/api/v1/…` on their own host (ADR-013)
 - All URLs come from env variables through **one helper**: `packages/shared/src/urls.ts`
 - NFC tags and QR codes only ever contain `/t/:code`, so they never need rewriting
 - Local dev: `*.localhost`
@@ -78,6 +82,7 @@ docker-compose.yml        → local services
 ### Realtime rooms
 | Room | Who may join | Content |
 |---|---|---|
+| `business:{id}` | Members of the business | Business-level changes |
 | `queue:{id}` | Members of the business | Full waiting list |
 | `ticket:{id}` | Holder of the ticket token | That ticket only |
 | `display:{queueId}` | Holder of the display cookie | Numbers and counters only |
@@ -102,17 +107,18 @@ ROOT_DOMAIN=
 APP_URL=
 API_URL=
 ADMIN_URL=
+API_INTERNAL_URL=
 DATABASE_URL=
 REDIS_URL=
 JWT_ACCESS_SECRET=
-JOIN_SESSION_SECRET=
+JOIN_SESSION_SECRET=        # 01-queue Phase 2
 S3_ENDPOINT=
 S3_BUCKET=
 S3_ACCESS_KEY=
 S3_SECRET_KEY=
 SMTP_URL=
 MAIL_FROM=
-VAPID_PUBLIC_KEY=
+VAPID_PUBLIC_KEY=           # 01-queue Phase 3
 VAPID_PRIVATE_KEY=
 SENTRY_DSN=
 ```

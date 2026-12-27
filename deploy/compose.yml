@@ -1,0 +1,120 @@
+# Staging and production. See deploy/README.md
+name: ${STACK_NAME:-dowr-live}
+
+x-restart: &restart
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: '5' } }
+
+x-api: &api
+  image: dowr-api
+  build: { context: .., target: api }
+  environment: &api-env
+    APP_ENV: ${APP_ENV}
+    ROOT_DOMAIN: ${ROOT_DOMAIN}
+    PUBLIC_URL: https://${ROOT_DOMAIN}${URL_PORT:-}
+    APP_URL: https://app.${ROOT_DOMAIN}${URL_PORT:-}
+    ADMIN_URL: https://admin.${ROOT_DOMAIN}${URL_PORT:-}
+    API_URL: https://api.${ROOT_DOMAIN}${URL_PORT:-}
+    DATABASE_URL: postgresql://dowr:${POSTGRES_PASSWORD}@postgres:5432/dowr
+    REDIS_URL: redis://redis:6379/0
+    JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+    SMTP_URL: ${SMTP_URL}
+    MAIL_FROM: ${MAIL_FROM}
+    S3_ENDPOINT: http://storage:9000
+    S3_BUCKET: dowr
+    S3_ACCESS_KEY: dowr
+    S3_SECRET_KEY: ${S3_SECRET_KEY}
+    SENTRY_DSN: ${SENTRY_DSN:-}
+
+services:
+  nginx:
+    <<: *restart
+    image: nginx:1.27-alpine
+    environment: { ROOT_DOMAIN: '${ROOT_DOMAIN}' }
+    ports: ['${HTTP_PORT:-80}:80', '${HTTPS_PORT:-443}:443']
+    volumes:
+      - ./nginx/dowr.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/tls.sh:/docker-entrypoint.d/05-tls.sh:ro
+      - ./access:/etc/nginx/access:ro
+      - tls:/etc/nginx/tls
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme:/var/www/acme:ro
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+
+  certbot:
+    <<: *restart
+    image: certbot/certbot
+    volumes: ['letsencrypt:/etc/letsencrypt', 'acme:/var/www/acme']
+    entrypoint:
+      [
+        '/bin/sh',
+        '-c',
+        'trap exit TERM; while :; do certbot renew --quiet; sleep 12h & wait $$!; done',
+      ]
+
+  web:
+    <<: *restart
+    image: dowr-web
+    build: { context: .., target: web }
+    environment:
+      ROOT_DOMAIN: ${ROOT_DOMAIN}
+      PUBLIC_URL: https://${ROOT_DOMAIN}${URL_PORT:-}
+      APP_URL: https://app.${ROOT_DOMAIN}${URL_PORT:-}
+      ADMIN_URL: https://admin.${ROOT_DOMAIN}${URL_PORT:-}
+      API_URL: https://api.${ROOT_DOMAIN}${URL_PORT:-}
+      API_INTERNAL_URL: http://api:4100
+
+  migrate:
+    <<: *api
+    command: ['node_modules/.bin/prisma', 'migrate', 'deploy']
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: [*api, *restart]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      storage: { condition: service_started }
+
+  postgres:
+    <<: *restart
+    image: postgres:17-alpine
+    environment:
+      { POSTGRES_USER: dowr, POSTGRES_DB: dowr, POSTGRES_PASSWORD: '${POSTGRES_PASSWORD}' }
+    volumes: ['postgres:/var/lib/postgresql/data']
+    healthcheck:
+      { test: ['CMD-SHELL', 'pg_isready -U dowr'], interval: 5s, timeout: 3s, retries: 20 }
+
+  redis:
+    <<: *restart
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes: ['redis:/data']
+    healthcheck: { test: ['CMD', 'redis-cli', 'ping'], interval: 5s, timeout: 3s, retries: 20 }
+
+  storage:
+    <<: *restart
+    image: rustfs/rustfs:latest
+    environment:
+      { RUSTFS_ACCESS_KEY: dowr, RUSTFS_SECRET_KEY: '${S3_SECRET_KEY}', RUSTFS_VOLUMES: /data }
+    volumes: ['storage:/data']
+
+  backup:
+    <<: *restart
+    image: dowr-backup
+    build: ./backup
+    env_file: [{ path: ./backup.env, required: false }]
+    environment:
+      PGHOST: postgres
+      PGUSER: dowr
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+    volumes: ['backups:/backups']
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes: { postgres: {}, redis: {}, storage: {}, backups: {}, letsencrypt: {}, acme: {}, tls: {} }

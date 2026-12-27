@@ -59,7 +59,7 @@
     "team": "الفريق",
     "profile": "حسابي",
     "switchBusiness": "تغيير المؤسسة",
-    "entryPoints": "QR و NFC"
+    "entryPoints": "الرموز"
   },
   "dashboard": {
     "hello": "مرحبًا {name}",

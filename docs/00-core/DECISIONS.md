@@ -77,6 +77,32 @@
 - **Consequences:** the 129 TND plan disappears, so the source plan's revenue projection no longer applies. The price must be decided before launch (REQUIREMENTS.md Q1). The TV screen must show several counters at launch. In code the plan is `PRO`
 - **Status:** ✅ Accepted by the owner (replaces ADR-005)
 
+### ADR-012 · Local storage and pinned versions
+- **Date:** 2026-12-27
+- **Decision:** RustFS instead of MinIO for local and server file storage. TypeScript 6.0 and Prisma 7.10 instead of the newest majors
+- **Why:** the owner's other projects already use RustFS, and both speak the S3 protocol. The lint tools don't support TypeScript 7 yet, and Prisma's client package is still on version 7
+- **Consequences:** try the newer versions again later, as a separate task
+- **Status:** ✅ RustFS accepted by the owner; versions follow the Phase 1 plan
+
+### ADR-013 · The browser reaches the API through `/api` on the same host
+- **Date:** 2026-12-27
+- **Decision:** pages call `/api/v1/…` on their own host. Next.js forwards it in development, Nginx in production. `api.` serves the WebSocket, health checks and outside callers. The WebSocket receives a 60-second token instead of cookies
+- **Why:** login cookies stay first-party and belong to one host, so `app.` and `admin.` have separate logins, and no cross-origin rules are needed
+- **Status:** ✅ Applied in core Phases 2 and 3
+
+### ADR-014 · Invitations use the password link
+- **Date:** 2026-12-27
+- **Decision:** inviting a new email creates the user without a password and sends a 7-day link to choose one. Someone who already has an account is added directly and told by email
+- **Why:** no extra data model; one well-tested link mechanism
+- **Status:** ✅ Applied in core Phase 2
+
+### ADR-015 · An expired plan blocks additions and deletes nothing
+- **Date:** 2026-12-27
+- **Decision:** when Pro Ultimate ends, the business is treated as Free. Nothing is deleted and current members keep access, but nothing can be added above the Free limits
+- **Why:** a late payment must not destroy a customer's setup
+- **Consequences:** a business could keep its team without paying. The owner may want a stricter rule before launch
+- **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
+
 <!-- Template
 ### ADR-XXX · Title
 - **Date:**

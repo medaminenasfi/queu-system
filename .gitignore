@@ -31,3 +31,6 @@ apps/api/src/generated/
 next-env.d.ts
 playwright-report/
 test-results/
+deploy/access/*
+!deploy/access/.gitkeep
+deploy/backup.env

@@ -7,7 +7,8 @@ export async function serverApi<T>(
   method: 'GET' | 'POST' = 'GET',
 ): Promise<T | null> {
   const ip = request.get('x-forwarded-for')?.split(',').at(-1)?.trim();
-  const response = await fetch(`${process.env.API_URL}/v1${path}`, {
+  const base = process.env.API_INTERNAL_URL || process.env.API_URL;
+  const response = await fetch(`${base}/v1${path}`, {
     method,
     headers: ip ? { 'x-forwarded-for': ip } : {},
     cache: 'no-store',
