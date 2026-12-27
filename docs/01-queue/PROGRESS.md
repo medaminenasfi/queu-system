@@ -11,7 +11,7 @@
 | 3 | Staff console, entry points & push | ⬜ | — | — | — |
 | 4 | Display, statistics & 🚀 launch | ⬜ | — | — | — |
 | 5 | SMS & smarter queues | ⬜ | — | — | — |
-| 6 | Business plan | ⬜ | — | — | — |
+| 6 | Advanced features | ⬜ | — | — | — |
 
 **Current phase:** none
 **Next task:** wait for core Phase 3

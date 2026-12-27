@@ -32,7 +32,6 @@ _(Written before coding a phase: steps, files, models, endpoints, tests, risks.)
 _None._
 
 ## Questions for owner
-- Approve the 🟦 resolutions in `REQUIREMENTS.md` §1 and the 🟦 ADRs in `DECISIONS.md`
 - Q2, Q3 and Q6 in `REQUIREMENTS.md` §11
 
 ## Suggestions (not in the plan, for the owner to decide)

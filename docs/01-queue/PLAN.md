@@ -30,81 +30,80 @@ See `REQUIREMENTS.md` §9. All limits live in `packages/shared`, never in featur
 _Phase = phase of this module, or `core N`. ❌ = not included in the plan._
 
 ### 5.1 Account and business profile
-| Feature | Free | Pro | Business | Phase |
-|---|---|---|---|---|
-| Email login | ✅ | ✅ | ✅ | core 2 |
-| Google / phone login | ✅ | ✅ | ✅ | core 4 |
-| People, owner included | 1 | 3 | Unlimited | core 2–3 |
-| Roles | ❌ | ✅ | ✅ | core 2 |
-| Name, logo, address, hours | ✅ | ✅ | ✅ | core 2–3 |
-| Custom colours | ❌ | ✅ | ✅ | 4 |
-| Remove Dowr branding | ❌ | ❌ | ✅ | 6 |
-| Branches | ❌ | ❌ | ✅ | 6 |
+| Feature | Free | Pro Ultimate | Phase |
+|---|---|---|---|
+| Email login | ✅ | ✅ | core 2 |
+| Google / phone login | ✅ | ✅ | core 4 |
+| People, owner included | 1 | Unlimited | core 2–3 |
+| Roles | ❌ | ✅ | core 2 |
+| Name, logo, address, hours | ✅ | ✅ | core 2–3 |
+| Custom colours | ❌ | ✅ | 4 |
+| Remove Dowr branding | ❌ | ✅ | 6 |
+| Branches | ❌ | ✅ | 6 |
 
 ### 5.2 Queues and services
-| Feature | Free | Pro | Business | Phase |
-|---|---|---|---|---|
-| Services (total) | 1 | 3 | Unlimited | 1 |
-| Tickets per day | 30 | Unlimited | Unlimited | 1 |
-| Choose a service, duration per service | ❌ | ✅ | ✅ | 1–2 |
-| Open / pause / close | ✅ | ✅ | ✅ | 1 |
-| Maximum queue size | ❌ | ✅ | ✅ | 1 |
-| Auto-close at closing time | ❌ | ✅ | ✅ | 1 |
-| Counters | 1 | 2 (see Q1) | Unlimited | 1 |
-| Choose a person ("I want Karim") | ❌ | ✅ | ✅ | 2 |
-| Priority tickets, drag to reorder | ❌ | ❌ | ✅ | 5 |
+| Feature | Free | Pro Ultimate | Phase |
+|---|---|---|---|
+| Services (total) | 1 | Unlimited | 1 |
+| Tickets per day | 30 | Unlimited | 1 |
+| Choose a service, duration per service | ❌ | ✅ | 1–2 |
+| Open / pause / close | ✅ | ✅ | 1 |
+| Maximum queue size | ❌ | ✅ | 1 |
+| Auto-close at closing time | ❌ | ✅ | 1 |
+| Counters | 1 | Unlimited | 1 |
+| Choose a person ("I want Karim") | ❌ | ✅ | 2 |
+| Priority tickets, drag to reorder | ❌ | ✅ | 5 |
 
 ### 5.3 Joining
-| Feature | Free | Pro | Business | Phase |
-|---|---|---|---|---|
-| QR join | ✅ | ✅ | ✅ | 2 |
-| NFC join, "Write tag" button | ✅ | ✅ | ✅ | 3 |
-| Walk-in added by staff | ✅ | ✅ | ✅ | 3 |
-| Phone optional / required | ✅ | ✅ | ✅ | 2 |
-| Custom question | ❌ | ✅ | ✅ | 2 |
-| Remote join + check-in | ❌ | ❌ | ✅ | 6 |
-| Location check | ❌ | ❌ | ✅ | 6 |
+| Feature | Free | Pro Ultimate | Phase |
+|---|---|---|---|
+| QR join | ✅ | ✅ | 2 |
+| NFC join, "Write tag" button | ✅ | ✅ | 3 |
+| Walk-in added by staff | ✅ | ✅ | 3 |
+| Phone optional / required | ✅ | ✅ | 2 |
+| Custom question | ❌ | ✅ | 2 |
+| Remote join + check-in | ❌ | ✅ | 6 |
+| Location check | ❌ | ✅ | 6 |
 
 ### 5.4 Ticket page
-| Feature | Free | Pro | Business | Phase |
-|---|---|---|---|---|
-| Number, position, estimated wait, live | ✅ | ✅ | ✅ | 2 |
-| Sound + vibration when called | ✅ | ✅ | ✅ | 2 |
-| "I'm coming" / "Leave queue" | ✅ | ✅ | ✅ | 2 |
-| "Need more time" (move back 2 places) | ❌ | ✅ | ✅ | 2 |
-| Business message while waiting | ❌ | ✅ | ✅ | 2 |
-| Thanks page: Google review + private feedback | ❌ | ✅ | ✅ | 4 |
+| Feature | Free | Pro Ultimate | Phase |
+|---|---|---|---|
+| Number, position, estimated wait, live | ✅ | ✅ | 2 |
+| Sound + vibration when called | ✅ | ✅ | 2 |
+| "I'm coming" / "Leave queue" | ✅ | ✅ | 2 |
+| "Need more time" (move back 2 places) | ❌ | ✅ | 2 |
+| Business message while waiting | ❌ | ✅ | 2 |
+| Thanks page: Google review + private feedback | ❌ | ✅ | 4 |
 
 ### 5.5 Notifications
-| Feature | Free | Pro | Business | Phase |
-|---|---|---|---|---|
-| Live page alert | ✅ | ✅ | ✅ | 2 |
-| Web push | ❌ | ✅ | ✅ | 3 |
-| "2 people before you" | ❌ | ✅ | ✅ | 3 |
-| SMS | ❌ | Credits | Credits | 5 |
-| WhatsApp | ❌ | ❌ | Credits | 6 |
+| Feature | Free | Pro Ultimate | Phase |
+|---|---|---|---|
+| Live page alert | ✅ | ✅ | 2 |
+| Web push | ❌ | ✅ | 3 |
+| "2 people before you" | ❌ | ✅ | 3 |
+| SMS | ❌ | Credits | 5 |
+| WhatsApp | ❌ | Credits | 6 |
 
 ### 5.6 Staff console
-| Feature | Free | Pro | Business | Phase |
-|---|---|---|---|---|
-| Call next, arrived, served, no-show, recall | ✅ | ✅ | ✅ | 1 (API), 3 (screen) |
-| Notes on a ticket | ❌ | ✅ | ✅ | 3 |
-| Transfer to another service or counter | ❌ | ❌ | ✅ | 6 |
+| Feature | Free | Pro Ultimate | Phase |
+|---|---|---|---|
+| Call next, arrived, served, no-show, recall | ✅ | ✅ | 1 (API), 3 (screen) |
+| Notes on a ticket | ❌ | ✅ | 3 |
+| Transfer to another service or counter | ❌ | ✅ | 6 |
 
 ### 5.7 Display
-| Feature | Free | Pro | Business | Phase |
-|---|---|---|---|---|
-| "Now serving" screen | ❌ | ✅ | ✅ | 4 |
-| Several counters on screen | ❌ | ❌ | ✅ | 6 |
-| Ding + voice (AR/FR) | ❌ | ❌ | ✅ | 6 |
-| Promo slides / videos | ❌ | ❌ | ✅ | 6 |
+| Feature | Free | Pro Ultimate | Phase |
+|---|---|---|---|
+| "Now serving" screen, with all counters | ❌ | ✅ | 4 |
+| Ding + voice (AR/FR) | ❌ | ✅ | 6 |
+| Promo slides / videos | ❌ | ✅ | 6 |
 
 ### 5.8 Statistics
-| Feature | Free | Pro | Business | Phase |
-|---|---|---|---|---|
-| Served today | ✅ | ✅ | ✅ | 4 |
-| Average wait, busy hours, no-show rate | ❌ | ✅ | ✅ | 4 |
-| Per staff member, CSV export | ❌ | ❌ | ✅ | 6 |
+| Feature | Free | Pro Ultimate | Phase |
+|---|---|---|---|
+| Served today | ✅ | ✅ | 4 |
+| Average wait, busy hours, no-show rate | ❌ | ✅ | 4 |
+| Per staff member, CSV export | ❌ | ✅ | 6 |
 
 ## 6. User Flows
 ### Flow A: Owner setup (under 10 minutes)
@@ -116,11 +115,11 @@ _Phase = phase of this module, or `core N`. ❌ = not included in the plan._
 
 ### Flow B: Customer joins
 1. Scans the QR code or taps the NFC tag → the join page opens
-2. Picks a service and, if wanted, a person (Pro) → enters a name and phone (optional)
+2. Picks a service and, if wanted, a person (Pro Ultimate) → enters a name and phone (optional)
 3. Ticket page: "#14 · 4 people before you · about 25 min". Joining also unlocks sound, which browsers block until the user taps
-4. The page updates live. The customer sees: "Keep this page open" and, on Pro, "Allow notifications"
-5. Two people before them → alert (Pro)
-6. Their turn → full screen, sound, vibration where supported, push (Pro)
+4. The page updates live. The customer sees: "Keep this page open" and, on Pro Ultimate, "Allow notifications"
+5. Two people before them → alert (Pro Ultimate)
+6. Their turn → full screen, sound, vibration where supported, push (Pro Ultimate)
 7. "I'm coming" → staff see it and the no-show timer is extended once
 
 ### Flow C: Staff serve
@@ -135,12 +134,12 @@ _Phase = phase of this module, or `core N`. ❌ = not included in the plan._
 1. **+ Add customer** → name → ticket #15
 2. Staff write the number on a card; the TV shows it when called
 
-### Flow E: Remote join (Business plan, Phase 6)
+### Flow E: Remote join (Pro Ultimate, Phase 6)
 1. Opens the link from Instagram, Google Maps or WhatsApp
 2. Sees "6 people waiting · about 40 min" → joins → is told when to leave
 3. Must check in at the door within the time set by the business
 
-### Flow F: After the service (Pro)
+### Flow F: After the service (Pro Ultimate)
 1. The ticket page shows "Thanks!"
 2. **Every** customer sees both buttons: Google review and private feedback
 
@@ -347,7 +346,7 @@ GET    /v1/businesses/:id/stats/overview | /wait-times | /heatmap   ?range=
 | Job | When |
 |---|---|
 | No-show timer | `noShowAfterMin` after a call; extended once by "I'm coming" |
-| Auto-close | Closing time (Pro) |
+| Auto-close | Closing time (Pro Ultimate) |
 | End of day | Midnight, business timezone |
 | Anonymisation | Daily (30-day retention) |
 

@@ -14,7 +14,7 @@
 | 7 | 01-queue | 4 | Display, statistics & 🚀 launch | #6 | ⬜ |
 | 8 | 01-queue | 5 | SMS & smarter queues | #7 | ⬜ |
 | 9 | 00-core | 4 | Payments & more logins | #8 | ⬜ |
-| 10 | 01-queue | 6 | Business plan | #8 | ⬜ |
+| 10 | 01-queue | 6 | Advanced features | #8 | ⬜ |
 
 **Progress:** 0 / 10 phases ✅
 
@@ -23,6 +23,6 @@
 |---|---|---|
 | 🏁 Foundation ready | #3 | Staging online with accounts |
 | 🎬 Demo ready | #6 | The "scan → call → phone rings" demo works |
-| 🚀 First launch | #7 | Free + Pro, 3 real businesses |
+| 🚀 First launch | #7 | Free + Pro Ultimate, 3 real businesses |
 | 📩 Reliable for everyone | #8 | SMS reaches locked phones |
-| ✅ Complete | #10 | Business plan on sale |
+| ✅ Complete | #10 | Pro Ultimate has every promised feature |

@@ -1,7 +1,7 @@
 # PHASES.md: 01 Digital Queue
 
 > Spec: `PLAN.md` · Depends on: core Phase 3 ✅
-> Phases 1–4 = the source plan's MVP plus the remaining Pro features. Phase 5 = its "Phase 2". Phase 6 = its "Phase 3".
+> Phases 1–4 = the source plan's MVP plus the remaining features of the source "Pro" plan. Phase 5 = its "Phase 2". Phase 6 = its "Phase 3".
 
 ---
 
@@ -67,19 +67,19 @@
 ---
 
 ## Phase 4: Display, Statistics and 🚀 Launch
-**Goal:** Free and Pro are complete and used by 3 real businesses.
+**Goal:** Free and Pro Ultimate are on sale and used by 3 real businesses.
 ### Tasks
-- [ ] TV "Now serving" screen
+- [ ] TV "Now serving" screen, with all counters
 - [ ] Statistics: served today, average wait, busy hours, no-show rate
 - [ ] Thanks page: review + private feedback for everyone; feedback list
 - [ ] Custom colours; Dowr branding
-- [ ] Subscription page, upgrade messages, Business "Coming soon"
+- [ ] Subscription page, upgrade messages, price from config (Q1)
 - [ ] Landing and pricing page in AR / FR / EN
 - [ ] Daily anonymisation job; privacy policy and terms
 - [ ] `MODE: AUDIT`, then production deploy
 - [ ] Install in 3 businesses: 1 barber, 1 lab, 1 clinic
 ### Acceptance criteria
-- [ ] Every Free/Pro row in PLAN.md §5 up to this phase works, and limits are tested
+- [ ] Every row in PLAN.md §5 up to this phase works, and limits are tested
 - [ ] TV and public answers contain no names or phones (test)
 - [ ] Data older than 30 days is anonymised (test)
 - [ ] The owner has completed the legal check (REQUIREMENTS.md §8)
@@ -104,20 +104,20 @@
 
 ---
 
-## Phase 6: Business Plan
-**Goal:** every Business feature exists, then the plan goes on sale. ✅ Module complete after this
+## Phase 6: Advanced Features
+**Goal:** Pro Ultimate has every promised feature. ✅ Module complete after this
 ### Tasks
 - [ ] Remote join + check-in at the door
 - [ ] Optional location check
 - [ ] WhatsApp notifications (credits)
-- [ ] Display: several counters, ding + voice AR/FR, promo slides
+- [ ] Display: ding + voice AR/FR, promo slides
 - [ ] Transfer a ticket
 - [ ] Branches + migration of existing data
 - [ ] Statistics per staff member, CSV export
 - [ ] Remove branding
-- [ ] Put the Business plan on sale
+- [ ] Update the pricing page with the new features
 ### Acceptance criteria
-- [ ] Every Business row in PLAN.md §5 works
+- [ ] Every row in PLAN.md §5 works
 - [ ] Existing businesses keep all their data after the branch migration (test)
 - [ ] A remote customer who doesn't check in in time loses the turn, as configured
 - [ ] Tests pass

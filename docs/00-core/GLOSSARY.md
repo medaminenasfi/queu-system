@@ -4,7 +4,8 @@
 
 | Term | Meaning |
 |---|---|
-| Business | A company using Dowr. To avoid confusion, the paid tier is always written "Business plan" |
+| Business | A company using Dowr. Never a plan name |
+| Pro Ultimate | The paid plan (`PRO` in code) |
 | Member | A user who belongs to a business, with a role |
 | Queue | One waiting line with its own numbering |
 | Service | What the customer chooses (e.g. Haircut, 20 min). Belongs to one queue |
@@ -15,7 +16,7 @@
 | Entry point | A QR code or NFC tag with a short link `/t/:code` |
 | Join session | Signed 15-minute permission to join, given by an entry point |
 | Walk-in | A ticket added by staff |
-| Remote join | Joining before arriving, without scanning (Business plan) |
+| Remote join | Joining before arriving, without scanning (Pro Ultimate) |
 | Check-in | A remote customer scanning at the door |
 | Console | The screen staff use to call customers |
 | Display | The TV "Now serving" screen |

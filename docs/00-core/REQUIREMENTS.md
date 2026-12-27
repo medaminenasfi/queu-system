@@ -8,40 +8,40 @@
 ## 1. Investigation
 
 There is one source file, so these are contradictions and gaps **inside** the source plan (§ = section of that file).
-Status: ✅ decided by the owner · 🟦 proposed, waiting for the owner's OK.
+Status: ✅ approved by the owner (all rows, 2026-12-27).
 
 ### Conflicts
 | # | Topic | What the source says | Problem | Resolution | Status |
 |---|---|---|---|---|---|
 | C1 | SMS timing | §26: notifications reliable "from day one". §19: SMS in Phase 2 | A locked iPhone gets neither live page updates nor push (unless added to the Home Screen) | SMS comes in the first phase **after** launch (01-queue Phase 5). The ticket page tells customers clearly to keep the page open. Missed turns are measured during the pilot | ✅ |
 | C2 | "Served" button | §8 Flow C: tapped when the customer *arrives*. §13: statuses CALLED → SERVING → SERVED | No action sets `SERVING`; a customer being served can become a no-show; service time can't be measured | Add **Arrived** (CALLED → SERVING, stops the timer). The next **Call next** closes the previous ticket as SERVED. **Served** closes it without calling anyone | ✅ |
-| C3 | Plans at launch | §21 sells 3 plans. §19 builds most Business features in Phase 3 | Customers would pay for missing features | Free + Pro at launch. Business is "Coming soon" until 01-queue Phase 6 | ✅ |
-| C4 | Pro features vs MVP | §18 leaves out several features sold in Pro (§7, §21): 2 counters, services with durations, choose your barber, custom question, delay… §19 puts some in Phase 2 | Pro would be sold incomplete | Every Pro feature except SMS is built **before** launch. The launch scope is therefore larger than the 4 weeks in §18 | 🟦 |
-| C5 | TV screen | §6: a Business feature. §7 and §21: a Pro feature | Contradiction | Pro: "Now serving" screen. Business: several counters on screen, voice, promo slides | 🟦 |
-| C6 | Queue vs service | §7/§8 use both words for the same thing; §13 only has `Queue`; a `Counter` belongs to one queue | A barber who does haircuts **and** beards would need two separate lines, giving wrong positions and waits | **Queue** = the line. **Service** = what the customer picks, with its own duration, inside a queue. A counter can serve several queues | 🟦 |
-| C7 | Order of the line | §15: `priority DESC, joinedAt ASC`. §7/§9: move back 2 places, drag to reorder | Impossible with `joinedAt` alone | Add `sortKey` (starts at the join time). Order: `priority DESC, sortKey ASC` | 🟦 |
-| C8 | Per-staff statistics, CSV export | §7: Business features. §19: per-staff analytics in Phase 4 | Would be missing when Business opens | Built in 01-queue Phase 6, before Business opens | 🟦 |
-| C9 | Live state | §12: Redis holds live state, PostgreSQL is the source of truth | Risk of two truths | PostgreSQL decides everything, in transactions. Redis is only cache, pub/sub, rate limits and jobs, and can be rebuilt | 🟦 |
-| C10 | Billing | §14: online checkout. §18: manual activation. No payment provider named | Unclear | Manual activation by the super admin at launch; online payment later (core Phase 4) | 🟦 |
-| C11 | Keys in URLs | §14: `/display/:queueId?key=`. AGENTS.md §7: nothing sensitive in URLs | Rule conflict | The display link is opened once, exchanged for a secure cookie, and the key is removed from the address bar. The key can be revoked. Tokens are never logged | 🟦 |
+| C3 | Plans | §21 sells 3 plans. §19 builds most Business features in Phase 3 | Customers would pay for missing features | **Two plans only:** Free and Pro Ultimate. Business is merged into Pro Ultimate, and its features are added as they are built (ADR-011) | ✅ |
+| C4 | Pro features vs MVP | §18 leaves out several features sold in Pro (§7, §21): several counters, services with durations, choose your barber, custom question, delay… §19 puts some in Phase 2 | The paid plan would be sold incomplete | Every feature the source plan put in **Pro**, except SMS, is built before launch. Former Business features follow after launch. The launch scope is larger than the 4 weeks in §18 | ✅ |
+| C5 | TV screen | §6: a Business feature. §7 and §21: a Pro feature | Contradiction | Included in Pro Ultimate. Screen with all counters at launch; voice and promo slides in 01-queue Phase 6 | ✅ |
+| C6 | Queue vs service | §7/§8 use both words for the same thing; §13 only has `Queue`; a `Counter` belongs to one queue | A barber who does haircuts **and** beards would need two separate lines, giving wrong positions and waits | **Queue** = the line. **Service** = what the customer picks, with its own duration, inside a queue. A counter can serve several queues | ✅ |
+| C7 | Order of the line | §15: `priority DESC, joinedAt ASC`. §7/§9: move back 2 places, drag to reorder | Impossible with `joinedAt` alone | Add `sortKey` (starts at the join time). Order: `priority DESC, sortKey ASC` | ✅ |
+| C8 | Per-staff statistics, CSV export | §7: Business features. §19: per-staff analytics in Phase 4 | Different timing | Built in 01-queue Phase 6 | ✅ |
+| C9 | Live state | §12: Redis holds live state, PostgreSQL is the source of truth | Risk of two truths | PostgreSQL decides everything, in transactions. Redis is only cache, pub/sub, rate limits and jobs, and can be rebuilt | ✅ |
+| C10 | Billing | §14: online checkout. §18: manual activation. No payment provider named | Unclear | Manual activation by the super admin at launch; online payment later (core Phase 4) | ✅ |
+| C11 | Keys in URLs | §14: `/display/:queueId?key=`. AGENTS.md §7: nothing sensitive in URLs | Rule conflict | The display link is opened once, exchanged for a secure cookie, and the key is removed from the address bar. The key can be revoked. Tokens are never logged | ✅ |
 
 ### Gaps
 | # | Topic | Problem | Resolution | Status |
 |---|---|---|---|---|
-| G1 | Static QR code | §16 relies on the entry code to stop people joining from home, but a photo of the QR code works from anywhere | `/t/:code` opens a signed 15-minute join session, so the *join page link* can't be shared. A photographed QR code still works; the optional location check (Phase 6) reduces this | 🟦 |
-| G2 | Guessable ticket links | `cuid()` is not designed to be secret | Ticket tokens and display keys use at least 128 bits of secure randomness | 🟦 |
-| G3 | "I'm coming" | Its effect is not defined | Staff see it, and it extends the no-show timer **once**, by the same duration | 🟦 |
-| G4 | Automatic next call | §8: after a no-show, #15 is called automatically. An empty counter could keep calling people | Kept as a per-queue setting, on by default. It stops after 2 no-shows in a row and alerts staff | 🟦 |
-| G5 | Free plan limit | What happens at ticket 31? | All tickets count, including walk-ins. Customers see "queue full today"; staff see an upgrade message | 🟦 |
-| G6 | Staff account limit | Does the owner count? | Yes: Free = owner only, Pro = 3 people in total | 🟦 |
-| G7 | Midnight reset | What happens to tickets still waiting? | Numbers restart by business date. Tickets still waiting become `EXPIRED` and leave no-show statistics untouched | 🟦 |
-| G8 | One ticket per device | No device field in §13 | Random device ID in a first-party cookie; phone numbers are normalised (`+216…`) | 🟦 |
-| G9 | Super admin | Needed for manual activation, but no such role exists | `isSuperAdmin` flag on User, separate `admin.` area, every action logged | 🟦 |
-| G10 | Private feedback | A button exists, but nothing stores the answer | `Feedback` model + a simple list in the dashboard | 🟦 |
-| G11 | Branches | Sold in Business, absent from §13 | `Branch` model added in 01-queue Phase 6; existing data moves to a default branch | 🟦 |
-| G12 | Login methods | §7: email, phone, Google. Phone login needs paid SMS codes | Email + password at launch; Google and phone in core Phase 4 | 🟦 |
-| G13 | Personal data | Clinics and labs: a name plus "What do you need?" can reveal health information. No retention period is given | See §8: minimal data, names never on TV, automatic anonymisation after 30 days, legal check before launch | 🟦 |
-| G14 | Loyalty and Reviews | §13 mentions them as sibling products, with no spec | Out of scope here. `EntryPoint.targetType` stays extensible; use `MODE: ADD-MODULE` later | 🟦 |
+| G1 | Static QR code | §16 relies on the entry code to stop people joining from home, but a photo of the QR code works from anywhere | `/t/:code` opens a signed 15-minute join session, so the *join page link* can't be shared. A photographed QR code still works; the optional location check (Phase 6) reduces this | ✅ |
+| G2 | Guessable ticket links | `cuid()` is not designed to be secret | Ticket tokens and display keys use at least 128 bits of secure randomness | ✅ |
+| G3 | "I'm coming" | Its effect is not defined | Staff see it, and it extends the no-show timer **once**, by the same duration | ✅ |
+| G4 | Automatic next call | §8: after a no-show, #15 is called automatically. An empty counter could keep calling people | Kept as a per-queue setting, on by default. It stops after 2 no-shows in a row and alerts staff | ✅ |
+| G5 | Free plan limit | What happens at ticket 31? | All tickets count, including walk-ins. Customers see "queue full today"; staff see an upgrade message | ✅ |
+| G6 | Staff account limit | Does the owner count? | Yes: Free = owner only. Pro Ultimate = unlimited | ✅ |
+| G7 | Midnight reset | What happens to tickets still waiting? | Numbers restart by business date. Tickets still waiting become `EXPIRED` and leave no-show statistics untouched | ✅ |
+| G8 | One ticket per device | No device field in §13 | Random device ID in a first-party cookie; phone numbers are normalised (`+216…`) | ✅ |
+| G9 | Super admin | Needed for manual activation, but no such role exists | `isSuperAdmin` flag on User, separate `admin.` area, every action logged | ✅ |
+| G10 | Private feedback | A button exists, but nothing stores the answer | `Feedback` model + a simple list in the dashboard | ✅ |
+| G11 | Branches | Sold in Business, absent from §13 | `Branch` model added in 01-queue Phase 6 (Pro Ultimate); existing data moves to a default branch | ✅ |
+| G12 | Login methods | §7: email, phone, Google. Phone login needs paid SMS codes | Email + password at launch; Google and phone in core Phase 4 | ✅ |
+| G13 | Personal data | Clinics and labs: a name plus "What do you need?" can reveal health information. No retention period is given | See §8: minimal data, names never on TV, automatic anonymisation after 30 days, legal check before launch | ✅ |
+| G14 | Loyalty and Reviews | §13 mentions them as sibling products, with no spec | Out of scope here. `EntryPoint.targetType` stays extensible; use `MODE: ADD-MODULE` later | ✅ |
 
 ---
 
@@ -68,7 +68,7 @@ Status: ✅ decided by the owner · 🟦 proposed, waiting for the owner's OK.
 |---|---|---|
 | Customer | No account; secret ticket link | Join, follow, delay or leave **their own** ticket |
 | Staff | Email + password | Use the console: call, arrived, served, no-show, recall, add walk-ins |
-| Manager (Pro+) | Email + password | Staff rights + queues, services, counters, entry points, statistics |
+| Manager (Pro Ultimate) | Email + password | Staff rights + queues, services, counters, entry points, statistics |
 | Owner | Email + password | Manager rights + members, business profile, subscription |
 | Display (TV) | One-time display link | Read-only: numbers and counters, never names |
 | Super admin | Email + password, `admin.` only | Activate plans, view businesses; every action logged |
@@ -79,7 +79,7 @@ Status: ✅ decided by the owner · 🟦 proposed, waiting for the owner's OK.
 _Queue-specific models are in `docs/01-queue/PLAN.md` §8._
 
 ```prisma
-enum Plan { FREE PRO BUSINESS }
+enum Plan { FREE PRO }                    // PRO is shown as "Pro Ultimate"
 enum Role { OWNER MANAGER STAFF }
 
 model User {
@@ -195,7 +195,7 @@ model AuditLog {
 | ID | Requirement | Module(s) | Priority |
 |---|---|---|---|
 | FR-01 | Sign up, log in, log out, reset password by email | CORE | Must |
-| FR-02 | Create a business: name, logo, address, hours, languages, colours (Pro) | CORE | Must |
+| FR-02 | Create a business: name, logo, address, hours, languages, colours (Pro Ultimate) | CORE | Must |
 | FR-03 | Invite members with roles, within plan limits | CORE | Must |
 | FR-04 | Plan limits read from one config file and enforced by the API | CORE | Must |
 | FR-05 | Super admin activates, extends or ends a plan | CORE | Must |
@@ -208,7 +208,7 @@ model AuditLog {
 ## 6. Functional Requirements: Per Module (summary)
 | Module | Must-have (launch) | Later / paid | Key rule |
 |---|---|---|---|
-| QUEUE | Join by QR/NFC/staff, live ticket page, console, TV screen, web push, statistics, Free + Pro limits | SMS, priority, remote join, WhatsApp, voice, branches | A customer must never lose their turn because of a bug: no duplicate numbers, no double calls |
+| QUEUE | Join by QR/NFC/staff, live ticket page, console, TV screen, web push, statistics, plan limits | SMS, priority, remote join, WhatsApp, voice, branches | A customer must never lose their turn because of a bug: no duplicate numbers, no double calls |
 
 ---
 
@@ -245,12 +245,11 @@ _Numbers are proposed targets._
 | Plan | Price | Main limits |
 |---|---|---|
 | Free | 0 TND | 1 queue, 1 service, 30 tickets/day, 1 person, Dowr branding |
-| Pro | 49 TND/month | 3 services (in 1 to 3 queues), 2 counters, 3 people, unlimited tickets, push, TV, statistics |
-| Business | 129 TND/month | Unlimited queues, services, counters and people; priority, remote join, voice, WhatsApp, branches, export. **Coming soon** at launch |
+| Pro Ultimate | To be decided (Q1) | Unlimited queues, services, counters, people and tickets. Push, TV and statistics at launch; priority, remote join, voice, branches and export added as they are built. SMS and WhatsApp use credits |
 | Setup pack | 80–150 TND once | Sold offline |
 | SMS credits | To be set | From 01-queue Phase 5 |
 
-- Yearly price = 10 months (Pro 490 TND, Business 1,290 TND)
+- Yearly price = 10 months
 - First month free for the first 20 businesses (activated by the super admin)
 - Feature-by-feature table: `docs/01-queue/PLAN.md` §5
 
@@ -263,7 +262,7 @@ _Numbers are proposed targets._
 ## 11. Open Questions for the Owner
 | # | Question | Needed before |
 |---|---|---|
-| Q1 | Pro allows **2 counters**. A barbershop with 3 chairs doesn't fit, and Business isn't on sale at launch. Raise Pro to 3 or more? | 01-queue Phase 4 |
+| Q1 | What does Pro Ultimate cost per month? The source plan had Pro at 49 TND and Business at 129 TND | 01-queue Phase 4 |
 | Q2 | Which domain name? | Core Phase 3 |
 | Q3 | Which VPS provider, and which email sender for password resets? | Core Phase 3 |
 | Q4 | Who checks the personal-data obligations (INPDP)? | 01-queue Phase 4 (launch) |
