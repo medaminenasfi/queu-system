@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.pnpm-store/
+# builds
+dist/
+build/
+.next/
+out/
+.turbo/
+coverage/
+# env / secrets
+.env
+.env.*
+!.env.example
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+# local data
+docker-data/
+*.sqlite
