@@ -26,6 +26,7 @@ _None open. The Phase 1 plan is in the Git history (commit "docs: plan core phas
 - ✅ Done: paying for 1 or 12 months online (Konnect), plan history, "Continue with Google", phone login by SMS code, privacy policy updated
 - 🧪 How to test: in `.env`, set `PAYMENT_PROVIDER=test` and a `PRO_PRICE_TND`, then `pnpm dev` and open Settings > Subscription. Automatic: `apps/api/test/{payments,login-methods}.test.ts`, `apps/web/e2e/billing.spec.ts`
 - 📋 Evidence: 8 webhooks at the same moment extend the plan once; a wrong amount, currency or order activates nothing; a late or lost webhook is caught up; forged, expired and replayed Google tokens are refused
+- 📦 Production images rebuilt from this code and started locally over HTTPS: a full visit, the PDF poster, backup and restore work, and no login code reaches the logs. 164 API tests, 22 shared, 9 web and 35 browser tests pass
 - 🐛 Security point handled: sign-up does not check emails, so someone could open an account with another person's address and wait. The first proof of ownership now closes that account's other ways in
 - ⏭️ Next: see "Next task"
 - ⚠️ Not done: no real payment, Google login or login SMS was ever made. Konnect's documentation does not describe the page shown after paying, nor a webhook signature
