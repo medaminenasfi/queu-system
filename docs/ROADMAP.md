@@ -5,7 +5,7 @@
 
 | # | Module | Phase | Name | Depends on | Status |
 |---|---|---|---|---|---|
-| 1 | 00-core | 1 | Repository & foundations | — | ⬜ |
+| 1 | 00-core | 1 | Repository & foundations | — | 🟦 |
 | 2 | 00-core | 2 | Accounts & access | #1 | ⬜ |
 | 3 | 00-core | 3 | Shared services, admin & deploy | #2 | ⬜ |
 | 4 | 01-queue | 1 | Queue engine | #3 | ⬜ |
