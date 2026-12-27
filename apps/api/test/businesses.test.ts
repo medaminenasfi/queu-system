@@ -113,6 +113,7 @@ describe('access control', () => {
       'post /v1/public/queue/:queue/join',
       'get /v1/public/ticket/:token',
       'post /v1/public/ticket/:token/coming',
+      'post /v1/public/ticket/:token/push-subscribe',
       'post /v1/public/ticket/:token/delay',
       'post /v1/public/ticket/:token/cancel',
       'get /v1/public/logos/:owner/:name',

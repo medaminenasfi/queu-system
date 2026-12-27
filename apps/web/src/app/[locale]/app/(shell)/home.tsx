@@ -1,10 +1,13 @@
 'use client';
 
+import type { BusinessDetails, EntryPointSummary, QueueSetup } from '@dowr/shared';
+import { Circle, CircleCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useSession } from '@/components/session-provider';
 import { buttonVariants } from '@/components/ui/button';
 import { PageTitle, Section } from '@/components/ui/section';
 import { Link } from '@/i18n/navigation';
+import { useApi } from '@/lib/use-api';
 import { NewBusiness } from './new-business/new-business';
 
 export function Home() {
@@ -16,18 +19,53 @@ export function Home() {
     <>
       <PageTitle>{t('hello', { name: me.name })}</PageTitle>
       <Section title={current.business.name}>
-        <p className="text-muted mb-5 max-w-prose">{t('soon')}</p>
-        {current.role === 'OWNER' && (
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Link href="/business" className={buttonVariants()}>
-              {t('setHours')}
-            </Link>
-            <Link href="/team" className={buttonVariants({ variant: 'outline' })}>
-              {t('invite')}
-            </Link>
-          </div>
-        )}
+        <Link href="/console" className={buttonVariants({ className: 'w-full sm:w-auto' })}>
+          {t('openConsole')}
+        </Link>
       </Section>
+      {current.role === 'OWNER' && <Checklist businessId={current.business.id} />}
     </>
+  );
+}
+
+/** The way from a new account to the first customer. Disappears when everything is done. */
+function Checklist({ businessId }: { businessId: string }) {
+  const t = useTranslations('dashboard');
+  const base = `/businesses/${businessId}`;
+  const { data: setup } = useApi<QueueSetup>(`${base}/queues`);
+  const { data: codes } = useApi<EntryPointSummary[]>(`${base}/entry-points`);
+  const { data: business } = useApi<BusinessDetails>(base);
+  if (!setup || !codes || !business) return null;
+  const steps = [
+    { key: 'stepQueue', href: '/queues', done: setup.queues.length > 0 },
+    { key: 'stepHours', href: '/business', done: business.openingHours !== null },
+    { key: 'stepCode', href: '/entry-points', done: codes.length > 0 },
+    {
+      key: 'stepOpen',
+      href: '/console',
+      done: setup.queues.some((queue) => queue.state === 'OPEN'),
+    },
+  ] as const;
+  if (steps.every((step) => step.done)) return null;
+
+  return (
+    <div className="mt-6">
+      <Section title={t('checklist')}>
+        <ol className="divide-border divide-y">
+          {steps.map(({ key, href, done }) => (
+            <li key={key}>
+              <Link href={href} className="flex min-h-13 items-center gap-3 py-2">
+                {done ? (
+                  <CircleCheck aria-label={t('done')} className="text-primary size-6 shrink-0" />
+                ) : (
+                  <Circle aria-hidden className="text-muted size-6 shrink-0" />
+                )}
+                <span className={done ? 'text-muted' : 'font-medium'}>{t(key)}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </Section>
+    </div>
   );
 }

@@ -15,19 +15,25 @@ interface Options<T> {
   url?: string;
   /** Applies one live event. Defined outside the component, so it never changes. */
   apply: (current: T | undefined, event: string, payload: unknown) => T | undefined;
+  /** For effects such as a sound. */
+  onEvent?: (event: string) => void;
 }
 
 /**
  * State that follows the server. Live events when possible, a request every 10 seconds while the
  * live connection is down, and a fresh copy when the page becomes visible again.
  */
-export function useLive<T>({ path, room, initial, url, apply }: Options<T>) {
+export function useLive<T>({ path, room, initial, url, apply, onEvent }: Options<T>) {
   const [state, setState] = useState<{ path: string; data?: T; error?: ApiError }>({
     path,
     data: initial,
   });
   const [online, setOnline] = useState(true);
   const version = useRef(0);
+  const listener = useRef(onEvent);
+  useEffect(() => {
+    listener.current = onEvent;
+  });
 
   const refresh = useCallback(async () => {
     const mine = ++version.current;
@@ -93,6 +99,7 @@ export function useLive<T>({ path, room, initial, url, apply }: Options<T>) {
       socket.on('connect_error', () => !stopped && setOnline(false));
       socket.onAny((event: string, payload: unknown) => {
         version.current += 1;
+        listener.current?.(event);
         setState((current) => ({
           path,
           data: apply(current.path === path ? current.data : undefined, event, payload),

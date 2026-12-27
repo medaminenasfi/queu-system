@@ -10,6 +10,7 @@ import { WaitTime } from '@/components/wait-time';
 import { api } from '@/lib/api';
 import { chime, isSoundOn, unlockSound, vibrate } from '@/lib/chime';
 import { useLive } from '@/lib/use-live';
+import { PushButton } from './push-button';
 
 const RING_EVERY_MS = 3_000;
 const RINGS = 20;
@@ -28,6 +29,11 @@ export function TicketScreen({ token, initial }: { token: string; initial: Ticke
     initial,
     url: initial.realtimeUrl,
     apply,
+    onEvent: (event) => {
+      if (event !== 'ticket:almost') return;
+      chime();
+      vibrate();
+    },
   });
   const details = data ?? initial;
   const { ticket } = details;
@@ -76,7 +82,7 @@ export function TicketScreen({ token, initial }: { token: string; initial: Ticke
     return <Called ticket={ticket} busy={busy} onComing={() => act('coming')} notices={notices} />;
   }
   if (status === 'WAITING') {
-    return <Waiting details={details} busy={busy} act={act} notices={notices} />;
+    return <Waiting token={token} details={details} busy={busy} act={act} notices={notices} />;
   }
   return (
     <>
@@ -106,11 +112,13 @@ function TicketCard({ code, children }: { code: string; children: React.ReactNod
 }
 
 function Waiting({
+  token,
   details,
   busy,
   act,
   notices,
 }: {
+  token: string;
   details: TicketDetails;
   busy: boolean;
   act: (action: Action) => Promise<void>;
@@ -141,7 +149,7 @@ function Waiting({
       </TicketCard>
 
       <div className="mt-5 space-y-3">
-        <p>{t('keepOpen')}</p>
+        <PushButton token={token} pushKey={details.pushKey} />
         <SoundButton />
       </div>
       {waitingMessage && (

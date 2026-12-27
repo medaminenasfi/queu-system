@@ -1,12 +1,20 @@
 import { expect, test } from '@playwright/test';
 import ar from '../messages/ar.json' with { type: 'json' };
 import en from '../messages/en.json' with { type: 'json' };
-import { ADMIN, expectNoOverflow, newEmail, PASSWORD, signUp, visitor } from './helpers';
+import {
+  ADMIN,
+  expectNoOverflow,
+  newEmail,
+  openSetting,
+  PASSWORD,
+  signUp,
+  visitor,
+} from './helpers';
 
 test('a code is created, scanned in the visitor language, and counted', async ({ browser }) => {
   const owner = await visitor(browser);
   await signUp(owner, newEmail(), 'Lab Two');
-  await owner.getByRole('link', { name: en.nav.business }).first().click();
+  await openSetting(owner, en, 'business');
   await owner.getByRole('checkbox', { name: 'العربية' }).check();
   await owner.getByRole('button', { name: en.common.save, exact: true }).click();
   await expect(owner.getByRole('status')).toHaveText(en.common.saved);

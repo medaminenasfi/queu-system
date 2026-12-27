@@ -8,13 +8,13 @@
 |---|---|---|---|---|---|
 | 1 | Queue engine | ✅ | `feat/queue-phase-1` | 2026-12-27 | 2026-12-27 |
 | 2 | Customer experience | 🟨 | `feat/queue-phase-2` | 2026-12-27 | — |
-| 3 | Staff console, entry points & push | ⬜ | — | — | — |
+| 3 | Staff console, entry points & push | 🟨 | `feat/queue-phase-3` | 2026-12-27 | — |
 | 4 | Display, statistics & 🚀 launch | ⬜ | — | — | — |
 | 5 | SMS & smarter queues | ⬜ | — | — | — |
 | 6 | Advanced features | ⬜ | — | — | — |
 
-**Current phase:** 3
-**Next task:** staff console
+**Current phase:** 4
+**Next task:** TV screen
 
 ---
 
@@ -24,6 +24,14 @@ _(Written before coding a phase: steps, files, models, endpoints, tests, risks.)
 ---
 
 ## Log
+### 2026-12-27 · Phase 3 built
+- ✅ Done: staff console, walk-ins, notes, queue / service / counter settings, setup checklist, PDF poster, NFC writing, web push with delivery log, iPhone help
+- 🧪 How to test: `pnpm dev`, sign up at http://app.localhost:3100 and follow the checklist. Automatic: `apps/web/e2e/staff.spec.ts`
+- 📋 Evidence: a 20-customer day is played from one screen and followed on a second one; the QR code was decoded from the rendered PDF; each alert is sent once
+- ⏭️ Next: Phase 4
+- ⚠️ Notes: real phones, NFC tags and real push messages were never tried
+- 🐛 Found by a test: the push library had no default export, so the first real alert would have failed
+
 ### 2026-12-27 · Phase 2 built
 - ✅ Done: scan → join → live ticket → "your turn" screen with sound and vibration, "I'm coming", more time, leave, closed / paused / full pages, in three languages
 - 🧪 How to test: `pnpm test:e2e` (file `apps/web/e2e/customer.spec.ts`)

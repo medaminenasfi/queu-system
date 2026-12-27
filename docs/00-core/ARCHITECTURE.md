@@ -118,7 +118,7 @@ S3_ACCESS_KEY=
 S3_SECRET_KEY=
 SMTP_URL=
 MAIL_FROM=
-VAPID_PUBLIC_KEY=           # 01-queue Phase 3
+VAPID_PUBLIC_KEY=           # web push; optional
 VAPID_PRIVATE_KEY=
 SENTRY_DSN=
 ```

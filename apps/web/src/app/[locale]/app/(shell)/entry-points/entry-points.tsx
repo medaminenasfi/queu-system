@@ -1,14 +1,30 @@
 'use client';
 
-import { createEntryPointSchema, ENTRY_POINT_TYPES, type EntryPointSummary } from '@dowr/shared';
-import { useTranslations } from 'next-intl';
+import {
+  createEntryPointSchema,
+  ENTRY_POINT_TYPES,
+  type EntryPointSummary,
+  localize,
+  type QueueSettings,
+  type QueueSetup,
+} from '@dowr/shared';
+import { Copy, FileDown } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSession } from '@/components/session-provider';
 import { Button } from '@/components/ui/button';
-import { Alert, Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
+import {
+  Alert,
+  controlClass,
+  Field,
+  FormFooter,
+  useAppForm,
+  useErrorText,
+} from '@/components/ui/form';
 import { PageTitle, Section } from '@/components/ui/section';
-import { api } from '@/lib/api';
+import { api, download } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
+import { NfcWriter } from './nfc-writer';
 
 const schema = createEntryPointSchema.pick({ type: true, label: true });
 
@@ -19,6 +35,8 @@ export function EntryPoints() {
   const { current } = useSession();
   const path = `/businesses/${current?.business.id}/entry-points`;
   const { data, error, reload } = useApi<EntryPointSummary[]>(path);
+  const { data: setup } = useApi<QueueSetup>(`/businesses/${current?.business.id}/queues`);
+  const queues = setup?.queues ?? [];
 
   return (
     <>
@@ -31,7 +49,13 @@ export function EntryPoints() {
           {data?.length === 0 && <p className="text-muted">{t('empty')}</p>}
           <ul className="divide-border divide-y">
             {data?.map((item) => (
-              <EntryPointRow key={item.id} item={item} />
+              <EntryPointRow
+                key={item.id}
+                item={item}
+                path={path}
+                queues={queues}
+                onChange={reload}
+              />
             ))}
           </ul>
         </Section>
@@ -41,13 +65,33 @@ export function EntryPoints() {
   );
 }
 
-function EntryPointRow({ item }: { item: EntryPointSummary }) {
+function EntryPointRow({
+  item,
+  path,
+  queues,
+  onChange,
+}: {
+  item: EntryPointSummary;
+  path: string;
+  queues: QueueSettings[];
+  onChange: () => void;
+}) {
   const t = useTranslations('entryPoints');
+  const locale = useLocale();
+  const errorText = useErrorText();
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const run = async (work: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(null);
+    await work().catch(setError);
+    setBusy(false);
+  };
 
   return (
-    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
+    <li className="space-y-3 py-5">
+      <div>
         <p className="font-medium">{item.label}</p>
         <p className="text-muted text-sm">
           {t(item.type)} · {t('scans', { count: item.scans })}
@@ -56,12 +100,49 @@ function EntryPointRow({ item }: { item: EntryPointSummary }) {
           <bdi>{item.url}</bdi>
         </p>
       </div>
-      <Button
-        variant="outline"
-        onClick={() => navigator.clipboard.writeText(item.url).then(() => setCopied(true))}
-      >
-        {t(copied ? 'copied' : 'copy')}
-      </Button>
+      {queues.length > 0 && (
+        <label className="block max-w-md">
+          <span className="mb-1.5 block text-sm font-medium">{t('leadsTo')}</span>
+          <select
+            value={item.targetId ?? ''}
+            disabled={busy}
+            onChange={(event) => {
+              const body = { targetId: event.target.value || null };
+              const save = () => api(`${path}/${item.id}`, { method: 'PATCH', body });
+              void run(() => save().then(onChange));
+            }}
+            className={controlClass}
+          >
+            <option value="">{t('allQueues')}</option>
+            {queues.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {localize(name, locale)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {error !== null && <Alert kind="error">{errorText(error)}</Alert>}
+      <div className="flex flex-wrap items-start gap-2">
+        <Button
+          variant={item.type === 'QR' ? 'primary' : 'outline'}
+          disabled={busy}
+          onClick={() =>
+            run(() => download(`${path}/${item.id}/poster.pdf`, `dowr-${item.label}.pdf`))
+          }
+        >
+          <FileDown aria-hidden className="size-5" />
+          {t('poster')}
+        </Button>
+        {item.type === 'NFC' && <NfcWriter url={item.url} />}
+        <Button
+          variant="outline"
+          onClick={() => navigator.clipboard.writeText(item.url).then(() => setCopied(true))}
+        >
+          <Copy aria-hidden className="size-5" />
+          {t(copied ? 'copied' : 'copy')}
+        </Button>
+      </div>
     </li>
   );
 }

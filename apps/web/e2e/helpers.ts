@@ -122,3 +122,12 @@ export async function openShop(browser: Browser, name: string, services = [{ fr:
     call(owner, 'POST', `/queues/${queue.id}/call-next`, { counterId: queue.counterIds[0] });
   return { owner, email, businessId, queue, scanUrl: code.url, callNext };
 }
+
+export async function openSetting(
+  page: Page,
+  text: typeof en,
+  item: 'business' | 'team' | 'profile',
+) {
+  await page.getByRole('link', { name: text.nav.settings }).click();
+  await page.getByRole('link', { name: text.settings[item] }).click();
+}

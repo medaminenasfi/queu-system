@@ -49,20 +49,20 @@
 ## Phase 3: Staff Console, Entry Points and Push
 **Goal:** a shop can run a full day from one phone.
 ### Tasks
-- [ ] Console: call next, arrived, served, no-show, recall, waiting list
-- [ ] Add a walk-in; notes
-- [ ] Queue, service and counter settings screens
-- [ ] QR poster PDF in AR / FR / EN
-- [ ] "Write NFC tag" button, with instructions where Web NFC is missing
-- [ ] Web push: "2 before you" and "your turn", with a delivery log
-- [ ] iPhone "Add to Home Screen" help
+- [x] Console: call next, arrived, served, no-show, recall, waiting list
+- [x] Add a walk-in; notes
+- [x] Queue, service and counter settings screens
+- [x] QR poster PDF in AR / FR / EN
+- [x] "Write NFC tag" button, with instructions where Web NFC is missing
+- [x] Web push: "2 before you" and "your turn", with a delivery log
+- [x] iPhone "Add to Home Screen" help
 ### Acceptance criteria
-- [ ] A 20-customer day is played from one phone without an error
-- [ ] The console updates on two devices at once
-- [ ] The printed poster scans correctly
-- [ ] A written NFC tag opens the join page on Android and iPhone
-- [ ] Push arrives on Android Chrome with the page closed
-- [ ] Each alert is sent once
+- [x] A 20-customer day is played from one phone without an error
+- [x] The console updates on two devices at once
+- [x] The printed poster scans correctly (decoded from the PDF; not printed)
+- [ ] A written NFC tag opens the join page on Android and iPhone (needs a tag and phones)
+- [ ] Push arrives on Android Chrome with the page closed (needs a phone; tested up to the push service)
+- [x] Each alert is sent once
 
 ---
 

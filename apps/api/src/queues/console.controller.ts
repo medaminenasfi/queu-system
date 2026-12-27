@@ -1,5 +1,5 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
-import { callNextSchema, recallSchema, walkInSchema } from '@dowr/shared';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { callNextSchema, noteSchema, recallSchema, walkInSchema } from '@dowr/shared';
 import type { z } from 'zod';
 import { type CurrentMembership, Member, Roles } from '../auth/auth.guard.js';
 import { zod } from '../common/zod.pipe.js';
@@ -56,6 +56,15 @@ export class ConsoleController {
   @Post('tickets/:ticketId/no-show')
   async noShow(@Member() member: CurrentMembership, @Param('ticketId') id: string) {
     return summary(await this.line.noShow(id, member.id));
+  }
+
+  @HttpCode(204)
+  @Patch('tickets/:ticketId/note')
+  async note(
+    @Param('ticketId') id: string,
+    @Body(zod(noteSchema)) { note }: z.infer<typeof noteSchema>,
+  ) {
+    await this.line.note(id, note);
   }
 
   @HttpCode(200)

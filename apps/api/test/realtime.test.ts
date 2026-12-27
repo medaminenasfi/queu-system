@@ -152,7 +152,7 @@ describe('live queue', () => {
 describe('notifications', () => {
   it('never throws: sent, failed, too slow, or not available', async () => {
     const service = new NotificationsService();
-    const message = { to: 'x', title: 't', body: 'b', url: 'u' };
+    const message = { to: 'x', title: 't', body: 'b', url: 'u', ttlSeconds: 60 };
     expect(await service.send('SMS', message)).toBe('UNAVAILABLE');
     service.register({ name: 'SMS', send: async () => {} });
     expect(await service.send('SMS', message)).toBe('SENT');

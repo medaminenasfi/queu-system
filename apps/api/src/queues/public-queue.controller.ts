@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Inject, Param, Post, Req, Res } from '@nestjs/common';
-import { type ApiEnv, JOIN_COOKIE, joinSchema } from '@dowr/shared';
+import { type ApiEnv, JOIN_COOKIE, joinSchema, pushSubscriptionSchema } from '@dowr/shared';
 import type { Request, Response } from 'express';
 import type { z } from 'zod';
 import { Public } from '../auth/auth.guard.js';
@@ -64,6 +64,16 @@ export class PublicQueueController {
   @Get('ticket/:token')
   ticket(@Param('token') token: string) {
     return this.queues.ticket(token);
+  }
+
+  @RateLimit(ACT)
+  @HttpCode(204)
+  @Post('ticket/:token/push-subscribe')
+  async subscribe(
+    @Param('token') token: string,
+    @Body(zod(pushSubscriptionSchema)) body: z.infer<typeof pushSubscriptionSchema>,
+  ) {
+    await this.queues.subscribe(token, body);
   }
 
   @RateLimit(ACT)

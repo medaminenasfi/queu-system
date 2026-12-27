@@ -20,6 +20,10 @@ export default defineConfig(
     },
   },
   {
+    files: ['**/sw.js'],
+    languageOptions: { globals: { self: 'readonly' } },
+  },
+  {
     files: ['**/*.mjs'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
   },

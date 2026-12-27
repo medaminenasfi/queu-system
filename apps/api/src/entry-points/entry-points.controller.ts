@@ -1,10 +1,20 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  StreamableFile,
+} from '@nestjs/common';
 import { createEntryPointSchema, updateEntryPointSchema } from '@dowr/shared';
 import type { z } from 'zod';
 import { Public, Roles } from '../auth/auth.guard.js';
 import { zod } from '../common/zod.pipe.js';
 import { RateLimit } from '../rate-limit/rate-limit.guard.js';
 import { RateLimitService } from '../rate-limit/rate-limit.service.js';
+import { PosterService } from './poster.service.js';
 import { EntryPointsService } from './entry-points.service.js';
 
 @Roles('OWNER', 'MANAGER')
@@ -13,6 +23,7 @@ export class EntryPointsController {
   constructor(
     private readonly entryPoints: EntryPointsService,
     private readonly limits: RateLimitService,
+    private readonly posters: PosterService,
   ) {}
 
   @Get()
@@ -27,6 +38,16 @@ export class EntryPointsController {
   ) {
     await this.limits.hit('entry-point', businessId, 50, 24 * 3600);
     return this.entryPoints.create(businessId, body);
+  }
+
+  @Get(':entryPointId/poster.pdf')
+  async poster(@Param('businessId') businessId: string, @Param('entryPointId') id: string) {
+    await this.limits.hit('poster', businessId, 30, 600);
+    const { code, pdf } = await this.posters.create(businessId, id);
+    return new StreamableFile(pdf, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="dowr-${code}.pdf"`,
+    });
   }
 
   @Patch(':entryPointId')

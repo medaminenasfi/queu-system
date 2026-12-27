@@ -10,6 +10,7 @@ import {
   type PublicBusiness,
   type PublicQueue,
   type PublicQueueSummary,
+  type pushSubscriptionSchema,
   type TicketDetails,
   type Urls,
 } from '@dowr/shared';
@@ -20,6 +21,7 @@ import { toPublicBusiness } from '../entry-points/entry-points.service.js';
 import { JoinSessionService } from '../entry-points/join-session.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { estimateLine } from './estimate.js';
+import { AlertsService } from './alerts.service.js';
 import { LineService } from './line.service.js';
 import { LiveService, serviceDate } from './live.service.js';
 import { IN_QUEUE } from './queue-lock.js';
@@ -37,6 +39,7 @@ export class PublicQueueService {
     private readonly live: LiveService,
     private readonly line: LineService,
     private readonly joinSessions: JoinSessionService,
+    private readonly alerts: AlertsService,
     @Inject(URLS) private readonly urls: Urls,
   ) {}
 
@@ -133,8 +136,18 @@ export class PublicQueueService {
         ? (queue.waitingMessage as LocalizedText | null)
         : null,
       canDelay: hasFeature(plan, 'delay'),
+      pushKey: this.alerts.publicKey(plan),
       realtimeUrl: this.urls.realtime(),
     };
+  }
+
+  async subscribe(publicToken: string, input: z.infer<typeof pushSubscriptionSchema>) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { publicToken },
+      include: { queue: { include: { business: true } } },
+    });
+    if (!ticket) throw notFound();
+    await this.alerts.subscribe(ticket, effectivePlan(ticket.queue.business), input);
   }
 
   /** The secret link gives access to one ticket only. */

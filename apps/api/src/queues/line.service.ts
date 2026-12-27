@@ -11,7 +11,14 @@ import { randomToken } from '../common/tokens.js';
 import type { Business, Prisma, Queue, Ticket } from '../generated/prisma/client.js';
 import { PlansService } from '../plans/plans.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { LINE_ORDER, LiveService, noShowDeadline, serviceDate } from './live.service.js';
+import { AlertsService } from './alerts.service.js';
+import {
+  ALMOST_AHEAD,
+  LINE_ORDER,
+  LiveService,
+  noShowDeadline,
+  serviceDate,
+} from './live.service.js';
 import { ACTIVE, IN_QUEUE, lockQueues, transaction } from './queue-lock.js';
 
 type Db = Prisma.TransactionClient;
@@ -34,6 +41,7 @@ export class LineService {
     private readonly prisma: PrismaService,
     private readonly plans: PlansService,
     private readonly live: LiveService,
+    private readonly alerts: AlertsService,
   ) {}
 
   async join(queueId: string, input: TicketInput, options: JoinOptions): Promise<Ticket> {
@@ -88,8 +96,20 @@ export class LineService {
         where: { id: queueId },
         data: { dailyCounter: number, counterDate: today },
       });
+      const ahead = await db.ticket.count({
+        where: {
+          queueId,
+          status: 'WAITING',
+          serviceDate: today,
+          ...(preferredCounterId && {
+            OR: [{ preferredCounterId: null }, { preferredCounterId }],
+          }),
+        },
+      });
       return db.ticket.create({
         data: {
+          // Joining a short line: they see it on the screen, an alert would only annoy
+          almostNotifiedAt: ahead <= ALMOST_AHEAD ? now : null,
           queueId,
           serviceId: service.id,
           preferredCounterId,
@@ -119,6 +139,7 @@ export class LineService {
       const closed = await this.freeCounter(db, queue, counterId);
       return { next: await this.takeNext(db, queue, counterId, memberId), closed };
     });
+    if (next) this.alerts.called(next);
     await this.publish(queueId, [next, closed]);
     return next;
   }
@@ -139,6 +160,19 @@ export class LineService {
       finishedAt: new Date(),
       handledById: ticket.handledById ?? memberId,
     }));
+  }
+
+  /** Notes are for staff only: customers never see them. */
+  async note(ticketId: string, note: string | null) {
+    const { queueId } = await this.find(ticketId);
+    await transaction(this.prisma, async (db) => {
+      const { business } = await this.lock(db, queueId);
+      if (note && !hasFeature(effectivePlan(business), 'notes')) {
+        throw new AppError(403, 'PLAN_FEATURE', 'Not included in this plan', { feature: 'notes' });
+      }
+      await db.ticket.update({ where: { id: ticketId }, data: { note } });
+    });
+    await this.live.publish(queueId);
   }
 
   cancel(ticketId: string) {
@@ -204,6 +238,7 @@ export class LineService {
       });
       return { ticket, closed };
     });
+    this.alerts.called(ticket);
     await this.publish(queueId, [ticket, closed]);
     return ticket;
   }
@@ -230,6 +265,7 @@ export class LineService {
           : null;
       return [ticket, next];
     });
+    if (changed?.[1]) this.alerts.called(changed[1]);
     if (changed) await this.publish(queueId, changed);
     return changed !== null;
   }

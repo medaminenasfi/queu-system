@@ -10,11 +10,13 @@ import { TicketScreen } from './ticket-screen';
 type Props = PageProps<'/[locale]/ticket/[token]'>;
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { locale, token } = await props.params;
   // The address is the only key to this ticket: keep it out of search engines and referrers
   return {
     ...(await pageTitle('ticket')(props)),
     robots: { index: false },
     referrer: 'no-referrer',
+    manifest: `/${locale}/ticket/${encodeURIComponent(token)}/manifest.webmanifest`,
   };
 }
 

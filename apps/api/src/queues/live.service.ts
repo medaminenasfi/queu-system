@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
   effectivePlan,
+  hasFeature,
   type LiveQueue,
   type LocalizedText,
   type OpeningHours,
@@ -12,11 +13,14 @@ import {
 import type { Business, Queue, Service, Ticket } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
+import { AlertsService } from './alerts.service.js';
 import { estimateLine } from './estimate.js';
 import { ACTIVE } from './queue-lock.js';
 
 type FullTicket = Ticket & { service: Service; queue: Queue };
 const FULL = { service: true, queue: true } as const;
+/** Alert when this many people or fewer are left ahead. */
+export const ALMOST_AHEAD = 2;
 export const LINE_ORDER = [{ priority: 'desc' }, { sortKey: 'asc' }, { number: 'asc' }] as const;
 
 export const serviceDate = (business: Business, now = new Date()) =>
@@ -41,6 +45,7 @@ export class LiveService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeService,
+    private readonly alerts: AlertsService,
   ) {
     realtime.registerRoom('queue', async (user, id) => {
       if (!user) return false;
@@ -85,6 +90,8 @@ export class LiveService {
       id,
       name: queue.name as LocalizedText,
       state: queue.state,
+      now: new Date().toISOString(),
+      canWriteNotes: hasFeature(effectivePlan(queue.business, now), 'notes'),
       ticketsToday,
       ticketLimit: PLAN_LIMITS[effectivePlan(queue.business, now)].ticketsPerDay,
       servedToday,
@@ -143,11 +150,17 @@ export class LiveService {
 
   private async send(queueId: string, changedIds: string[]) {
     this.realtime.emit(`queue:${queueId}`, 'queue:updated', await this.queue(queueId));
-    const { waiting, estimates } = await this.line(queueId);
-    waiting.forEach((ticket, index) => {
+    const { queue, waiting, estimates } = await this.line(queueId);
+    const mayAlert = hasFeature(effectivePlan(queue.business), 'push');
+    for (const [index, ticket] of waiting.entries()) {
       const view = toView(ticket, null, estimates[index]);
-      this.realtime.emit(`ticket:${ticket.publicToken}`, 'ticket:position', view);
-    });
+      const room = `ticket:${ticket.publicToken}`;
+      this.realtime.emit(room, 'ticket:position', view);
+      const isClose = view.ahead <= ALMOST_AHEAD && !ticket.almostNotifiedAt;
+      if (mayAlert && isClose && (await this.alerts.almost(ticket))) {
+        this.realtime.emit(room, 'ticket:almost', view);
+      }
+    }
     const changed = await this.prisma.ticket.findMany({
       where: { id: { in: changedIds }, status: { not: 'WAITING' } },
       include: { counter: true },

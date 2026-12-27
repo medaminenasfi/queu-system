@@ -12,13 +12,16 @@ import { ConfigModule } from './config/config.module.js';
 import { EntryPointsController, PublicController } from './entry-points/entry-points.controller.js';
 import { EntryPointsService } from './entry-points/entry-points.service.js';
 import { JoinSessionService } from './entry-points/join-session.service.js';
+import { PosterService } from './entry-points/poster.service.js';
 import { TargetRegistry } from './entry-points/target-registry.js';
 import { HealthController } from './health/health.controller.js';
 import { JobsService } from './jobs/jobs.service.js';
 import { MailService } from './mail/mail.service.js';
 import { NotificationsService } from './notifications/notifications.service.js';
+import { PushChannel } from './notifications/push.channel.js';
 import { PlansService } from './plans/plans.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { AlertsService } from './queues/alerts.service.js';
 import { ConsoleController } from './queues/console.controller.js';
 import { LineService } from './queues/line.service.js';
 import { LiveService } from './queues/live.service.js';
@@ -53,6 +56,7 @@ import { StorageService } from './uploads/storage.service.js';
     // Order matters: cheap rate limits first, then login and roles
     { provide: APP_GUARD, useClass: RateLimitGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
+    AlertsService,
     AuditService,
     AuthService,
     BusinessesService,
@@ -64,7 +68,9 @@ import { StorageService } from './uploads/storage.service.js';
     MailService,
     NotificationsService,
     PlansService,
+    PosterService,
     PublicQueueService,
+    PushChannel,
     QueuesService,
     RateLimitService,
     RealtimeGateway,

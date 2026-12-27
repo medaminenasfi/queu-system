@@ -1,0 +1,289 @@
+'use client';
+
+import {
+  type BusinessDetails,
+  createServiceSchema,
+  hasRoom,
+  localize,
+  type QueueSettings,
+  type QueueSetup,
+  type ServiceSettings,
+  updateQueueSchema,
+  updateServiceSchema,
+} from '@dowr/shared';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { LocalizedFields } from '@/components/localized-fields';
+import { Button, buttonVariants } from '@/components/ui/button';
+import {
+  Alert,
+  CheckField,
+  Field,
+  FormFooter,
+  useAppForm,
+  useErrorText,
+} from '@/components/ui/form';
+import { PageTitle, Section } from '@/components/ui/section';
+import { Link } from '@/i18n/navigation';
+import { api } from '@/lib/api';
+import { useApi } from '@/lib/use-api';
+import { useBusiness } from '@/lib/use-business';
+
+export function QueueEditor({ id }: { id: string }) {
+  const t = useTranslations('queues');
+  const common = useTranslations('common');
+  const errorText = useErrorText();
+  const locale = useLocale();
+  const { data: business, error: businessError } = useBusiness();
+  const { data, error, reload } = useApi<QueueSetup>(
+    business ? `/businesses/${business.id}/queues` : null,
+  );
+  const problem = businessError ?? error;
+  if (problem) return <Alert kind="error">{errorText(problem)}</Alert>;
+  if (!business || !data) return <p className="text-muted">{common('loading')}</p>;
+  const queue = data.queues.find((item) => item.id === id);
+  if (!queue) return <Alert kind="error">{t('missing')}</Alert>;
+  const services = data.queues.flatMap((item) => item.services).filter((item) => item.isActive);
+
+  return (
+    <>
+      <Link href="/queues" className="text-primary mb-2 inline-block py-2 underline">
+        {t('back')}
+      </Link>
+      <PageTitle>{localize(queue.name, locale)}</PageTitle>
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+        <Link href="/console" className={buttonVariants()}>
+          {t('goConsole')}
+        </Link>
+        <Link href="/entry-points" className={buttonVariants({ variant: 'outline' })}>
+          {t('goCodes')}
+        </Link>
+      </div>
+      <div className="space-y-6">
+        <Services
+          business={business}
+          queue={queue}
+          hasRoom={hasRoom(business.plan, 'services', services.length)}
+          onChange={reload}
+        />
+        <Settings business={business} queue={queue} onChange={reload} />
+      </div>
+    </>
+  );
+}
+
+function Services({
+  business,
+  queue,
+  hasRoom,
+  onChange,
+}: {
+  business: BusinessDetails;
+  queue: QueueSettings;
+  hasRoom: boolean;
+  onChange: () => void;
+}) {
+  const t = useTranslations('queues');
+  const locale = useLocale();
+  const [open, setOpen] = useState<string | null>(null);
+  const done = () => {
+    setOpen(null);
+    onChange();
+  };
+  return (
+    <Section title={t('services')}>
+      <ul className="divide-border divide-y">
+        {queue.services.map((service) => (
+          <li key={service.id} className="py-3">
+            {open === service.id ? (
+              <ServiceForm business={business} queueId={queue.id} service={service} onDone={done} />
+            ) : (
+              <div className="flex items-center justify-between gap-3">
+                <span className={service.isActive ? '' : 'text-muted'}>
+                  <span className="font-medium">{localize(service.name, locale)}</span>
+                  {' · '}
+                  {t('minutesShort', { count: service.avgMinutes })}
+                  {!service.isActive && ` · ${t('off')}`}
+                </span>
+                <Button variant="outline" onClick={() => setOpen(service.id)}>
+                  {t('edit')}
+                </Button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {open === 'new' ? (
+        <ServiceForm business={business} queueId={queue.id} onDone={done} />
+      ) : hasRoom ? (
+        <Button variant="outline" className="mt-3" onClick={() => setOpen('new')}>
+          {t('addService')}
+        </Button>
+      ) : (
+        <p className="text-muted mt-3">{t('upgradeServices')}</p>
+      )}
+    </Section>
+  );
+}
+
+function ServiceForm({
+  business,
+  queueId,
+  service,
+  onDone,
+}: {
+  business: BusinessDetails;
+  queueId: string;
+  service?: ServiceSettings;
+  onDone: () => void;
+}) {
+  const t = useTranslations('queues');
+  const common = useTranslations('common');
+  const errorText = useErrorText();
+  const [error, setError] = useState<unknown>(null);
+  const { form, submit } = useAppForm(
+    service ? updateServiceSchema : createServiceSchema,
+    { name: service?.name ?? {}, avgMinutes: service?.avgMinutes ?? 15 },
+    async (body) => {
+      await (service
+        ? api(`/services/${service.id}`, { method: 'PATCH', body })
+        : api(`/queues/${queueId}/services`, { method: 'POST', body }));
+      onDone();
+    },
+  );
+  const toggle = () =>
+    api(`/services/${service!.id}`, { method: 'PATCH', body: { isActive: !service!.isActive } })
+      .then(onDone)
+      .catch(setError);
+
+  return (
+    <form method="post" noValidate onSubmit={submit} className="max-w-md space-y-4 py-2">
+      <LocalizedFields
+        form={form}
+        name="name"
+        label={t('serviceName')}
+        languages={business.languages}
+      />
+      <Field
+        form={form}
+        name="avgMinutes"
+        label={t('minutes')}
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={480}
+      />
+      {error !== null && <Alert kind="error">{errorText(error)}</Alert>}
+      <div className="flex flex-wrap gap-2">
+        <FormFooter form={form}>{common('save')}</FormFooter>
+        {service && (
+          <Button variant="outline" onClick={toggle} className="w-full sm:w-auto">
+            {t(service.isActive ? 'turnOff' : 'turnOn')}
+          </Button>
+        )}
+        <Button variant="outline" onClick={onDone} className="w-full sm:w-auto">
+          {common('cancel')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+const toNumber = (value: string) => (value === '' || value === null ? null : Number(value));
+
+function Settings({
+  business,
+  queue,
+  onChange,
+}: {
+  business: BusinessDetails;
+  queue: QueueSettings;
+  onChange: () => void;
+}) {
+  const t = useTranslations('queues');
+  const common = useTranslations('common');
+  const isFree = business.plan === 'FREE';
+  const { form, submit, saved } = useAppForm(
+    updateQueueSchema,
+    {
+      name: queue.name,
+      prefix: queue.prefix,
+      phoneRequired: queue.phoneRequired,
+      noShowAfterMin: queue.noShowAfterMin,
+      autoCallNext: queue.autoCallNext,
+      maxSize: queue.maxSize,
+      autoClose: queue.autoClose,
+      question: queue.question ?? {},
+      waitingMessage: queue.waitingMessage ?? {},
+    },
+    async (body) => {
+      await api(`/queues/${queue.id}`, { method: 'PATCH', body });
+      onChange();
+    },
+  );
+  return (
+    <Section title={t('settings')}>
+      <form method="post" noValidate onSubmit={submit} className="max-w-md space-y-5">
+        <LocalizedFields form={form} name="name" label={t('name')} languages={business.languages} />
+        <Field form={form} name="prefix" label={t('prefix')} hint={t('prefixHint')} dir="ltr" />
+        <Field
+          form={form}
+          name="noShowAfterMin"
+          label={t('noShowAfter')}
+          hint={t('noShowHint')}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={30}
+        />
+        <CheckField
+          form={form}
+          name="autoCallNext"
+          label={t('autoCall')}
+          hint={t('autoCallHint')}
+        />
+        <CheckField form={form} name="phoneRequired" label={t('phoneRequired')} />
+
+        <fieldset className="border-border space-y-5 border-t pt-5">
+          <legend className="pe-3 font-semibold">Pro Ultimate</legend>
+          {isFree && <p className="text-muted">{t('upgradeSettings')}</p>}
+          <Field
+            form={form}
+            name="maxSize"
+            label={t('maxSize')}
+            hint={t('maxSizeHint')}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            readOnly={isFree}
+            options={{ setValueAs: toNumber }}
+          />
+          <LocalizedFields
+            form={form}
+            name="question"
+            label={t('question')}
+            hint={t('questionHint')}
+            languages={business.languages}
+          />
+          <LocalizedFields
+            form={form}
+            name="waitingMessage"
+            label={t('waitingMessage')}
+            hint={t('waitingMessageHint')}
+            languages={business.languages}
+            multiline
+          />
+          <CheckField
+            form={form}
+            name="autoClose"
+            label={t('autoClose')}
+            hint={t('autoCloseHint')}
+          />
+        </fieldset>
+        <FormFooter form={form} saved={saved} savedText={common('saved')}>
+          {common('save')}
+        </FormFooter>
+      </form>
+    </Section>
+  );
+}

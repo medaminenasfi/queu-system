@@ -92,7 +92,11 @@ export const updateServiceSchema = z.object({ ...service, isActive: z.boolean() 
 const counter = {
   label: z.string().trim().min(1, 'required').max(40, 'tooLong'),
   /** Set when the counter is a person customers can ask for. */
-  memberId: id.nullable(),
+  memberId: z
+    .string()
+    .max(40)
+    .nullable()
+    .transform((value) => value || null),
   queueIds: z.array(id).max(50),
 };
 export const createCounterSchema = z.object({
@@ -132,6 +136,26 @@ export const joinSchema = z.object({
     .nullish()
     .transform((value) => value || null),
   locale: z.enum(LOCALES),
+});
+export const noteSchema = z.object({
+  note: z
+    .string()
+    .trim()
+    .max(300, 'tooLong')
+    .transform((value) => value || null),
+});
+/** Browsers only use these push services. The API sends requests to this address, so no others. */
+const PUSH_HOSTS =
+  /^([\w-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
+export const pushSubscriptionSchema = z.object({
+  endpoint: z
+    .url()
+    .max(1000)
+    .refine((value) => {
+      const { protocol, hostname, port } = new URL(value);
+      return protocol === 'https:' && port === '' && PUSH_HOSTS.test(hostname);
+    }, 'invalid'),
+  keys: z.object({ p256dh: z.string().min(20).max(200), auth: z.string().min(10).max(100) }),
 });
 export type TicketInput = z.output<typeof walkInSchema> & { answer?: string | null };
 
@@ -191,6 +215,9 @@ export interface LiveQueue {
   id: string;
   name: LocalizedText;
   state: QueueState;
+  /** The server's clock: a tablet's own clock may be wrong. */
+  now: string;
+  canWriteNotes: boolean;
   /** Today's tickets of the whole business, and the plan's limit. */
   ticketsToday: number;
   ticketLimit: number | null;
@@ -240,5 +267,7 @@ export interface TicketDetails {
   service: LocalizedText;
   waitingMessage: LocalizedText | null;
   canDelay: boolean;
+  /** Public key for web push. Null when this ticket can't use it. */
+  pushKey: string | null;
   realtimeUrl: string;
 }

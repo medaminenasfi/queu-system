@@ -23,6 +23,9 @@ export const apiEnvSchema = urlEnvSchema.extend({
   S3_BUCKET: z.string().min(3),
   S3_ACCESS_KEY: z.string().min(1),
   S3_SECRET_KEY: z.string().min(1),
+  /** Without these two, web push is off. */
+  VAPID_PUBLIC_KEY: z.string().min(80).optional(),
+  VAPID_PRIVATE_KEY: z.string().min(40).optional(),
   SENTRY_DSN: z.url().optional(),
 });
 

@@ -248,6 +248,8 @@ model Ticket {
   counter            Counter?     @relation("servedAt", fields: [counterId], references: [id], onDelete: SetNull)
   preferredCounter   Counter?     @relation("preferred", fields: [preferredCounterId], references: [id], onDelete: SetNull)
   handledBy          Member?      @relation(fields: [handledById], references: [id], onDelete: SetNull)
+  pushSubscriptions  PushSubscription[]
+  notifications      NotificationLog[]
 
   // The migration adds partial unique indexes that Prisma can't express:
   // one active ticket per device, per phone (in a queue) and per counter
@@ -255,4 +257,27 @@ model Ticket {
   @@index([queueId, status, priority, sortKey])
   @@index([status, serviceDate])
   @@index([counterId, status])
+}
+
+model PushSubscription {
+  id       String @id @default(cuid())
+  ticketId String
+  endpoint String
+  keys     Json
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@unique([ticketId, endpoint])
+}
+
+/// One row per message sent about a ticket. Never holds the message or the address.
+model NotificationLog {
+  id        String   @id @default(cuid())
+  ticketId  String
+  channel   String // PUSH | SMS | WHATSAPP
+  type      String // ALMOST | CALLED
+  status    String // SENT | FAILED | GONE
+  createdAt DateTime @default(now())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
 }

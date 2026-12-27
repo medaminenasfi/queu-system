@@ -35,16 +35,27 @@ function refreshSession() {
   return refreshing;
 }
 
-export async function api<T = void>(path: string, options: Options = {}): Promise<T> {
+async function request(path: string, options: Options = {}) {
   let response = await send(path, options);
   if (response.status === 401 && !path.startsWith('/auth/') && (await refreshSession())) {
     response = await send(path, options);
   }
+  if (response.ok) return response;
+  const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
+  const error = body?.error;
+  throw new ApiError(response.status, error?.code ?? 'INTERNAL', error?.details.fields);
+}
+
+export async function api<T = void>(path: string, options: Options = {}): Promise<T> {
+  const response = await request(path, options);
   if (response.status === 204) return undefined as T;
-  const body: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error = (body as ApiErrorBody | null)?.error;
-    throw new ApiError(response.status, error?.code ?? 'INTERNAL', error?.details.fields);
-  }
-  return body as T;
+  return (await response.json()) as T;
+}
+
+/** Saves a file from the API. A plain link would fail once the short login has expired. */
+export async function download(path: string, name: string) {
+  const url = URL.createObjectURL(await (await request(path)).blob());
+  const link = Object.assign(document.createElement('a'), { href: url, download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

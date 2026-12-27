@@ -10,6 +10,7 @@ import {
   newEmail,
   PASSWORD,
   visitor,
+  openSetting,
 } from './helpers';
 
 for (const [locale, t] of Object.entries({ fr, ar, en })) {
@@ -34,7 +35,7 @@ for (const [locale, t] of Object.entries({ fr, ar, en })) {
     await expect(page.getByRole('heading', { name: 'Salon Sami' })).toBeVisible();
     await expectNoOverflow(page);
 
-    await page.getByRole('link', { name: t.nav.business }).click();
+    await openSetting(page, t, 'business');
     await page.getByLabel(t.business.address).fill('Tunis');
     await page.getByRole('button', { name: t.common.save, exact: true }).click();
     await expect(page.getByRole('status')).toHaveText(t.common.saved);
@@ -47,7 +48,7 @@ for (const [locale, t] of Object.entries({ fr, ar, en })) {
     await expect(page.getByLabel(t.business.address)).toHaveValue('Tunis');
     await expect(page.getByRole('button', { name: t.hours.removeBreak })).toBeVisible();
 
-    await page.getByRole('link', { name: t.nav.profile }).click();
+    await openSetting(page, t, 'profile');
     await expectNoOverflow(page);
     await page.getByRole('button', { name: t.profile.logout }).click();
     await expect(page).toHaveURL(`${APP}/${locale}/login`);
@@ -75,7 +76,8 @@ test('invited staff join by email and never see owner pages', async ({ browser }
   await owner.getByRole('button', { name: en.auth.register }).click();
   await owner.getByLabel(en.business.name).fill('Lab One');
   await owner.getByRole('button', { name: en.business.create }).click();
-  await owner.getByRole('link', { name: en.nav.team, exact: true }).click();
+  await expect(owner.getByRole('heading', { name: 'Lab One' })).toBeVisible();
+  await openSetting(owner, en, 'team');
   await expect(owner.getByText(en.team.upgrade)).toBeVisible();
   await activatePro(browser, ownerEmail);
   await owner.reload();
@@ -92,8 +94,10 @@ test('invited staff join by email and never see owner pages', async ({ browser }
   await staff.getByLabel(en.auth.newPassword).fill(PASSWORD);
   await staff.getByRole('button', { name: en.auth.savePassword }).click();
   await expect(staff.getByRole('heading', { name: 'Lab One' })).toBeVisible();
-  await expect(staff.getByRole('link', { name: en.nav.profile })).toBeVisible();
-  await expect(staff.getByRole('link', { name: en.nav.team })).toHaveCount(0);
+  await expect(staff.getByRole('link', { name: en.nav.queues })).toHaveCount(0);
+  await staff.getByRole('link', { name: en.nav.settings }).click();
+  await expect(staff.getByRole('link', { name: en.settings.profile })).toBeVisible();
+  await expect(staff.getByRole('link', { name: en.settings.team })).toHaveCount(0);
   await staff.goto(`${APP}/en/team`);
   await expect(staff.getByText(en.errors.FORBIDDEN)).toBeVisible();
 
