@@ -19,6 +19,8 @@ export function createUrls(env: UrlEnv) {
     app: (locale: Locale, path = '') => join(env.APP_URL, `${locale}/${path}`),
     admin: (locale: Locale, path = '') => join(env.ADMIN_URL, `${locale}/${path}`),
     api: (path: string) => join(env.API_URL, `v1/${path.replace(/^\/+/, '')}`),
+    /** The API on the app's own host, where the login cookies are. */
+    appApi: (path: string) => join(env.APP_URL, `api/v1/${path}`),
     /** Where browsers open the WebSocket. */
     realtime: () => new URL(env.API_URL).origin,
     /** Browser origins allowed to talk to the API. */

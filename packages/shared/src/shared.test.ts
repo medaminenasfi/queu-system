@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addMonths,
   apiEnvSchema,
   createUrls,
   directionOf,
@@ -8,6 +9,7 @@ import {
   openingHoursSchema,
   hasRoom,
   parseEnv,
+  priceOf,
   registerSchema,
   updateBusinessSchema,
 } from './index.js';
@@ -109,5 +111,21 @@ describe('plans', () => {
     expect(hasRoom('FREE', 'ticketsPerDay', 29)).toBe(true);
     expect(hasRoom('FREE', 'ticketsPerDay', 30)).toBe(false);
     expect(hasRoom('PRO', 'members', 10_000)).toBe(true);
+  });
+});
+
+describe('billing', () => {
+  it('adds calendar months without skipping a short one', () => {
+    const add = (from: string, months: number) =>
+      addMonths(new Date(`${from}T10:30:00Z`), months).toISOString();
+    expect(add('2027-01-31', 1)).toBe('2027-02-28T10:30:00.000Z');
+    expect(add('2027-12-15', 1)).toBe('2028-01-15T10:30:00.000Z');
+    expect(add('2028-02-29', 12)).toBe('2029-02-28T10:30:00.000Z');
+  });
+  it('reads a price as millimes', () => {
+    const price = apiEnvSchema.shape.PRO_PRICE_TND;
+    expect(price.parse('49.5')).toBe(49_500);
+    expect(price.safeParse('0').success).toBe(false);
+    expect(priceOf(49_500, 12)).toBe(495_000);
   });
 });

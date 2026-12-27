@@ -1,7 +1,13 @@
 'use client';
 
-import { type BusinessDetails, PLAN_LIMITS, type PlanUsage } from '@dowr/shared';
+import {
+  type BillingDetails,
+  type BusinessDetails,
+  PLAN_LIMITS,
+  type PlanUsage,
+} from '@dowr/shared';
 import { useTranslations } from 'next-intl';
+import { useCallback } from 'react';
 import { PlanFeatures, ProPrice } from '@/components/plan-features';
 import { Alert, useErrorText } from '@/components/ui/form';
 import { PageTitle, Section } from '@/components/ui/section';
@@ -9,6 +15,7 @@ import type { SiteConfig } from '@/lib/site-config';
 import { useApi } from '@/lib/use-api';
 import { useBusiness } from '@/lib/use-business';
 import { PlanSummary } from '../business/plan-summary';
+import { PayButtons, PendingPayment, PlanHistory } from './billing';
 import { ContactButtons } from './contact-buttons';
 import { Credits } from './credits';
 
@@ -19,8 +26,15 @@ export function Subscription({ config }: { config: SiteConfig }) {
   const t = useTranslations('subscription');
   const common = useTranslations('common');
   const errorText = useErrorText();
-  const { data: business, error } = useBusiness();
+  const { data: business, error, reload } = useBusiness();
   const { data: usage } = useApi<PlanUsage>(business ? `/businesses/${business.id}/usage` : null);
+  const { data: billing, reload: reloadBilling } = useApi<BillingDetails>(
+    business ? `/businesses/${business.id}/billing` : null,
+  );
+  const refresh = useCallback(() => {
+    reload();
+    reloadBilling();
+  }, [reload, reloadBilling]);
 
   return (
     <>
@@ -30,6 +44,9 @@ export function Subscription({ config }: { config: SiteConfig }) {
       {business && (
         <div className="space-y-6">
           <PlanSummary business={business} />
+          {billing?.pending && (
+            <PendingPayment business={business} pending={billing.pending} onChange={refresh} />
+          )}
           {usage && (
             <Section title={t('usage')}>
               <dl className="divide-border divide-y">
@@ -48,15 +65,24 @@ export function Subscription({ config }: { config: SiteConfig }) {
               </dl>
             </Section>
           )}
-          <Offer business={business} config={config} />
+          <Offer business={business} config={config} prices={billing?.prices ?? null} />
           {business.plan === 'PRO' && <Credits business={business} config={config} />}
+          {billing && <PlanHistory business={business} changes={billing.changes} />}
         </div>
       )}
     </>
   );
 }
 
-function Offer({ business, config }: { business: BusinessDetails; config: SiteConfig }) {
+function Offer({
+  business,
+  config,
+  prices,
+}: {
+  business: BusinessDetails;
+  config: SiteConfig;
+  prices: BillingDetails['prices'];
+}) {
   const t = useTranslations('subscription');
   const renews = business.plan === 'PRO';
   // Without an end date there is nothing to extend
@@ -66,7 +92,8 @@ function Offer({ business, config }: { business: BusinessDetails; config: SiteCo
       <div className="space-y-5">
         <ProPrice price={config.proPrice} />
         {!renews && <PlanFeatures plan="PRO" config={config} />}
-        <p className="text-muted max-w-prose">{t('how')}</p>
+        {prices && <PayButtons business={business} prices={prices} />}
+        <p className="text-muted max-w-prose">{t(prices ? 'orContact' : 'how')}</p>
         <ContactButtons config={config} text={t('message', { business: business.name })} />
       </div>
     </Section>

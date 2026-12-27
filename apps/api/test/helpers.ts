@@ -1,13 +1,18 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import {
+  type ApiEnv,
+  apiEnvSchema,
   type BusinessDetails,
   JOIN_COOKIE,
   type Me,
+  parseEnv,
   type QueueSettings,
   type Role,
 } from '@dowr/shared';
 import request from 'supertest';
+import { GOOGLE_ENDPOINTS, type googleEndpoints } from '../src/auth/google.service.js';
+import { ENV } from '../src/config/config.tokens.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { MailService } from '../src/mail/mail.service.js';
 import { createApp } from './create-app.js';
@@ -20,13 +25,19 @@ export interface SentMail {
   link: string;
 }
 
-export async function createTestApp() {
+/** `env` replaces some settings, for the services that are off by default. */
+export async function createTestApp(env: Partial<ApiEnv> = {}, google?: typeof googleEndpoints) {
   const mails: SentMail[] = [];
   const mail = {
     send: (kind: string, to: { email: string }, link: string) =>
       mails.push({ kind, email: to.email, link }),
   };
-  const app = await createApp((builder) => builder.overrideProvider(MailService).useValue(mail));
+  const settings = { ...parseEnv(apiEnvSchema, process.env), ...env };
+  const app = await createApp((builder) => {
+    builder.overrideProvider(MailService).useValue(mail);
+    builder.overrideProvider(ENV).useValue(settings);
+    if (google) builder.overrideProvider(GOOGLE_ENDPOINTS).useValue(google);
+  });
   const mailTo = (email: string) => mails.filter((item) => item.email === email);
   return { app, mailTo, tokenIn: (mail?: SentMail) => mail?.link.split('#')[1] ?? '' };
 }

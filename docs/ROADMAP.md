@@ -13,10 +13,10 @@
 | 6 | 01-queue | 3 | Staff console, entry points & push | #5 | 🟨 |
 | 7 | 01-queue | 4 | Display, statistics & 🚀 launch | #6 | 🟨 |
 | 8 | 01-queue | 5 | SMS & smarter queues | #7 | 🟨 |
-| 9 | 00-core | 4 | Payments & more logins | #8 | ⬜ |
+| 9 | 00-core | 4 | Payments & more logins | #8 | 🟨 |
 | 10 | 01-queue | 6 | Advanced features | #8 | 🟨 |
 
-**Progress:** 2 / 10 phases ✅ (#1 waits for a private GitHub repository, #3 for a server and a domain)
+**Progress:** 2 / 10 phases ✅ (#1 waits for a private GitHub repository, #3 for a server and a domain; #5 to #10 are built and wait for real phones, outside accounts and pilot businesses)
 
 ## Milestones
 | Milestone | After row | Meaning |

@@ -33,6 +33,21 @@ export const apiEnvSchema = urlEnvSchema.extend({
   /** Without these two, WhatsApp is off (in development messages arrive in the local inbox). */
   WHATSAPP_API_URL: z.url().optional(),
   WHATSAPP_TOKEN: z.string().min(1).optional(),
+  /** Pro Ultimate per month, e.g. 49 or 49.500. Kept in millimes. */
+  PRO_PRICE_TND: z
+    .string()
+    .regex(/^\d{1,5}(\.\d{1,3})?$/)
+    .transform((value) => Math.round(Number(value) * 1000))
+    .refine((value) => value > 0)
+    .optional(),
+  /** Empty: paying online is off. `test`: a pretend payment page, refused on a real site. */
+  PAYMENT_PROVIDER: z.enum(['konnect', 'test']).optional(),
+  KONNECT_API_URL: z.url().default('https://api.konnect.network/api/v2'),
+  KONNECT_API_KEY: z.string().min(1).optional(),
+  KONNECT_WALLET_ID: z.string().min(1).optional(),
+  /** Without these two, Google login is off. */
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   SENTRY_DSN: z.url().optional(),
 });
 

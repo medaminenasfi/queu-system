@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { LiveQueue, PublicQueue, TicketDetails } from '@dowr/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -141,10 +142,12 @@ describe('joining online', () => {
     for (let i = 0; i < 3; i++) {
       await shop.client.post(`/v1/queues/${shop.queue.id}/tickets`).send({}).expect(201);
     }
-    await join(browser(app), shop, { phone: '20 555 111' }).expect(201);
+    const phone = `+2162${randomInt(1_000_000, 9_999_999)}`;
+    await join(browser(app), shop, { phone }).expect(201);
     await callNext(shop);
     await expect
-      .poll(() => sent.map(({ body }) => body))
+      // The timers of this app also serve the shops of other test files
+      .poll(() => sent.filter(({ to }) => to === phone).map(({ body }) => body))
       .toEqual(['Partez maintenant, puis scannez le code sur place. Numéro 4. Salon Test']);
   });
 });

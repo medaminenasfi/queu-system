@@ -46,6 +46,8 @@ export const privacy: LegalContent = {
       heading: 'Si vous avez un compte',
       text: [
         "Nous gardons votre nom, votre email, votre langue, votre mot de passe sous une forme illisible, ainsi que les informations de votre entreprise, l'historique de votre formule et un journal des actions importantes. Ces informations sont conservées tant que le compte existe.",
+        "Si vous vous connectez avec Google, nous recevons votre nom, votre email et un identifiant de compte, rien d'autre. Si vous ajoutez un téléphone pour vous connecter, notre prestataire SMS le reçoit pour envoyer le code.",
+        'Les paiements en ligne se font sur la page de notre prestataire de paiement. Nous ne voyons jamais votre carte ; nous gardons le montant, la date et la référence.',
       ],
     },
     {
@@ -115,6 +117,8 @@ export const privacy: LegalContent = {
       heading: 'إذا كان لديك حساب',
       text: [
         'نحتفظ باسمك وبريدك الإلكتروني ولغتك وكلمة المرور في صيغة غير مقروءة، وبمعلومات مؤسستك وسجل اشتراكك وسجل للعمليات المهمة. تُحفظ هذه المعلومات ما دام الحساب موجودًا.',
+        'إذا سجلت الدخول عبر Google، نتلقى اسمك وبريدك الإلكتروني ومعرّف حسابك فقط. وإذا أضفت رقم هاتف لتسجيل الدخول، يتلقاه مزوّد خدمة الرسائل لإرسال الرمز.',
+        'يتم الدفع على الإنترنت في صفحة مزوّد خدمة الدفع. لا نرى بطاقتك أبدًا، ونحتفظ بالمبلغ والتاريخ والمرجع.',
       ],
     },
     {
@@ -182,6 +186,8 @@ export const privacy: LegalContent = {
       heading: 'If you have an account',
       text: [
         'We keep your name, email, language, your password in an unreadable form, the details of your business, the history of your plan and a log of important actions. We keep these for as long as the account exists.',
+        'If you log in with Google, we receive your name, email and an account identifier, nothing else. If you add a phone to log in, our SMS provider receives it to send the code.',
+        'Online payments happen on the page of our payment provider. We never see your card; we keep the amount, the date and the reference.',
       ],
     },
     {

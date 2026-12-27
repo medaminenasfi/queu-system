@@ -5,6 +5,9 @@ import { AuditService } from './audit/audit.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { AuthService } from './auth/auth.service.js';
+import { GOOGLE_ENDPOINTS, googleEndpoints, GoogleService } from './auth/google.service.js';
+import { LoginMethodsController } from './auth/login-methods.controller.js';
+import { PhoneCodeService } from './auth/phone-code.service.js';
 import { SessionService } from './auth/session.service.js';
 import { BranchesController } from './businesses/branches.controller.js';
 import { BranchesService } from './businesses/branches.service.js';
@@ -23,6 +26,9 @@ import { NotificationsService } from './notifications/notifications.service.js';
 import { PushChannel } from './notifications/push.channel.js';
 import { SmsChannel } from './notifications/sms.channel.js';
 import { WhatsappChannel } from './notifications/whatsapp.channel.js';
+import { PaymentProviders } from './payments/payment-provider.js';
+import { PaymentsController, TestPaymentsController } from './payments/payments.controller.js';
+import { PaymentsService } from './payments/payments.service.js';
 import { CreditsService } from './plans/credits.service.js';
 import { PlansService } from './plans/plans.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -54,6 +60,7 @@ import { StorageService } from './uploads/storage.service.js';
   controllers: [
     HealthController,
     AuthController,
+    LoginMethodsController,
     BusinessesController,
     BranchesController,
     LogoController,
@@ -61,6 +68,8 @@ import { StorageService } from './uploads/storage.service.js';
     EntryPointsController,
     PublicController,
     AdminController,
+    PaymentsController,
+    TestPaymentsController,
     QueuesController,
     ConsoleController,
     PublicQueueController,
@@ -80,12 +89,17 @@ import { StorageService } from './uploads/storage.service.js';
     CreditsService,
     DisplayService,
     EntryPointsService,
+    { provide: GOOGLE_ENDPOINTS, useValue: googleEndpoints },
+    GoogleService,
     JobsService,
     JoinSessionService,
     LineService,
     LiveService,
     MailService,
     NotificationsService,
+    PaymentProviders,
+    PaymentsService,
+    PhoneCodeService,
     PlansService,
     PosterService,
     PrivacyService,

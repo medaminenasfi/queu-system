@@ -47,7 +47,7 @@ export function normalizePhone(input: string): string | null {
   if (/^\d{8}$/.test(digits)) return `+216${digits}`;
   return /^\+[1-9]\d{7,14}$/.test(digits) ? digits : null;
 }
-const phone = z
+export const phoneSchema = z
   .string()
   .trim()
   .max(30, 'phone')
@@ -138,7 +138,7 @@ const customer = {
     .max(60, 'tooLong')
     .nullish()
     .transform((value) => value || null),
-  phone: phone.nullish().transform((value) => value ?? null),
+  phone: phoneSchema.nullish().transform((value) => value ?? null),
 };
 export const walkInSchema = z.object(customer);
 export const joinSchema = z.object({

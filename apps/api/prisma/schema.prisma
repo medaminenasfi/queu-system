@@ -21,17 +21,19 @@ enum Role {
 }
 
 model User {
-  id             String          @id @default(cuid())
-  email          String?         @unique // always lower case
-  phone          String?         @unique // E.164
-  passwordHash   String? // argon2id; empty until an invited person chooses one
-  name           String
-  locale         String          @default("fr")
-  isSuperAdmin   Boolean         @default(false)
-  createdAt      DateTime        @default(now())
-  memberships    Member[]
-  sessions       Session[]
-  passwordResets PasswordReset[]
+  id              String          @id @default(cuid())
+  email           String?         @unique // always lower case
+  phone           String?         @unique // E.164; confirmed by SMS
+  googleId        String?         @unique // Google's `sub`: the email can change
+  emailVerifiedAt DateTime? // proved by a link received by email, or by Google
+  passwordHash    String? // argon2id; empty until an invited person chooses one
+  name            String
+  locale          String          @default("fr")
+  isSuperAdmin    Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  memberships     Member[]
+  sessions        Session[]
+  passwordResets  PasswordReset[]
 }
 
 model Session {
@@ -58,25 +60,26 @@ model PasswordReset {
 }
 
 model Business {
-  id              String    @id @default(cuid())
+  id              String        @id @default(cuid())
   name            String
-  slug            String    @unique
+  slug            String        @unique
   logoUrl         String?
   address         String?
-  themeColor      String    @default("#0b6b57")
-  languages       String[]  @default(["fr"])
-  timezone        String    @default("Africa/Tunis")
+  themeColor      String        @default("#0b6b57")
+  languages       String[]      @default(["fr"])
+  timezone        String        @default("Africa/Tunis")
   openingHours    Json?
   googleReviewUrl String?
-  hideBranding    Boolean   @default(false)
-  plan            Plan      @default(FREE)
+  hideBranding    Boolean       @default(false)
+  plan            Plan          @default(FREE)
   planUntil       DateTime? // in the past: treated as FREE
-  smsCredits      Int       @default(0) // always equal to the sum of its CreditEntry rows
-  createdAt       DateTime  @default(now())
+  smsCredits      Int           @default(0) // always equal to the sum of its CreditEntry rows
+  createdAt       DateTime      @default(now())
   members         Member[]
   entryPoints     EntryPoint[]
   planChanges     PlanChange[]
   creditEntries   CreditEntry[]
+  payments        Payment[]
   queues          Queue[]
   counters        Counter[]
   branches        Branch[]
@@ -111,13 +114,13 @@ model Slide {
 }
 
 model Member {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   userId     String
   businessId String
   role       Role
-  createdAt  DateTime @default(now())
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
   counters   Counter[]
   tickets    Ticket[]
 
@@ -150,6 +153,25 @@ model PlanChange {
   business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@index([businessId, createdAt])
+}
+
+/// An online payment. Becomes PAID once, after asking the payment service itself.
+model Payment {
+  id         String    @id @default(cuid())
+  businessId String
+  userId     String
+  provider   String // konnect | test
+  ref        String?   @unique // the provider's reference
+  url        String? // where the customer pays
+  months     Int
+  amountTnd  Decimal   @db.Decimal(10, 3)
+  status     String    @default("PENDING") // PENDING | PAID | EXPIRED
+  createdAt  DateTime  @default(now())
+  paidAt     DateTime?
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+  @@index([status, createdAt])
 }
 
 /// Every credit bought, used or given back. Never edited.
@@ -275,28 +297,28 @@ model Counter {
 }
 
 model Ticket {
-  id                 String       @id @default(cuid())
+  id                 String             @id @default(cuid())
   queueId            String
   serviceId          String
   counterId          String?
   preferredCounterId String?
   handledById        String? // member who called it; empty after an automatic call
-  serviceDate        DateTime     @db.Date
+  serviceDate        DateTime           @db.Date
   number             Int
   displayCode        String
-  status             TicketStatus @default(WAITING)
+  status             TicketStatus       @default(WAITING)
   source             TicketSource
-  priority           Int          @default(0)
-  sortKey            Decimal      @db.Decimal(30, 10)
+  priority           Int                @default(0)
+  sortKey            Decimal            @db.Decimal(30, 10)
   customerName       String?
   phone              String? // E.164
   deviceId           String?
   platform           String? // IOS | ANDROID | OTHER; empty for walk-ins
   answer             String?
   note               String?
-  locale             String       @default("fr")
-  publicToken        String       @unique // 256 random bits
-  joinedAt           DateTime     @default(now())
+  locale             String             @default("fr")
+  publicToken        String             @unique // 256 random bits
+  joinedAt           DateTime           @default(now())
   almostNotifiedAt   DateTime?
   calledAt           DateTime?
   comingAt           DateTime?
@@ -304,11 +326,11 @@ model Ticket {
   startedAt          DateTime?
   finishedAt         DateTime?
   anonymizedAt       DateTime?
-  queue              Queue        @relation(fields: [queueId], references: [id], onDelete: Cascade)
-  service            Service      @relation(fields: [serviceId], references: [id], onDelete: Cascade)
-  counter            Counter?     @relation("servedAt", fields: [counterId], references: [id], onDelete: SetNull)
-  preferredCounter   Counter?     @relation("preferred", fields: [preferredCounterId], references: [id], onDelete: SetNull)
-  handledBy          Member?      @relation(fields: [handledById], references: [id], onDelete: SetNull)
+  queue              Queue              @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  service            Service            @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  counter            Counter?           @relation("servedAt", fields: [counterId], references: [id], onDelete: SetNull)
+  preferredCounter   Counter?           @relation("preferred", fields: [preferredCounterId], references: [id], onDelete: SetNull)
+  handledBy          Member?            @relation(fields: [handledById], references: [id], onDelete: SetNull)
   pushSubscriptions  PushSubscription[]
   notifications      NotificationLog[]
   feedback           Feedback?

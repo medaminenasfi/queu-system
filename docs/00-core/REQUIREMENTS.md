@@ -87,6 +87,8 @@ model User {
   email        String?   @unique
   phone        String?   @unique          // E.164
   passwordHash String?                    // argon2id
+  googleId     String?   @unique
+  emailVerifiedAt DateTime?
   name         String
   locale       String    @default("fr")
   isSuperAdmin Boolean   @default(false)
@@ -153,6 +155,20 @@ model PlanChange {                        // manual activations and payments
   byUserId   String
   createdAt  DateTime  @default(now())
   business   Business  @relation(fields: [businessId], references: [id])
+}
+
+model Payment {                           // online payments
+  id         String    @id @default(cuid())
+  businessId String
+  userId     String
+  provider   String
+  ref        String?   @unique             // the provider's reference
+  url        String?
+  months     Int                           // 1 | 12
+  amountTnd  Decimal   @db.Decimal(10, 3)
+  status     String                        // PENDING | PAID | EXPIRED
+  createdAt  DateTime  @default(now())
+  paidAt     DateTime?
 }
 
 model EntryPoint {
@@ -267,4 +283,4 @@ _Numbers are proposed targets._
 | Q3 | Which VPS provider, and which email sender for password resets? | Core Phase 3 |
 | Q4 | Who checks the personal-data obligations (INPDP)? | 01-queue Phase 4 (launch) |
 | Q5 | Which SMS provider, and what price per pack? Contact providers early | 01-queue Phase 5 |
-| Q6 | Which online payment provider? | Core Phase 4 |
+| Q6 | Which online payment provider? Konnect is built (ADR-020): confirm it or name another | Core Phase 4 |

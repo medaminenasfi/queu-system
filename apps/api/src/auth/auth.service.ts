@@ -11,12 +11,14 @@ import {
   type Urls,
 } from '@dowr/shared';
 import type { z } from 'zod';
+import { AuditService } from '../audit/audit.service.js';
 import { AppError } from '../common/app-error.js';
 import { hashToken, randomToken } from '../common/tokens.js';
 import { URLS } from '../config/config.tokens.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { GoogleProfile } from './google.service.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { inSeconds, SessionService } from './session.service.js';
 
@@ -28,6 +30,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
     private readonly sessions: SessionService,
+    private readonly audit: AuditService,
     @Inject(URLS) private readonly urls: Urls,
   ) {}
 
@@ -49,6 +52,46 @@ export class AuthService {
       throw new AppError(401, 'BAD_CREDENTIALS', 'Wrong email or password');
     }
     return user;
+  }
+
+  /**
+   * Google has checked the address. Nobody checks it at sign-up, so someone may have opened an
+   * account with another person's email: the first proof closes every other way in.
+   */
+  async loginWithGoogle({ googleId, email, name, locale }: GoogleProfile) {
+    const known = await this.prisma.user.findUnique({ where: { googleId } });
+    if (known) return known;
+    return this.prisma.$transaction(async (db) => {
+      const emailVerifiedAt = new Date();
+      const user = await db.user.findUnique({ where: { email } });
+      if (!user)
+        return db.user.create({ data: { email, name, locale, googleId, emailVerifiedAt } });
+      if (user.googleId) throw new Error('this email belongs to another Google account');
+      await this.audit.log({ action: 'user.google-linked', userId: user.id }, db);
+      if (user.emailVerifiedAt) {
+        return db.user.update({ where: { id: user.id }, data: { googleId } });
+      }
+      await this.sessions.revokeAll(user.id, db);
+      return db.user.update({
+        where: { id: user.id },
+        data: { googleId, emailVerifiedAt, passwordHash: null, phone: null },
+      });
+    });
+  }
+
+  findByPhone(phone: string) {
+    return this.prisma.user.findUnique({ where: { phone } });
+  }
+
+  /** The number must have been confirmed by a code. */
+  async setPhone(userId: string, phone: string | null) {
+    try {
+      await this.prisma.user.update({ where: { id: userId }, data: { phone } });
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+      throw new AppError(409, 'PHONE_TAKEN', 'Another account uses this number');
+    }
+    await this.audit.log({ action: phone ? 'user.phone-set' : 'user.phone-removed', userId });
   }
 
   /** Says nothing about whether the account exists. */
@@ -90,7 +133,15 @@ export class AuthService {
       // Older links and every open session stop working
       await db.passwordReset.updateMany({ where: { userId, usedAt: null }, data: { usedAt: now } });
       await this.sessions.revokeAll(userId, db);
-      return db.user.update({ where: { id: userId }, data: { passwordHash } });
+      const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
+      if (user.emailVerifiedAt) {
+        return db.user.update({ where: { id: userId }, data: { passwordHash } });
+      }
+      // The link proves who owns the address. See loginWithGoogle
+      return db.user.update({
+        where: { id: userId },
+        data: { passwordHash, phone: null, emailVerifiedAt: now },
+      });
     });
   }
 
@@ -111,12 +162,14 @@ export class AuthService {
   }
 
   async me(userId: string): Promise<Me> {
-    const { locale, ...user } = await this.prisma.user.findUniqueOrThrow({
+    const { locale, passwordHash, ...user } = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: {
         id: true,
         name: true,
         email: true,
+        phone: true,
+        passwordHash: true,
         locale: true,
         isSuperAdmin: true,
         memberships: {
@@ -128,7 +181,11 @@ export class AuthService {
         },
       },
     });
-    return { ...user, locale: isLocale(locale) ? locale : DEFAULT_LOCALE };
+    return {
+      ...user,
+      hasPassword: passwordHash !== null,
+      locale: isLocale(locale) ? locale : DEFAULT_LOCALE,
+    };
   }
 }
 

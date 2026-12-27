@@ -112,6 +112,10 @@ export interface Me {
   id: string;
   name: string;
   email: string | null;
+  /** Confirmed by SMS: it can be used to log in. */
+  phone: string | null;
+  /** False for someone who only logs in with Google. */
+  hasPassword: boolean;
   locale: Locale;
   isSuperAdmin: boolean;
   memberships: {

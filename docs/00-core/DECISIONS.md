@@ -153,6 +153,20 @@
 - **Consequences:** a number without WhatsApp can cost a credit and receive nothing. A TV without an Arabic voice stays silent in Arabic, and the screen says so
 - **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
 
+### ADR-020 · Online payment and new ways to log in
+- **Date:** 2026-12-27
+- **Decision:**
+  1. Konnect is the first payment provider, off until its keys are set. Another one needs only a new class in `payment-provider.ts`
+  2. A webhook is only a hint. The API asks the provider for the payment and compares the amount, the currency and the order before it extends the plan
+  3. Payments are for 1 or 12 months (12 cost 10), once, without automatic renewal. Remaining days are kept
+  4. Pending payments are checked again every 5 minutes for a day, and while the subscription page is open
+  5. Google accounts are recognised by Google's identifier. The first link to an account whose email was never proved removes its password and phone and logs it out everywhere. The same happens to the phone at the first password reset
+  6. A phone can be used to log in only after it was confirmed from the profile. It cannot create an account
+  7. The super admin area accepts email and password only
+- **Why:** (1) it is Tunisian and has public documentation; the owner has not chosen yet (Q6). (2) Konnect documents no signature, so anyone could call the address. (5) sign-up does not check emails, so an attacker could prepare an account for someone else
+- **Consequences:** an owner who only reset their password may have to add their phone again, once
+- **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
+
 <!-- Template
 ### ADR-XXX · Title
 - **Date:**

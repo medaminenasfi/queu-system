@@ -88,7 +88,7 @@ test('the owner buys credits, and a customer gets an SMS', async ({ browser }) =
   await expect(owner.getByText(/few message credits left \(9\)/)).toBeVisible();
   await openSetting(owner, en, 'subscription');
   await expect(owner.getByText('9 credits')).toBeVisible();
-  await owner.getByText(en.credits.history).click();
+  await owner.getByText(en.credits.history, { exact: true }).click();
   await expect(owner.getByText(en.credits.PACK)).toBeVisible();
   await expect(owner.getByText('-1 → 9')).toBeVisible();
   await expectNoOverflow(owner);

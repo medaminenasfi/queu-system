@@ -74,7 +74,11 @@
     "reset": "Choisir un mot de passe",
     "savePassword": "Enregistrer le mot de passe",
     "newLink": "Recevoir un nouveau lien",
-    "legal": "En créant un compte, vous acceptez les <terms>conditions</terms> et la <privacy>politique de confidentialité</privacy>."
+    "legal": "En créant un compte, vous acceptez les <terms>conditions</terms> et la <privacy>politique de confidentialité</privacy>.",
+    "google": "Continuer avec Google",
+    "or": "ou",
+    "googleFailed": "La connexion avec Google n'a pas abouti. Réessayez ou utilisez votre email.",
+    "phoneLink": "Recevoir un code par SMS"
   },
   "nav": {
     "label": "Navigation principale",
@@ -160,7 +164,10 @@
     "password": "Mot de passe",
     "currentPassword": "Mot de passe actuel",
     "passwordSaved": "Mot de passe modifié. Vos autres appareils sont déconnectés.",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "noPassword": "Vous vous connectez sans mot de passe. Vous pouvez en choisir un avec un lien envoyé par email.",
+    "choosePassword": "Recevoir le lien",
+    "linkSent": "Le lien arrive par email dans un instant."
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -175,7 +182,8 @@
     "prefix": "Une ou deux lettres de A à Z.",
     "colorLight": "Cette couleur est trop claire pour un texte blanc.",
     "googleUrl": "Collez un lien Google, comme https://g.page/r/…",
-    "credits": "Entrez un nombre entier, différent de zéro."
+    "credits": "Entrez un nombre entier, différent de zéro.",
+    "code": "Entrez les 6 chiffres reçus par SMS."
   },
   "errors": {
     "INTERNAL": "Une erreur est survenue de notre côté. Réessayez dans un instant.",
@@ -215,7 +223,13 @@
     "NO_LOCATION": "Enregistrez d'abord la position du lieu, dans Réglages > Lieux.",
     "BRANCH_IN_USE": "Déplacez d'abord les files de ce lieu.",
     "LAST_BRANCH": "Il faut garder au moins un lieu.",
-    "TOO_MANY_SLIDES": "Supprimez d'abord une image."
+    "TOO_MANY_SLIDES": "Supprimez d'abord une image.",
+    "BAD_CODE": "Code incorrect ou expiré.",
+    "PHONE_TAKEN": "Un autre compte utilise ce numéro.",
+    "SMS_UNAVAILABLE": "Impossible d'envoyer un SMS pour le moment.",
+    "PAYMENTS_OFF": "Le paiement en ligne n'est pas disponible. Écrivez-nous.",
+    "PAYMENT_UNAVAILABLE": "Le service de paiement ne répond pas. Rien n'a été débité. Réessayez plus tard.",
+    "NO_END_DATE": "Votre formule n'a pas de date de fin : rien à prolonger."
   },
   "plan": {
     "title": "Votre plan",
@@ -567,7 +581,8 @@
     "email": "Envoyer un email",
     "message": "Bonjour, je souhaite Pro Ultimate pour {business}.",
     "see": "Voir Pro Ultimate",
-    "branches": "Lieux"
+    "branches": "Lieux",
+    "orContact": "Vous préférez payer autrement ? Écrivez-nous."
   },
   "stats": {
     "title": "Votre activité",
@@ -693,5 +708,29 @@
     "forget": "Effacer la position",
     "sameHours": "Mêmes horaires que l'entreprise",
     "upgrade": "La formule Gratuite comprend un lieu. Pro Ultimate n'a pas de limite."
+  },
+  "phone": {
+    "title": "Connexion par téléphone",
+    "login": "Connexion par SMS",
+    "loginText": "Pour les comptes qui ont ajouté un téléphone dans leur profil.",
+    "number": "Numéro de téléphone",
+    "send": "Envoyer le code",
+    "sent": "Nous avons envoyé un code à ce numéro :",
+    "maybeSent": "Si un compte utilise ce numéro, un code arrive par SMS :",
+    "code": "Code à 6 chiffres",
+    "change": "Changer de numéro",
+    "confirm": "Confirmer",
+    "addText": "Ajoutez votre numéro pour vous connecter avec un code SMS, sans mot de passe.",
+    "remove": "Retirer"
+  },
+  "billing": {
+    "payMonth": "Payer 1 mois : {price} TND",
+    "payYear": "Payer 1 an : {price} TND",
+    "once": "Paiement unique, sans renouvellement automatique. Les jours restants sont conservés.",
+    "pending": "Paiement en attente",
+    "pendingText": "Paiement de {price} TND pas encore confirmé. Si vous avez déjà payé, patientez : cette page se met à jour seule.",
+    "continue": "Ouvrir la page de paiement",
+    "history": "Historique de l'abonnement",
+    "amount": "{price} TND"
   }
 }

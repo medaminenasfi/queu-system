@@ -25,6 +25,10 @@ export default defineConfig({
       env: {
         DATABASE_URL: process.env.TEST_DATABASE_URL ?? '',
         REDIS_URL: process.env.TEST_REDIS_URL ?? '',
+        PRO_PRICE_TND: '50',
+        PAYMENT_PROVIDER: 'test',
+        GOOGLE_CLIENT_ID: 'test-client',
+        GOOGLE_CLIENT_SECRET: 'test-secret',
       },
       reuseExistingServer: !process.env.CI,
     },
@@ -34,6 +38,7 @@ export default defineConfig({
         PRO_PRICE_TND: '50',
         SMS_ENABLED: '1',
         WHATSAPP_ENABLED: '1',
+        GOOGLE_ENABLED: '1',
         CONTACT_EMAIL: 'hello@dowr.test',
         CONTACT_WHATSAPP: '+216 20 000 000',
       },

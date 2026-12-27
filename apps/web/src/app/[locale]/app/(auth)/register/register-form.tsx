@@ -2,13 +2,14 @@
 
 import { registerSchema } from '@dowr/shared';
 import { useLocale, useTranslations } from 'next-intl';
+import { GoogleButton, Or } from '@/components/google-button';
 import { LegalLink } from '@/components/legal-link';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
 import { PageTitle } from '@/components/ui/section';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
-export function RegisterForm() {
+export function RegisterForm({ google }: { google: boolean }) {
   const t = useTranslations('auth');
   const router = useRouter();
   const defaults = { name: '', email: '', password: '', locale: useLocale() };
@@ -20,6 +21,12 @@ export function RegisterForm() {
   return (
     <>
       <PageTitle>{t('register')}</PageTitle>
+      {google && (
+        <>
+          <GoogleButton />
+          <Or />
+        </>
+      )}
       <form method="post" onSubmit={submit} noValidate className="space-y-5">
         <Field form={form} name="name" label={t('name')} autoComplete="name" />
         <Field

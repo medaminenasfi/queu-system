@@ -1,4 +1,4 @@
-import { PLAN_LIMITS, type Plan } from '@dowr/shared';
+import { PLAN_LIMITS, type Plan, YEAR_IN_MONTHS_PAID } from '@dowr/shared';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { SiteConfig } from '@/lib/site-config';
@@ -49,14 +49,13 @@ export function PlanFeatures({ plan, config }: { plan: Plan; config: SiteConfig 
   );
 }
 
-/** Paying for a year costs ten months. */
 export function ProPrice({ price }: { price: number | null }) {
   const t = useTranslations('plans');
   if (price === null) return <p className="text-lg font-medium">{t('ask')}</p>;
   return (
     <div>
       <p className="text-2xl font-semibold">{t('month', { price })}</p>
-      <p className="text-muted">{t('year', { price: price * 10 })}</p>
+      <p className="text-muted">{t('year', { price: price * YEAR_IN_MONTHS_PAID })}</p>
     </div>
   );
 }

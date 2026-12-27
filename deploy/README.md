@@ -73,7 +73,19 @@ Both stay off, and hidden from the pricing page, while their settings in `deploy
 
 Once all are approved, set `WHATSAPP_API_URL` and `WHATSAPP_TOKEN`, restart, and send one to your own phone before you sell credits.
 
-## 8. Check
+## 8. Online payment and Google login (optional)
+**Payment:** set `PAYMENT_PROVIDER=konnect`, `KONNECT_API_KEY`, `KONNECT_WALLET_ID` and `PRO_PRICE_TND`. Try it on staging first, with a [sandbox account](https://dashboard.sandbox.konnect.network) and `KONNECT_API_URL=https://api.sandbox.konnect.network/api/v2`. Leave `KONNECT_API_URL` empty for real payments. Check that:
+- the plan starts after a successful payment, and not after a refused one;
+- the last page of Konnect leads the customer back. If not, they return to Settings > Subscription themselves.
+
+**Google:** in the Google Cloud console, create an OAuth client of type *Web application* with this redirect address, then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`:
+```
+https://app.example.com/api/v1/auth/google/callback
+```
+
+**Phone login** appears by itself once SMS is set up.
+
+## 9. Check
 | Check | How |
 |---|---|
 | Everything runs | `docker compose -f deploy/compose.yml ps`: all "healthy" or "Up" |

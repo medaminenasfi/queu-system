@@ -67,11 +67,11 @@
 ## Phase 4: Payments and More Logins (after launch)
 **Goal:** businesses pay by themselves and log in more easily.
 ### Tasks
-- [ ] Online payment + verified, repeat-safe webhooks
-- [ ] Subscription page: renew, history
-- [ ] Google login
-- [ ] Phone login with SMS code (needs 01-queue Phase 5)
+- [ ] Online payment + verified, repeat-safe webhooks: built for Konnect, never tried with a real account (Q6)
+- [x] Subscription page: renew, history
+- [ ] Google login: built, never tried with real Google keys
+- [ ] Phone login with SMS code: built, waits for an SMS provider (Q5)
 ### Acceptance criteria
-- [ ] A test payment activates the plan once, even if the webhook is sent twice
-- [ ] Google and phone logins link to the right account
-- [ ] Tests pass
+- [x] A test payment activates the plan once, even if the webhook is sent twice
+- [x] Google and phone logins link to the right account
+- [x] Tests pass

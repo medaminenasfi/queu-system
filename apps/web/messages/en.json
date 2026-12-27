@@ -74,7 +74,11 @@
     "reset": "Choose a password",
     "savePassword": "Save password",
     "newLink": "Get a new link",
-    "legal": "By creating an account, you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>."
+    "legal": "By creating an account, you accept the <terms>terms</terms> and the <privacy>privacy policy</privacy>.",
+    "google": "Continue with Google",
+    "or": "or",
+    "googleFailed": "Google login did not work. Try again, or use your email.",
+    "phoneLink": "Get a code by SMS"
   },
   "nav": {
     "label": "Main navigation",
@@ -160,7 +164,10 @@
     "password": "Password",
     "currentPassword": "Current password",
     "passwordSaved": "Password changed. Your other devices are logged out.",
-    "logout": "Log out"
+    "logout": "Log out",
+    "noPassword": "You log in without a password. You can choose one with a link sent by email.",
+    "choosePassword": "Send me the link",
+    "linkSent": "The link will arrive by email in a moment."
   },
   "validation": {
     "required": "This field is required.",
@@ -175,7 +182,8 @@
     "prefix": "One or two letters from A to Z.",
     "colorLight": "This colour is too light for white text.",
     "googleUrl": "Paste a Google link, like https://g.page/r/…",
-    "credits": "Enter a whole number other than zero."
+    "credits": "Enter a whole number other than zero.",
+    "code": "Enter the 6 digits you received by SMS."
   },
   "errors": {
     "INTERNAL": "Something went wrong on our side. Try again in a moment.",
@@ -215,7 +223,13 @@
     "NO_LOCATION": "First set the location of the branch, in Settings > Branches.",
     "BRANCH_IN_USE": "Move the queues of this branch first.",
     "LAST_BRANCH": "At least one branch must stay.",
-    "TOO_MANY_SLIDES": "Delete a picture first."
+    "TOO_MANY_SLIDES": "Delete a picture first.",
+    "BAD_CODE": "Wrong or expired code.",
+    "PHONE_TAKEN": "Another account uses this number.",
+    "SMS_UNAVAILABLE": "An SMS cannot be sent right now.",
+    "PAYMENTS_OFF": "Online payment is not available. Write to us.",
+    "PAYMENT_UNAVAILABLE": "The payment service is not answering. Nothing was charged. Try again later.",
+    "NO_END_DATE": "Your plan has no end date, so there is nothing to extend."
   },
   "plan": {
     "title": "Your plan",
@@ -567,7 +581,8 @@
     "email": "Send an email",
     "message": "Hello, I would like Pro Ultimate for {business}.",
     "see": "See Pro Ultimate",
-    "branches": "Branches"
+    "branches": "Branches",
+    "orContact": "Prefer to pay another way? Write to us."
   },
   "stats": {
     "title": "Your activity",
@@ -693,5 +708,29 @@
     "forget": "Clear the location",
     "sameHours": "Same hours as the business",
     "upgrade": "The Free plan includes one branch. Pro Ultimate has no limit."
+  },
+  "phone": {
+    "title": "Phone login",
+    "login": "Log in by SMS",
+    "loginText": "For accounts that added a phone in their profile.",
+    "number": "Phone number",
+    "send": "Send the code",
+    "sent": "We sent a code to this number:",
+    "maybeSent": "If an account uses this number, a code is on its way by SMS:",
+    "code": "6-digit code",
+    "change": "Change the number",
+    "confirm": "Confirm",
+    "addText": "Add your number to log in with an SMS code, without a password.",
+    "remove": "Remove"
+  },
+  "billing": {
+    "payMonth": "Pay 1 month: {price} TND",
+    "payYear": "Pay 1 year: {price} TND",
+    "once": "One payment, no automatic renewal. Days you have left are kept.",
+    "pending": "Payment pending",
+    "pendingText": "Your payment of {price} TND is not confirmed yet. If you already paid, please wait: this page updates by itself.",
+    "continue": "Open the payment page",
+    "history": "Plan history",
+    "amount": "{price} TND"
   }
 }

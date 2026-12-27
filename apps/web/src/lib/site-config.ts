@@ -11,6 +11,8 @@ export interface SiteConfig {
   /** Dowr is connected to a service that sends these messages. */
   sms: boolean;
   whatsappAlerts: boolean;
+  /** "Continue with Google" is set up. */
+  google: boolean;
   /** Who runs the service, for the legal pages. */
   operator: string;
 }
@@ -24,6 +26,7 @@ export async function siteConfig(): Promise<SiteConfig> {
     whatsapp: process.env.CONTACT_WHATSAPP?.replace(/\D/g, '') || null,
     sms: Boolean(process.env.SMS_ENABLED),
     whatsappAlerts: Boolean(process.env.WHATSAPP_ENABLED),
+    google: Boolean(process.env.GOOGLE_ENABLED),
     operator: process.env.OPERATOR_NAME || 'Dowr',
   };
 }

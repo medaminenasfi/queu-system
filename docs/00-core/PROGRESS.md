@@ -9,10 +9,10 @@
 | 1 | Repository & foundations | 🟨 | `feat/core-phase-1` | 2026-12-27 | — |
 | 2 | Accounts & access | ✅ | `feat/core-phase-2` | 2026-12-27 | 2026-12-27 |
 | 3 | Shared services, admin & deploy | 🟨 | `feat/core-phase-3` | 2026-12-27 | — |
-| 4 | Payments & more logins | ⬜ | — | — | — |
+| 4 | Payments & more logins | 🟨 | `feat/core-phase-4` | 2026-12-27 | — |
 
-**Current phase:** Phases 1 and 3, waiting for the owner (see Blockers)
-**Next task:** push once the repository is private → CI green → merge to `main`. Then 01-queue Phase 1
+**Current phase:** Phases 1, 3 and 4, waiting for the owner (see Blockers)
+**Next task:** push once the repository is private → CI green → merge to `main` → staging
 
 ---
 
@@ -22,6 +22,14 @@ _None open. The Phase 1 plan is in the Git history (commit "docs: plan core phas
 ---
 
 ## Log
+### 2026-12-27 · Phase 4 built (no real payment or Google account yet)
+- ✅ Done: paying for 1 or 12 months online (Konnect), plan history, "Continue with Google", phone login by SMS code, privacy policy updated
+- 🧪 How to test: in `.env`, set `PAYMENT_PROVIDER=test` and a `PRO_PRICE_TND`, then `pnpm dev` and open Settings > Subscription. Automatic: `apps/api/test/{payments,login-methods}.test.ts`, `apps/web/e2e/billing.spec.ts`
+- 📋 Evidence: 8 webhooks at the same moment extend the plan once; a wrong amount, currency or order activates nothing; a late or lost webhook is caught up; forged, expired and replayed Google tokens are refused
+- 🐛 Security point handled: sign-up does not check emails, so someone could open an account with another person's address and wait. The first proof of ownership now closes that account's other ways in
+- ⏭️ Next: see "Next task"
+- ⚠️ Not done: no real payment, Google login or login SMS was ever made. Konnect's documentation does not describe the page shown after paying, nor a webhook signature
+
 ### 2026-12-27 · Phases 1, 2 and 3 built
 - ✅ Done
   - **Phase 1:** monorepo, local services, health check, three languages, tests, CI file
@@ -55,6 +63,7 @@ _None open. The Phase 1 plan is in the Git history (commit "docs: plan core phas
 | # | Blocks | Needed from the owner |
 |---|---|---|
 | B1 | Phase 1 (CI) and merging to `main` | Make `medaminenasfi/queu-system` private. It was still public on 2026-12-27, so nothing was pushed |
+| B3 | Phase 4 | Confirm Konnect or name another provider (Q6), its account, and the monthly price (Q1). A Google Cloud project for Google login |
 | B2 | Phase 3 (staging) | A server and a domain (Q2, Q3), an email sender, a Sentry project, and a place for off-site backups |
 
 ## Questions for owner

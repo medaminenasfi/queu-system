@@ -2,17 +2,20 @@
 
 import { changePasswordSchema, LOCALES, updateProfileSchema } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { LOCALE_NAMES } from '@/components/locale-switcher';
+import { PhoneCodeForm } from '@/components/phone-code-form';
 import { useSession } from '@/components/session-provider';
 import { Button } from '@/components/ui/button';
-import { Field, FormFooter, useAppForm } from '@/components/ui/form';
+import { Alert, Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
 import { PageTitle, Section } from '@/components/ui/section';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
-export function Profile() {
+export function Profile({ canAddPhone }: { canAddPhone: boolean }) {
   const t = useTranslations('profile');
   const router = useRouter();
+  const { me } = useSession();
 
   async function logout() {
     await api('/auth/logout', { method: 'POST' });
@@ -24,7 +27,8 @@ export function Profile() {
       <PageTitle>{t('title')}</PageTitle>
       <div className="space-y-6">
         <DetailsForm />
-        <PasswordForm />
+        {(canAddPhone || me.phone) && <PhoneSection />}
+        {me.hasPassword ? <PasswordForm /> : <NoPassword />}
         <Button variant="outline" onClick={logout} className="w-full sm:w-auto">
           {t('logout')}
         </Button>
@@ -62,6 +66,83 @@ function DetailsForm() {
           {common('save')}
         </FormFooter>
       </form>
+    </Section>
+  );
+}
+
+/** The number used to log in without a password. */
+function PhoneSection() {
+  const t = useTranslations('phone');
+  const errorText = useErrorText();
+  const { me, reload } = useSession();
+  const [error, setError] = useState<unknown>(null);
+
+  async function remove() {
+    setError(null);
+    await api('/me/phone', { method: 'DELETE' }).then(reload, setError);
+  }
+
+  return (
+    <Section title={t('title')}>
+      {me.phone ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <bdi dir="ltr" className="font-medium">
+            {me.phone}
+          </bdi>
+          <Button variant="outline" onClick={remove}>
+            {t('remove')}
+          </Button>
+        </div>
+      ) : (
+        <>
+          <p className="text-muted mb-4 max-w-prose">{t('addText')}</p>
+          <PhoneCodeForm
+            sendTo="/me/phone/code"
+            confirmAt="/me/phone"
+            sentText={t('sent')}
+            action={t('confirm')}
+            onDone={reload}
+          />
+        </>
+      )}
+      {error !== null && (
+        <div className="mt-4">
+          <Alert kind="error">{errorText(error)}</Alert>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** Someone who came with Google. The link by email is also how a first password is chosen. */
+function NoPassword() {
+  const t = useTranslations('profile');
+  const { me } = useSession();
+  const [isSent, setIsSent] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const errorText = useErrorText();
+
+  async function send() {
+    setError(null);
+    const body = { email: me.email };
+    await api('/auth/forgot-password', { method: 'POST', body }).then(
+      () => setIsSent(true),
+      setError,
+    );
+  }
+
+  return (
+    <Section title={t('password')}>
+      <div className="space-y-4">
+        <p className="text-muted max-w-prose">{t('noPassword')}</p>
+        {isSent && <Alert kind="success">{t('linkSent')}</Alert>}
+        {error !== null && <Alert kind="error">{errorText(error)}</Alert>}
+        {!isSent && (
+          <Button variant="outline" onClick={send}>
+            {t('choosePassword')}
+          </Button>
+        )}
+      </div>
     </Section>
   );
 }

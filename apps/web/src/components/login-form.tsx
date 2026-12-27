@@ -2,13 +2,21 @@
 
 import { loginSchema, type Me } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
-import { Field, FormFooter, useAppForm } from '@/components/ui/form';
+import { GoogleButton, Or } from '@/components/google-button';
+import { Alert, Field, FormFooter, useAppForm } from '@/components/ui/form';
 import { PageTitle } from '@/components/ui/section';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
-/** `staffOnly`: the admin area, where nobody can sign up. */
-export function LoginForm({ staffOnly = false }: { staffOnly?: boolean }) {
+interface Props {
+  /** The admin area, where nobody can sign up. */
+  staffOnly?: boolean;
+  google?: boolean;
+  phone?: boolean;
+  googleFailed?: boolean;
+}
+
+export function LoginForm({ staffOnly = false, google, phone, googleFailed }: Props) {
   const t = useTranslations('auth');
   const router = useRouter();
   const { form, submit } = useAppForm(loginSchema, { email: '', password: '' }, async (body) => {
@@ -19,6 +27,17 @@ export function LoginForm({ staffOnly = false }: { staffOnly?: boolean }) {
   return (
     <>
       <PageTitle>{t('login')}</PageTitle>
+      {googleFailed && (
+        <div className="mb-5">
+          <Alert kind="error">{t('googleFailed')}</Alert>
+        </div>
+      )}
+      {google && (
+        <>
+          <GoogleButton />
+          <Or />
+        </>
+      )}
       <form method="post" onSubmit={submit} noValidate className="space-y-5">
         <Field
           form={form}
@@ -40,6 +59,11 @@ export function LoginForm({ staffOnly = false }: { staffOnly?: boolean }) {
       </form>
       {!staffOnly && (
         <div className="mt-6 flex flex-col items-start gap-1">
+          {phone && (
+            <Link href="/login/phone" className="text-primary py-2 underline">
+              {t('phoneLink')}
+            </Link>
+          )}
           <Link href="/forgot-password" className="text-primary py-2 underline">
             {t('forgotLink')}
           </Link>
