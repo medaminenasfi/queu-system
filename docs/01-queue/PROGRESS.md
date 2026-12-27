@@ -7,14 +7,14 @@
 | Phase | Name | Status | Branch | Started | Finished |
 |---|---|---|---|---|---|
 | 1 | Queue engine | ✅ | `feat/queue-phase-1` | 2026-12-27 | 2026-12-27 |
-| 2 | Customer experience | ⬜ | — | — | — |
+| 2 | Customer experience | 🟨 | `feat/queue-phase-2` | 2026-12-27 | — |
 | 3 | Staff console, entry points & push | ⬜ | — | — | — |
 | 4 | Display, statistics & 🚀 launch | ⬜ | — | — | — |
 | 5 | SMS & smarter queues | ⬜ | — | — | — |
 | 6 | Advanced features | ⬜ | — | — | — |
 
-**Current phase:** 2
-**Next task:** join session and join page
+**Current phase:** 3
+**Next task:** staff console
 
 ---
 
@@ -24,6 +24,13 @@ _(Written before coding a phase: steps, files, models, endpoints, tests, risks.)
 ---
 
 ## Log
+### 2026-12-27 · Phase 2 built
+- ✅ Done: scan → join → live ticket → "your turn" screen with sound and vibration, "I'm coming", more time, leave, closed / paused / full pages, in three languages
+- 🧪 How to test: `pnpm test:e2e` (file `apps/web/e2e/customer.spec.ts`)
+- 📋 Evidence: a call reaches the open page in under 2 seconds; the page recovers after a network cut; a copied join link is refused
+- ⏭️ Next: Phase 3
+- ⚠️ Notes: never tried on a real phone. Sound and vibration can't be heard by a test
+
 ### 2026-12-27 · Phase 1 built
 - ✅ Done: queues, services, counters, numbering, calling, statuses, timers, live updates. API only, no screens yet
 - 🧪 How to test: `pnpm --filter @dowr/api test`

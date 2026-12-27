@@ -10,11 +10,16 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   en: 'English',
 };
 
-export function LocaleSwitcher() {
+/** `locales`: the languages a business offers its customers. */
+export function LocaleSwitcher({ locales = LOCALES }: { locales?: readonly Locale[] }) {
   const t = useTranslations('common');
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+
+  // A visitor may already be reading in another language
+  const offered = LOCALES.filter((item) => item === locale || locales.includes(item));
+  if (offered.length < 2) return null;
 
   return (
     <select
@@ -25,7 +30,7 @@ export function LocaleSwitcher() {
       }
       className="border-border bg-surface h-11 rounded-lg border px-3"
     >
-      {LOCALES.map((item) => (
+      {offered.map((item) => (
         <option key={item} value={item} lang={item}>
           {LOCALE_NAMES[item]}
         </option>

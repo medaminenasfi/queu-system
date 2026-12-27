@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Patch, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Patch, Post, Req, Res } from '@nestjs/common';
 import {
   changePasswordSchema,
   forgotPasswordSchema,
@@ -6,9 +6,11 @@ import {
   registerSchema,
   resetPasswordSchema,
   updateProfileSchema,
+  type Urls,
 } from '@dowr/shared';
 import type { Request, Response } from 'express';
 import type { z } from 'zod';
+import { URLS } from '../config/config.tokens.js';
 import { zod } from '../common/zod.pipe.js';
 import { RateLimit } from '../rate-limit/rate-limit.guard.js';
 import { RateLimitService } from '../rate-limit/rate-limit.service.js';
@@ -25,6 +27,7 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly sessions: SessionService,
     private readonly limits: RateLimitService,
+    @Inject(URLS) private readonly urls: Urls,
   ) {}
 
   @Public()
@@ -92,7 +95,8 @@ export class AuthController {
 
   @Get('realtime/token')
   async realtimeToken(@CurrentUser() user: AuthUser) {
-    return { token: await this.sessions.realtimeToken(user.sessionId) };
+    const token = await this.sessions.realtimeToken(user.sessionId);
+    return { token, url: this.urls.realtime() };
   }
 
   @Get('me')

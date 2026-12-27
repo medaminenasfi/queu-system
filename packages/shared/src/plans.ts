@@ -18,6 +18,7 @@ export const PRO_FEATURES = [
   'choosePerson',
   'question',
   'waitingMessage',
+  'delay',
 ] as const;
 export type ProFeature = (typeof PRO_FEATURES)[number];
 

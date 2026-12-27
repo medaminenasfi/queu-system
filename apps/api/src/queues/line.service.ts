@@ -11,10 +11,11 @@ import { randomToken } from '../common/tokens.js';
 import type { Business, Prisma, Queue, Ticket } from '../generated/prisma/client.js';
 import { PlansService } from '../plans/plans.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { LiveService, noShowDeadline, serviceDate } from './live.service.js';
+import { LINE_ORDER, LiveService, noShowDeadline, serviceDate } from './live.service.js';
 import { ACTIVE, IN_QUEUE, lockQueues, transaction } from './queue-lock.js';
 
 type Db = Prisma.TransactionClient;
+const DELAY_PLACES = 2;
 type LockedQueue = Queue & { business: Business };
 export interface JoinOptions {
   source: TicketSource;
@@ -144,6 +145,42 @@ export class LineService {
     return this.change(ticketId, 'CANCELLED', ['WAITING', 'CALLED'], () => ({
       finishedAt: new Date(),
     }));
+  }
+
+  /** The customer answered the call: staff see it, and the timer gets the same time again, once. */
+  async coming(ticketId: string) {
+    const { queueId } = await this.find(ticketId);
+    const isNew = await transaction(this.prisma, async (db) => {
+      await this.lock(db, queueId);
+      const current = await db.ticket.findUniqueOrThrow({ where: { id: ticketId } });
+      if (current.status !== 'CALLED') throw badStatus(current);
+      if (current.comingAt) return false;
+      await db.ticket.update({ where: { id: ticketId }, data: { comingAt: new Date() } });
+      return true;
+    });
+    if (isNew) await this.publish(queueId, [await this.find(ticketId)]);
+  }
+
+  /** "I need more time": lets the next two people go first. */
+  async delay(ticketId: string) {
+    const { queueId } = await this.find(ticketId);
+    await transaction(this.prisma, async (db) => {
+      const queue = await this.lock(db, queueId);
+      const current = await db.ticket.findUniqueOrThrow({ where: { id: ticketId } });
+      if (current.status !== 'WAITING') throw badStatus(current);
+      if (!hasFeature(effectivePlan(queue.business), 'delay')) {
+        throw new AppError(403, 'PLAN_FEATURE', 'Not included in this plan', { feature: 'delay' });
+      }
+      const line = await db.ticket.findMany({
+        where: { queueId, status: 'WAITING', serviceDate: current.serviceDate },
+        orderBy: [...LINE_ORDER],
+      });
+      const index = line.findIndex((ticket) => ticket.id === ticketId);
+      const target = Math.min(index + DELAY_PLACES, line.length - 1);
+      if (target === index) throw new AppError(409, 'LAST_IN_LINE', 'Nobody is behind');
+      await this.placeAfter(db, ticketId, line[target]!, line[target + 1]);
+    });
+    await this.publish(queueId, []);
   }
 
   /** Rings again, or brings back someone who missed their turn. */
@@ -285,7 +322,7 @@ export class LineService {
         serviceDate: serviceDate(queue.business, now),
         OR: [{ preferredCounterId: null }, { preferredCounterId: counterId }],
       },
-      orderBy: [{ priority: 'desc' }, { sortKey: 'asc' }, { number: 'asc' }],
+      orderBy: [...LINE_ORDER],
     });
     if (!next) return null;
     return db.ticket.update({
@@ -316,6 +353,16 @@ export class LineService {
       where: { queueId, status: { in: [...IN_QUEUE] }, OR: same },
     });
     if (count > 0) throw new AppError(409, 'ALREADY_IN_QUEUE', 'Already has an active ticket');
+  }
+
+  /** Moves a ticket just after `before`, and in front of `after` when they share a priority. */
+  private async placeAfter(db: Db, ticketId: string, before: Ticket, after?: Ticket) {
+    const { priority } = before;
+    const sortKey =
+      after?.priority === priority
+        ? before.sortKey.plus(after.sortKey).div(2)
+        : before.sortKey.plus(1);
+    await db.ticket.update({ where: { id: ticketId }, data: { priority, sortKey } });
   }
 
   /** The database clock, in milliseconds: the same for every API process. */

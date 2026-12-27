@@ -14,8 +14,9 @@ import type { z } from 'zod';
 import { isUniqueViolation } from '../auth/auth.service.js';
 import { AppError } from '../common/app-error.js';
 import { URLS } from '../config/config.tokens.js';
-import type { EntryPoint } from '../generated/prisma/client.js';
+import type { Business, EntryPoint } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { JoinSessionService } from './join-session.service.js';
 import { TargetRegistry } from './target-registry.js';
 
 // No 0/O, 1/I/L: codes may be typed by hand
@@ -28,6 +29,7 @@ export class EntryPointsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly targets: TargetRegistry,
+    private readonly joinSessions: JoinSessionService,
     @Inject(URLS) private readonly urls: Urls,
   ) {}
 
@@ -75,14 +77,11 @@ export class EntryPointsService {
       languages: found.business.languages as Locale[],
       targetType: found.targetType as TargetType,
       targetId: found.targetId,
+      joinToken: await this.joinSessions.create({
+        businessId: found.businessId,
+        source: found.type === 'NFC' ? 'NFC' : 'QR',
+      }),
     };
-  }
-
-  async publicBusiness(slug: string): Promise<PublicBusiness> {
-    const business = await this.prisma.business.findUnique({ where: { slug } });
-    if (!business) throw new AppError(404, 'NOT_FOUND', 'Business not found');
-    const { name, logoUrl, languages } = business;
-    return { name, slug, logoUrl, languages: languages as Locale[] };
   }
 
   private async checkTarget(businessId: string, type: TargetType, id: string | null) {
@@ -102,4 +101,9 @@ export class EntryPointsService {
       scans: row.scans,
     };
   }
+}
+
+/** Everything a visitor may know about a business. */
+export function toPublicBusiness({ name, slug, logoUrl, languages }: Business): PublicBusiness {
+  return { name, slug, logoUrl, languages: languages as Locale[] };
 }

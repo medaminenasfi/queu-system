@@ -1,44 +1,129 @@
-import type { Locale, PublicBusiness } from '@dowr/shared';
+import {
+  type Locale,
+  localize,
+  type PublicBusiness,
+  type PublicQueue,
+  type PublicQueueSummary,
+} from '@dowr/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { LocaleSwitcher } from '@/components/locale-switcher';
+import { OpeningHours } from '@/components/opening-hours';
+import { PublicShell } from '@/components/public-shell';
+import { buttonVariants } from '@/components/ui/button';
+import { WaitTime } from '@/components/wait-time';
+import { Link, redirect } from '@/i18n/navigation';
 import { serverApi } from '@/lib/server-api';
+import { JoinForm } from './join-form';
 
 type Props = PageProps<'/[locale]/q/[slug]/[[...target]]'>;
+interface Listing {
+  business: PublicBusiness;
+  queues: PublicQueueSummary[];
+}
 
-const getBusiness = cache(async (slug: string) =>
-  serverApi<PublicBusiness>(`/public/businesses/${encodeURIComponent(slug)}`, await headers()),
+const getListing = cache(async (slug: string) =>
+  serverApi<Listing>(`/public/queues/${encodeURIComponent(slug)}`, await headers()),
 );
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: (await getBusiness((await params).slug))?.name };
+  const listing = await getListing((await params).slug);
+  return { title: listing?.business.name, robots: { index: false } };
 }
 
-/** Shown after a scan. The queue module (01-queue) replaces the message with the join form. */
 export default async function BusinessPage({ params }: Props) {
-  const { locale, slug } = await params;
-  setRequestLocale(locale as Locale);
-  const business = await getBusiness(slug);
-  if (!business) notFound();
-  const t = await getTranslations('publicBusiness');
+  const { locale: tag, slug, target } = await params;
+  const locale = tag as Locale;
+  setRequestLocale(locale);
+  const t = await getTranslations('join');
+
+  const queueId = target?.[0];
+  if (queueId) {
+    const path = `/public/queue/${encodeURIComponent(slug)}/${encodeURIComponent(queueId)}`;
+    const queue = await serverApi<PublicQueue>(path, await headers());
+    if (!queue) notFound();
+    if (queue.myTicket) return redirect({ href: `/ticket/${queue.myTicket}`, locale });
+    return <QueuePage queue={queue} locale={locale} />;
+  }
+
+  const listing = await getListing(slug);
+  if (!listing) notFound();
+  const { business, queues } = listing;
+  if (queues.length === 1) return redirect({ href: `/q/${slug}/${queues[0]!.id}`, locale });
+  return (
+    <PublicShell business={business}>
+      {queues.length === 0 ? (
+        <p className="text-lg">{t('noQueue')}</p>
+      ) : (
+        <>
+          <h1 className="mb-5 text-3xl font-semibold">{t('chooseQueue')}</h1>
+          <ul className="space-y-3">
+            {queues.map((queue) => (
+              <li key={queue.id}>
+                <Link
+                  href={`/q/${slug}/${queue.id}`}
+                  className="border-border bg-surface hover:border-primary block rounded-xl border p-4"
+                >
+                  <span className="text-lg font-medium">{localize(queue.name, locale)}</span>
+                  <span className="text-muted block">
+                    {queue.blocked ? t(queue.blocked) : t('waiting', { count: queue.waiting })}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </PublicShell>
+  );
+}
+
+async function QueuePage({ queue, locale }: { queue: PublicQueue; locale: Locale }) {
+  const t = await getTranslations('join');
+  const { business, blocked, openingHours } = queue;
+  const notice = blocked
+    ? { title: t(blocked), text: t(`${blocked}Text`) }
+    : !queue.canJoin && { title: t('scanTitle'), text: t('scanText') };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 py-6">
-      <div className="self-end">
-        <LocaleSwitcher />
-      </div>
-      <div className="flex flex-1 flex-col justify-center gap-4 pb-20">
-        {/* Resized by the API already */}
-        {business.logoUrl && (
-          <img src={business.logoUrl} alt="" className="max-h-24 max-w-48 self-start rounded-lg" />
+    <PublicShell business={business}>
+      <h1 className="text-3xl font-semibold">{localize(queue.name, locale)}</h1>
+      <p className="text-muted mt-1 mb-6">
+        {t('waiting', { count: queue.waiting })}
+        {queue.waiting > 0 && (
+          <>
+            {' · '}
+            <WaitTime minutes={queue.waitMinutes} />
+          </>
         )}
-        <h1 className="text-3xl font-semibold">{business.name}</h1>
-        <p className="text-lg">{t('soonTitle')}</p>
-        <p className="text-muted">{t('soonText')}</p>
-      </div>
-    </main>
+      </p>
+      {notice ? (
+        <>
+          <div className="border-border bg-surface rounded-xl border p-5">
+            <h2 className="text-xl font-semibold">{notice.title}</h2>
+            <p className="text-muted mt-2">{notice.text}</p>
+            {/* A full page load: always the current state */}
+            {blocked && blocked !== 'DAY_FULL' && (
+              <a
+                href={`/${locale}/q/${business.slug}/${queue.id}`}
+                className={buttonVariants({ variant: 'outline', className: 'mt-5' })}
+              >
+                {t('tryAgain')}
+              </a>
+            )}
+          </div>
+          {openingHours && (
+            <section className="mt-8">
+              <h2 className="mb-3 text-lg font-semibold">{t('hours')}</h2>
+              <OpeningHours hours={openingHours} />
+            </section>
+          )}
+        </>
+      ) : (
+        <JoinForm queue={queue} />
+      )}
+    </PublicShell>
   );
 }

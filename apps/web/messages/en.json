@@ -25,7 +25,9 @@
     "profile": "Profile",
     "newBusiness": "New business",
     "entryPoints": "QR and NFC",
-    "admin": "Administration"
+    "admin": "Administration",
+    "join": "Join the queue",
+    "ticket": "Your ticket"
   },
   "notFound": {
     "title": "Page not found",
@@ -127,7 +129,8 @@
     "passwordShort": "Use at least 8 characters.",
     "tooLong": "This text is too long.",
     "invalid": "This value is not valid.",
-    "amount": "Enter an amount like 49 or 49.500."
+    "amount": "Enter an amount like 49 or 49.500.",
+    "phone": "Enter a valid phone number, like 20 123 456."
   },
   "errors": {
     "INTERNAL": "Something went wrong on our side. Try again in a moment.",
@@ -144,7 +147,16 @@
     "NOT_FOUND": "This item no longer exists.",
     "PLAN_LIMIT": "Your plan doesn't allow more.",
     "BAD_IMAGE": "Choose a JPEG, PNG or WebP image.",
-    "TOO_LARGE": "This file is too large (4 MB at most)."
+    "TOO_LARGE": "This file is too large (4 MB at most).",
+    "SCAN_FIRST": "Your scan has expired. Scan the code again to join.",
+    "ALREADY_IN_QUEUE": "There is already a number for this phone in this queue.",
+    "QUEUE_CLOSED": "The queue has just closed.",
+    "QUEUE_PAUSED": "The queue is on a short break.",
+    "QUEUE_FULL": "The queue is full.",
+    "QUEUE_DAY_FULL": "No more numbers today.",
+    "BAD_STATUS": "Your place has changed. The page is up to date now.",
+    "LAST_IN_LINE": "Nobody is behind you, so you can't move back.",
+    "PLAN_FEATURE": "This needs Pro Ultimate."
   },
   "plan": {
     "title": "Your plan",
@@ -176,10 +188,6 @@
     "copy": "Copy link",
     "copied": "Link copied"
   },
-  "publicBusiness": {
-    "soonTitle": "The queue isn't open online yet.",
-    "soonText": "Please ask at the desk."
-  },
   "admin": {
     "title": "Businesses",
     "search": "Business name or owner email",
@@ -200,5 +208,69 @@
     "noHistory": "No changes.",
     "denied": "This account is not a Dowr administrator.",
     "logout": "Log out"
+  },
+  "join": {
+    "waiting": "{count, plural, =0 {Nobody is waiting} one {# person waiting} other {# people waiting}}",
+    "chooseQueue": "Choose a queue",
+    "noQueue": "The queue isn't open online yet. Please ask at the desk.",
+    "service": "What do you need?",
+    "person": "Who would you like?",
+    "anyone": "First available",
+    "name": "Your name (optional)",
+    "phone": "Phone (optional)",
+    "phoneRequired": "Phone",
+    "phoneHint": "Only used for this visit.",
+    "answer": "Your answer (optional)",
+    "submit": "Take a number",
+    "privacy": "Your details are visible to the staff only and erased after 30 days.",
+    "scanTitle": "Scan the code to join",
+    "scanText": "Scan the QR code or tap the NFC stand at the shop. A shared link can't be used to join.",
+    "CLOSED": "The queue is closed",
+    "CLOSEDText": "Come back during opening hours.",
+    "PAUSED": "The queue is on a short break",
+    "PAUSEDText": "No new numbers for the moment. Try again in a few minutes.",
+    "FULL": "The queue is full",
+    "FULLText": "Too many people are waiting. Try again a little later.",
+    "DAY_FULL": "No more numbers today",
+    "DAY_FULLText": "All of today's numbers were given out. Please ask at the desk.",
+    "tryAgain": "Check again",
+    "hours": "Opening hours"
+  },
+  "wait": {
+    "soon": "any moment now",
+    "minutes": "about {minutes} min",
+    "hours": "about {hours} h{minutes, plural, =0 {} other { # min}}"
+  },
+  "ticket": {
+    "yourNumber": "Your number",
+    "ahead": "{count, plural, =0 {You are next} one {# person before you} other {# people before you}}",
+    "wait": "Estimated wait:",
+    "keepOpen": "Keep this page open. It can't alert you while your phone is locked.",
+    "soundOn": "Sound is on",
+    "turnSoundOn": "Turn on sound",
+    "reconnecting": "Connection lost. Reconnecting…",
+    "delay": "I need more time",
+    "delayText": "The next two people will go before you.",
+    "delayConfirm": "Let them go first",
+    "leave": "Leave the queue",
+    "leaveText": "You will lose your place.",
+    "leaveConfirm": "Yes, leave",
+    "keep": "Keep my place",
+    "calledTitle": "It's your turn!",
+    "goTo": "Go to: {counter}",
+    "coming": "I'm coming",
+    "comingSent": "The team knows you're coming.",
+    "SERVING": "You're being served",
+    "SERVINGText": "Thank you for waiting.",
+    "SERVED": "All done",
+    "SERVEDText": "Thank you for your visit!",
+    "NO_SHOW": "You missed your turn",
+    "NO_SHOWText": "Go to the desk: the team can call you again.",
+    "CANCELLED": "You left the queue",
+    "CANCELLEDText": "Scan the code again to take a new number.",
+    "EXPIRED": "The day is over",
+    "EXPIREDText": "This number is no longer valid. Scan the code on your next visit.",
+    "tabWaiting": "{count} before you · {code}",
+    "tabCalled": "Your turn! · {code}"
   }
 }

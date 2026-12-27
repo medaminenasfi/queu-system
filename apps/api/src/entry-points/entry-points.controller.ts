@@ -51,10 +51,4 @@ export class PublicController {
   scan(@Param('code') code: string) {
     return this.entryPoints.scan(code);
   }
-
-  @RateLimit({ name: 'public-business', limit: 300, windowSeconds: 60 })
-  @Get('businesses/:slug')
-  business(@Param('slug') slug: string) {
-    return this.entryPoints.publicBusiness(slug);
-  }
 }

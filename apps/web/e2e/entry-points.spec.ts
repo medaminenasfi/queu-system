@@ -25,8 +25,8 @@ test('a code is created, scanned in the visitor language, and counted', async ({
   const customer = await context.newPage();
   await customer.goto(url!);
   await expect(customer).toHaveURL(new RegExp(`^${process.env.PUBLIC_URL}/ar/q/lab-two`));
-  await expect(customer.getByRole('heading', { name: 'Lab Two' })).toBeVisible();
-  await expect(customer.getByText(ar.publicBusiness.soonTitle)).toBeVisible();
+  await expect(customer.getByText('Lab Two')).toBeVisible();
+  await expect(customer.getByText(ar.join.noQueue)).toBeVisible();
   const loaded = await customer
     .locator('img')
     .evaluate((img: HTMLImageElement) => img.naturalWidth);

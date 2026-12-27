@@ -14,6 +14,8 @@ export function createUrls(env: UrlEnv) {
     app: (locale: Locale, path = '') => join(env.APP_URL, `${locale}/${path}`),
     admin: (locale: Locale, path = '') => join(env.ADMIN_URL, `${locale}/${path}`),
     api: (path: string) => join(env.API_URL, `v1/${path.replace(/^\/+/, '')}`),
+    /** Where browsers open the WebSocket. */
+    realtime: () => new URL(env.API_URL).origin,
     /** Browser origins allowed to talk to the API. */
     webOrigins: () =>
       [env.PUBLIC_URL, env.APP_URL, env.ADMIN_URL].map((url) => new URL(url).origin),

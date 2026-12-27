@@ -66,8 +66,9 @@ describe('entry points', () => {
   it('shows only public details of a business', async () => {
     const { client } = await register(app);
     const { slug } = await createBusiness(client, 'Labo');
-    const { body } = await browser(app).get(`/v1/public/businesses/${slug}`).expect(200);
-    expect(body).toEqual({ name: 'Labo', slug, logoUrl: null, languages: ['fr'] });
+    const { body } = await browser(app).get(`/v1/public/queues/${slug}`).expect(200);
+    const business = { name: 'Labo', slug, logoUrl: null, languages: ['fr'] };
+    expect(body).toEqual({ business, queues: [] });
   });
 });
 

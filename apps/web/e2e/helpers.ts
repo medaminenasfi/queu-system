@@ -82,3 +82,43 @@ export async function activatePro(browser: Browser, ownerEmail: string) {
   await expect(page.getByText('49.500 TND')).toBeVisible();
   await expectNoOverflow(page);
 }
+
+/** Calls the API as the person logged in on this page. */
+export async function call<T>(page: Page, method: string, path: string, body?: object) {
+  return page.evaluate(
+    async ({ method, path, body }) => {
+      const response = await fetch(`/api/v1${path}`, {
+        method,
+        headers: body && { 'content-type': 'application/json' },
+        body: body && JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`);
+      return (response.status === 204 ? null : await response.json()) as T;
+    },
+    { method, path, body },
+  );
+}
+
+/** An owner with an open queue and a QR code. Set up through the API: fast, and not under test. */
+export async function openShop(browser: Browser, name: string, services = [{ fr: 'Coupe' }]) {
+  const owner = await visitor(browser);
+  const email = newEmail();
+  await signUp(owner, email, name);
+  const me = await call<{ memberships: { business: { id: string } }[] }>(owner, 'GET', '/me');
+  const businessId = me.memberships[0]!.business.id;
+  const base = `/businesses/${businessId}`;
+  const queue = await call<{ id: string; counterIds: string[] }>(owner, 'POST', `${base}/queues`, {
+    name: { fr: 'Coiffure', ar: 'حلاقة', en: 'Haircuts' },
+    services: services.map((service) => ({ name: service, avgMinutes: 20 })),
+    counterLabel: 'Chair 1',
+  });
+  await call(owner, 'POST', `/queues/${queue.id}/open`);
+  const code = await call<{ url: string }>(owner, 'POST', `${base}/entry-points`, {
+    type: 'QR',
+    label: 'Door',
+    targetId: queue.id,
+  });
+  const callNext = () =>
+    call(owner, 'POST', `/queues/${queue.id}/call-next`, { counterId: queue.counterIds[0] });
+  return { owner, email, businessId, queue, scanUrl: code.url, callNext };
+}

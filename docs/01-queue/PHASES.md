@@ -29,20 +29,20 @@
 ## Phase 2: Customer Experience
 **Goal:** a customer joins by QR code and follows their turn live.
 ### Tasks
-- [ ] Join session from `/t/:code`
-- [ ] Join page: service, person, name, phone, custom question
-- [ ] Closed / paused / full pages
-- [ ] Ticket page with live updates and reconnection
-- [ ] "Your turn" screen: sound, vibration where supported
-- [ ] I'm coming, leave queue, need more time, waiting message
-- [ ] One active ticket per device / phone; join rate limit
+- [x] Join session from `/t/:code`
+- [x] Join page: service, person, name, phone, custom question
+- [x] Closed / paused / full pages
+- [x] Ticket page with live updates and reconnection
+- [x] "Your turn" screen: sound, vibration where supported
+- [x] I'm coming, leave queue, need more time, waiting message
+- [x] One active ticket per device / phone; join rate limit
 ### Acceptance criteria
-- [ ] Scan → ticket in under 30 seconds on a real phone
-- [ ] A call appears on an open page within 2 seconds
-- [ ] After losing and regaining the network, the page shows the right state
-- [ ] A copied join-page link doesn't work without scanning (test)
-- [ ] AR (RTL), FR and EN correct at 375 px
-- [ ] Tested on a real iPhone and a real Android phone
+- [ ] Scan → ticket in under 30 seconds on a real phone (needs a real phone)
+- [x] A call appears on an open page within 2 seconds
+- [x] After losing and regaining the network, the page shows the right state
+- [x] A copied join-page link doesn't work without scanning (test)
+- [x] AR (RTL), FR and EN correct at 375 px
+- [ ] Tested on a real iPhone and a real Android phone (needs the phones)
 
 ---
 

@@ -11,6 +11,7 @@ import { BusinessesService } from './businesses/businesses.service.js';
 import { ConfigModule } from './config/config.module.js';
 import { EntryPointsController, PublicController } from './entry-points/entry-points.controller.js';
 import { EntryPointsService } from './entry-points/entry-points.service.js';
+import { JoinSessionService } from './entry-points/join-session.service.js';
 import { TargetRegistry } from './entry-points/target-registry.js';
 import { HealthController } from './health/health.controller.js';
 import { JobsService } from './jobs/jobs.service.js';
@@ -21,6 +22,8 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ConsoleController } from './queues/console.controller.js';
 import { LineService } from './queues/line.service.js';
 import { LiveService } from './queues/live.service.js';
+import { PublicQueueController } from './queues/public-queue.controller.js';
+import { PublicQueueService } from './queues/public-queue.service.js';
 import { QueuesController } from './queues/queues.controller.js';
 import { QueuesService } from './queues/queues.service.js';
 import { TimersService } from './queues/timers.service.js';
@@ -44,6 +47,7 @@ import { StorageService } from './uploads/storage.service.js';
     AdminController,
     QueuesController,
     ConsoleController,
+    PublicQueueController,
   ],
   providers: [
     // Order matters: cheap rate limits first, then login and roles
@@ -54,11 +58,13 @@ import { StorageService } from './uploads/storage.service.js';
     BusinessesService,
     EntryPointsService,
     JobsService,
+    JoinSessionService,
     LineService,
     LiveService,
     MailService,
     NotificationsService,
     PlansService,
+    PublicQueueService,
     QueuesService,
     RateLimitService,
     RealtimeGateway,

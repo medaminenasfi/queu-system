@@ -48,3 +48,32 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* A paper ticket: dashed tear line with a notch on each side */
+.ticket-card {
+  border: 1px solid var(--border);
+}
+.ticket-card > :last-child {
+  position: relative;
+  border-top: 2px dashed var(--border);
+}
+.ticket-card > :last-child::before,
+.ticket-card > :last-child::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  width: 11px;
+  height: 20px;
+  background: var(--background);
+  border: 1px solid var(--border);
+}
+.ticket-card > :last-child::before {
+  left: -1px;
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+}
+.ticket-card > :last-child::after {
+  right: -1px;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+}

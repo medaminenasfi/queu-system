@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import type { Locale } from './locales.js';
-import { DEFAULT_LOCALE, LOCALES } from './locales.js';
+import type { OpeningHours } from './accounts.js';
+import type { PublicBusiness } from './entry-points.js';
+import { DEFAULT_LOCALE, type Locale, LOCALES } from './locales.js';
 
 export const QUEUE_STATES = ['OPEN', 'PAUSED', 'CLOSED'] as const;
 export type QueueState = (typeof QUEUE_STATES)[number];
@@ -104,9 +105,15 @@ export const updateCounterSchema = z.object({ ...counter, isActive: z.boolean() 
 export const callNextSchema = z.object({ counterId: id });
 export const recallSchema = z.object({ counterId: id });
 
+/** Empty when nothing was chosen in a form. */
+const optionalId = z
+  .string()
+  .max(40)
+  .nullish()
+  .transform((value) => value || null);
 const customer = {
-  serviceId: id.nullish().transform((value) => value ?? null),
-  preferredCounterId: id.nullish().transform((value) => value ?? null),
+  serviceId: optionalId,
+  preferredCounterId: optionalId,
   customerName: z
     .string()
     .trim()
@@ -116,6 +123,16 @@ const customer = {
   phone: phone.nullish().transform((value) => value ?? null),
 };
 export const walkInSchema = z.object(customer);
+export const joinSchema = z.object({
+  ...customer,
+  answer: z
+    .string()
+    .trim()
+    .max(200, 'tooLong')
+    .nullish()
+    .transform((value) => value || null),
+  locale: z.enum(LOCALES),
+});
 export type TicketInput = z.output<typeof walkInSchema> & { answer?: string | null };
 
 export interface QueueSettings {
@@ -192,4 +209,36 @@ export interface TicketView {
   counter: string | null;
   calledAt: string | null;
   comingAt: string | null;
+}
+
+/** Why nobody can join right now. DAY_FULL: the plan's daily limit is reached. */
+export type JoinBlock = 'CLOSED' | 'PAUSED' | 'FULL' | 'DAY_FULL';
+export interface PublicQueueSummary {
+  id: string;
+  name: LocalizedText;
+  blocked: JoinBlock | null;
+  waiting: number;
+  waitMinutes: number;
+}
+export interface PublicQueue extends PublicQueueSummary {
+  business: PublicBusiness;
+  openingHours: OpeningHours | null;
+  services: { id: string; name: LocalizedText; avgMinutes: number }[];
+  /** People the customer may ask for. Empty when the plan doesn't include it. */
+  persons: { id: string; label: string }[];
+  phoneRequired: boolean;
+  question: LocalizedText | null;
+  /** False: the visitor must scan the code first. */
+  canJoin: boolean;
+  /** This device already has a ticket here. */
+  myTicket: string | null;
+}
+export interface TicketDetails {
+  ticket: TicketView;
+  business: PublicBusiness;
+  queueName: LocalizedText;
+  service: LocalizedText;
+  waitingMessage: LocalizedText | null;
+  canDelay: boolean;
+  realtimeUrl: string;
 }

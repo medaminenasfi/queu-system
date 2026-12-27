@@ -25,7 +25,9 @@
     "profile": "Profil",
     "newBusiness": "Nouvelle entreprise",
     "entryPoints": "QR et NFC",
-    "admin": "Administration"
+    "admin": "Administration",
+    "join": "Rejoindre la file",
+    "ticket": "Votre ticket"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -127,7 +129,8 @@
     "passwordShort": "Utilisez au moins 8 caractères.",
     "tooLong": "Ce texte est trop long.",
     "invalid": "Cette valeur n'est pas valide.",
-    "amount": "Indiquez un montant comme 49 ou 49.500."
+    "amount": "Indiquez un montant comme 49 ou 49.500.",
+    "phone": "Entrez un numéro valide, par exemple 20 123 456."
   },
   "errors": {
     "INTERNAL": "Une erreur est survenue de notre côté. Réessayez dans un instant.",
@@ -144,7 +147,16 @@
     "NOT_FOUND": "Cet élément n'existe plus.",
     "PLAN_LIMIT": "Votre plan ne permet pas d’en ajouter davantage.",
     "BAD_IMAGE": "Choisissez une image JPEG, PNG ou WebP.",
-    "TOO_LARGE": "Ce fichier est trop lourd (4 Mo au maximum)."
+    "TOO_LARGE": "Ce fichier est trop lourd (4 Mo au maximum).",
+    "SCAN_FIRST": "Votre scan a expiré. Scannez à nouveau le code pour rejoindre la file.",
+    "ALREADY_IN_QUEUE": "Ce téléphone a déjà un numéro dans cette file.",
+    "QUEUE_CLOSED": "La file vient de fermer.",
+    "QUEUE_PAUSED": "La file est en pause.",
+    "QUEUE_FULL": "La file est complète.",
+    "QUEUE_DAY_FULL": "Plus de numéros aujourd'hui.",
+    "BAD_STATUS": "Votre place a changé. La page est maintenant à jour.",
+    "LAST_IN_LINE": "Personne n'est derrière vous : vous ne pouvez pas reculer.",
+    "PLAN_FEATURE": "Cette option nécessite Pro Ultimate."
   },
   "plan": {
     "title": "Votre plan",
@@ -176,10 +188,6 @@
     "copy": "Copier le lien",
     "copied": "Lien copié"
   },
-  "publicBusiness": {
-    "soonTitle": "La file d'attente n'est pas encore ouverte en ligne.",
-    "soonText": "Adressez-vous à l'accueil."
-  },
   "admin": {
     "title": "Entreprises",
     "search": "Nom ou email du propriétaire",
@@ -200,5 +208,69 @@
     "noHistory": "Aucun changement.",
     "denied": "Ce compte n'est pas administrateur de Dowr.",
     "logout": "Se déconnecter"
+  },
+  "join": {
+    "waiting": "{count, plural, =0 {Personne n''attend} one {# personne attend} other {# personnes attendent}}",
+    "chooseQueue": "Choisissez une file",
+    "noQueue": "La file n'est pas encore ouverte en ligne. Adressez-vous à l'accueil.",
+    "service": "De quoi avez-vous besoin ?",
+    "person": "Avec qui ?",
+    "anyone": "Première personne disponible",
+    "name": "Votre nom (facultatif)",
+    "phone": "Téléphone (facultatif)",
+    "phoneRequired": "Téléphone",
+    "phoneHint": "Utilisé uniquement pour cette visite.",
+    "answer": "Votre réponse (facultatif)",
+    "submit": "Prendre un numéro",
+    "privacy": "Vos informations sont visibles par l'équipe uniquement et effacées après 30 jours.",
+    "scanTitle": "Scannez le code pour rejoindre la file",
+    "scanText": "Scannez le QR code ou touchez le support NFC sur place. Un lien partagé ne permet pas de rejoindre la file.",
+    "CLOSED": "La file est fermée",
+    "CLOSEDText": "Revenez pendant les heures d'ouverture.",
+    "PAUSED": "La file est en pause",
+    "PAUSEDText": "Pas de nouveau numéro pour le moment. Réessayez dans quelques minutes.",
+    "FULL": "La file est complète",
+    "FULLText": "Trop de personnes attendent. Réessayez un peu plus tard.",
+    "DAY_FULL": "Plus de numéros aujourd'hui",
+    "DAY_FULLText": "Tous les numéros du jour ont été distribués. Adressez-vous à l'accueil.",
+    "tryAgain": "Vérifier à nouveau",
+    "hours": "Horaires d'ouverture"
+  },
+  "wait": {
+    "soon": "d'un instant à l'autre",
+    "minutes": "environ {minutes} min",
+    "hours": "environ {hours} h{minutes, plural, =0 {} other { # min}}"
+  },
+  "ticket": {
+    "yourNumber": "Votre numéro",
+    "ahead": "{count, plural, =0 {Vous êtes le prochain numéro} one {# personne avant vous} other {# personnes avant vous}}",
+    "wait": "Attente estimée :",
+    "keepOpen": "Gardez cette page ouverte. Elle ne peut pas vous alerter si votre téléphone est verrouillé.",
+    "soundOn": "Le son est activé",
+    "turnSoundOn": "Activer le son",
+    "reconnecting": "Connexion perdue. Reconnexion…",
+    "delay": "J'ai besoin de plus de temps",
+    "delayText": "Les deux personnes suivantes passeront avant vous.",
+    "delayConfirm": "Les laisser passer",
+    "leave": "Quitter la file",
+    "leaveText": "Vous perdrez votre place.",
+    "leaveConfirm": "Oui, quitter",
+    "keep": "Garder ma place",
+    "calledTitle": "C'est votre tour !",
+    "goTo": "Allez à : {counter}",
+    "coming": "J'arrive",
+    "comingSent": "L'équipe sait que vous arrivez.",
+    "SERVING": "On s'occupe de vous",
+    "SERVINGText": "Merci d'avoir patienté.",
+    "SERVED": "C'est terminé",
+    "SERVEDText": "Merci de votre visite !",
+    "NO_SHOW": "Vous avez manqué votre tour",
+    "NO_SHOWText": "Allez à l'accueil : l'équipe peut vous rappeler.",
+    "CANCELLED": "Vous avez quitté la file",
+    "CANCELLEDText": "Scannez à nouveau le code pour prendre un nouveau numéro.",
+    "EXPIRED": "La journée est terminée",
+    "EXPIREDText": "Ce numéro n'est plus valable. Scannez le code lors de votre prochaine visite.",
+    "tabWaiting": "{count} avant vous · {code}",
+    "tabCalled": "Votre tour ! · {code}"
   }
 }

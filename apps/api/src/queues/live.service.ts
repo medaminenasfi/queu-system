@@ -17,7 +17,7 @@ import { ACTIVE } from './queue-lock.js';
 
 type FullTicket = Ticket & { service: Service; queue: Queue };
 const FULL = { service: true, queue: true } as const;
-const LINE_ORDER = [{ priority: 'desc' }, { sortKey: 'asc' }, { number: 'asc' }] as const;
+export const LINE_ORDER = [{ priority: 'desc' }, { sortKey: 'asc' }, { number: 'asc' }] as const;
 
 export const serviceDate = (business: Business, now = new Date()) =>
   serviceDateOf(now, business.timezone, business.openingHours as OpeningHours | null);
@@ -159,7 +159,8 @@ export class LiveService {
     }
   }
 
-  private async line(queueId: string, now = new Date()) {
+  /** The people waiting, in order, each with an estimate. */
+  async line(queueId: string, now = new Date()) {
     const queue = await this.prisma.queue.findUniqueOrThrow({
       where: { id: queueId },
       include: {

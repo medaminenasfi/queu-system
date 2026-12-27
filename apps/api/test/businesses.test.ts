@@ -108,7 +108,13 @@ describe('access control', () => {
       'post /v1/auth/forgot-password',
       'post /v1/auth/reset-password',
       'post /v1/public/entry-points/:code/scan',
-      'get /v1/public/businesses/:slug',
+      'get /v1/public/queues/:slug',
+      'get /v1/public/queue/:slug/:queue',
+      'post /v1/public/queue/:queue/join',
+      'get /v1/public/ticket/:token',
+      'post /v1/public/ticket/:token/coming',
+      'post /v1/public/ticket/:token/delay',
+      'post /v1/public/ticket/:token/cancel',
       'get /v1/public/logos/:owner/:name',
     ];
     type Layer = { route?: { path: string; methods: Record<string, boolean> } };

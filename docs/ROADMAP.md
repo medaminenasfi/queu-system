@@ -9,7 +9,7 @@
 | 2 | 00-core | 2 | Accounts & access | #1 | ✅ |
 | 3 | 00-core | 3 | Shared services, admin & deploy | #2 | 🟨 |
 | 4 | 01-queue | 1 | Queue engine | #3 | ✅ |
-| 5 | 01-queue | 2 | Customer experience | #4 | ⬜ |
+| 5 | 01-queue | 2 | Customer experience | #4 | 🟨 |
 | 6 | 01-queue | 3 | Staff console, entry points & push | #5 | ⬜ |
 | 7 | 01-queue | 4 | Display, statistics & 🚀 launch | #6 | ⬜ |
 | 8 | 01-queue | 5 | SMS & smarter queues | #7 | ⬜ |

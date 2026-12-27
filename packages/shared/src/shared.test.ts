@@ -23,6 +23,7 @@ const data = {
   DATABASE_URL: 'postgresql://u:p@h/db',
   REDIS_URL: 'redis://h',
   JWT_ACCESS_SECRET: 'x'.repeat(32),
+  JOIN_SESSION_SECRET: 'y'.repeat(32),
   SMTP_URL: 'smtp://h',
   MAIL_FROM: 'Dowr <no-reply@example.test>',
   S3_ENDPOINT: 'http://s3',

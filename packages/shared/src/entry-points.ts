@@ -35,6 +35,8 @@ export interface ScanResult {
   languages: Locale[];
   targetType: TargetType;
   targetId: string | null;
+  /** Permission to join for JOIN_SECONDS: the join page alone can't be shared. */
+  joinToken: string;
 }
 export interface PublicBusiness {
   name: string;
@@ -42,3 +44,5 @@ export interface PublicBusiness {
   logoUrl: string | null;
   languages: Locale[];
 }
+export const JOIN_SECONDS = 15 * 60;
+export const JOIN_COOKIE = 'dowr_join';
