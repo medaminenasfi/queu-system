@@ -1,0 +1,23 @@
+import type { UrlEnv } from './env.js';
+import type { Locale } from './locales.js';
+
+function join(base: string, path: string): string {
+  return `${base.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
+}
+
+/** The only place where addresses are built. */
+export function createUrls(env: UrlEnv) {
+  return {
+    home: (locale: Locale) => join(env.PUBLIC_URL, locale),
+    /** Printed on QR codes and written to NFC tags: must never change shape. */
+    entryPoint: (code: string) => join(env.PUBLIC_URL, `t/${encodeURIComponent(code)}`),
+    app: (locale: Locale, path = '') => join(env.APP_URL, `${locale}/${path}`),
+    admin: (locale: Locale, path = '') => join(env.ADMIN_URL, `${locale}/${path}`),
+    api: (path: string) => join(env.API_URL, `v1/${path.replace(/^\/+/, '')}`),
+    /** Browser origins allowed to talk to the API. */
+    webOrigins: () =>
+      [env.PUBLIC_URL, env.APP_URL, env.ADMIN_URL].map((url) => new URL(url).origin),
+  };
+}
+
+export type Urls = ReturnType<typeof createUrls>;
