@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.task }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [lint, typecheck, test, test:e2e]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start the local services
+        if: startsWith(matrix.task, 'test')
+        run: pnpm services
+
+      - name: Build and prepare the browser
+        if: matrix.task == 'test:e2e'
+        run: |
+          pnpm build
+          pnpm --filter @dowr/web exec playwright install --with-deps chromium-headless-shell
+
+      - run: pnpm ${{ matrix.task }}
