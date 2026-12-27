@@ -1,0 +1,133 @@
+# PHASES.md: 01 Digital Queue
+
+> Spec: `PLAN.md` · Depends on: core Phase 3 ✅
+> Phases 1–4 = the source plan's MVP plus the remaining Pro features. Phase 5 = its "Phase 2". Phase 6 = its "Phase 3".
+
+---
+
+## Phase 1: Queue Engine
+**Goal:** the line works perfectly through the API, even with several counters.
+### Tasks
+- [ ] Models + migrations: Queue, Service, Counter, Ticket
+- [ ] Queues, services and counters: create, edit, plan limits
+- [ ] Open / pause / close, maximum size, daily ticket limit
+- [ ] Ticket creation with atomic daily numbering
+- [ ] Order, position and wait estimate
+- [ ] Call next, arrived, served, no-show, recall
+- [ ] Jobs: no-show timer, automatic next call, auto-close, end of day
+- [ ] Realtime events after each change
+### Acceptance criteria
+- [ ] 50 simultaneous joins → 50 different consecutive numbers (test)
+- [ ] 2 counters calling at the same time never get the same ticket (test)
+- [ ] Every status change in PLAN.md §8 is tested, and forbidden ones are refused
+- [ ] A ticket marked Arrived never becomes a no-show (test)
+- [ ] Numbers restart at local midnight (test)
+- [ ] Business A's staff cannot act on Business B's queue (test)
+
+---
+
+## Phase 2: Customer Experience
+**Goal:** a customer joins by QR code and follows their turn live.
+### Tasks
+- [ ] Join session from `/t/:code`
+- [ ] Join page: service, person, name, phone, custom question
+- [ ] Closed / paused / full pages
+- [ ] Ticket page with live updates and reconnection
+- [ ] "Your turn" screen: sound, vibration where supported
+- [ ] I'm coming, leave queue, need more time, waiting message
+- [ ] One active ticket per device / phone; join rate limit
+### Acceptance criteria
+- [ ] Scan → ticket in under 30 seconds on a real phone
+- [ ] A call appears on an open page within 2 seconds
+- [ ] After losing and regaining the network, the page shows the right state
+- [ ] A copied join-page link doesn't work without scanning (test)
+- [ ] AR (RTL), FR and EN correct at 375 px
+- [ ] Tested on a real iPhone and a real Android phone
+
+---
+
+## Phase 3: Staff Console, Entry Points and Push
+**Goal:** a shop can run a full day from one phone.
+### Tasks
+- [ ] Console: call next, arrived, served, no-show, recall, waiting list
+- [ ] Add a walk-in; notes
+- [ ] Queue, service and counter settings screens
+- [ ] QR poster PDF in AR / FR / EN
+- [ ] "Write NFC tag" button, with instructions where Web NFC is missing
+- [ ] Web push: "2 before you" and "your turn", with a delivery log
+- [ ] iPhone "Add to Home Screen" help
+### Acceptance criteria
+- [ ] A 20-customer day is played from one phone without an error
+- [ ] The console updates on two devices at once
+- [ ] The printed poster scans correctly
+- [ ] A written NFC tag opens the join page on Android and iPhone
+- [ ] Push arrives on Android Chrome with the page closed
+- [ ] Each alert is sent once
+
+---
+
+## Phase 4: Display, Statistics and 🚀 Launch
+**Goal:** Free and Pro are complete and used by 3 real businesses.
+### Tasks
+- [ ] TV "Now serving" screen
+- [ ] Statistics: served today, average wait, busy hours, no-show rate
+- [ ] Thanks page: review + private feedback for everyone; feedback list
+- [ ] Custom colours; Dowr branding
+- [ ] Subscription page, upgrade messages, Business "Coming soon"
+- [ ] Landing and pricing page in AR / FR / EN
+- [ ] Daily anonymisation job; privacy policy and terms
+- [ ] `MODE: AUDIT`, then production deploy
+- [ ] Install in 3 businesses: 1 barber, 1 lab, 1 clinic
+### Acceptance criteria
+- [ ] Every Free/Pro row in PLAN.md §5 up to this phase works, and limits are tested
+- [ ] TV and public answers contain no names or phones (test)
+- [ ] Data older than 30 days is anonymised (test)
+- [ ] The owner has completed the legal check (REQUIREMENTS.md §8)
+- [ ] 3 real businesses active for 14 days, no critical bug open
+- [ ] No-show rate by phone type recorded in PROGRESS.md
+
+---
+
+## Phase 5: SMS and Smarter Queues
+**Goal:** customers are reached even with a locked phone.
+### Tasks
+- [ ] SMS adapter + delivery status
+- [ ] Credit ledger, packs activated by the super admin, low-credit warning
+- [ ] SMS for "2 before you" and "your turn"
+- [ ] Estimates from the last 10 served tickets, shown as a range
+- [ ] Priority tickets and drag to reorder, with a log
+### Acceptance criteria
+- [ ] SMS received on the three Tunisian mobile networks
+- [ ] Credits never go negative with simultaneous sends (test)
+- [ ] A failed SMS never blocks a call and is refunded (test)
+- [ ] The new estimate is closer to reality than the old one on pilot data
+
+---
+
+## Phase 6: Business Plan
+**Goal:** every Business feature exists, then the plan goes on sale. ✅ Module complete after this
+### Tasks
+- [ ] Remote join + check-in at the door
+- [ ] Optional location check
+- [ ] WhatsApp notifications (credits)
+- [ ] Display: several counters, ding + voice AR/FR, promo slides
+- [ ] Transfer a ticket
+- [ ] Branches + migration of existing data
+- [ ] Statistics per staff member, CSV export
+- [ ] Remove branding
+- [ ] Put the Business plan on sale
+### Acceptance criteria
+- [ ] Every Business row in PLAN.md §5 works
+- [ ] Existing businesses keep all their data after the branch migration (test)
+- [ ] A remote customer who doesn't check in in time loses the turn, as configured
+- [ ] Tests pass
+
+---
+
+## Backlog (needs `MODE: ADD-MODULE` or `MODE: CHANGE`)
+- Appointments + walk-ins together
+- Entrance kiosk for people without phones
+- Loyalty card integration
+
+### Definition of "complete"
+All phases ✅ · see PLAN.md §14

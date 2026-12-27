@@ -10,15 +10,15 @@
 
 | Fact | Value |
 |---|---|
-| Project name | `{{PROJECT_NAME}}` |
-| One-sentence description | `{{ONE_SENTENCE}}` |
-| Target users / customers | `{{USERS}}` |
-| Platform | `{{WEB / MOBILE / BOTH / API / OTHER}}` |
+| Project name | Dowr (دور) |
+| One-sentence description | Scan, get your number, and wait wherever you want. We'll tell you when it's your turn |
+| Target users / customers | Barbers, walk-in clinics, medical labs, repair shops, pharmacies, and their customers |
+| Platform | Web, mobile-first (no native app) |
 | Modules / products | see `docs/README.md` table |
-| Languages (UI) | `{{e.g. en / fr / ar (RTL)}}` |
-| Main currency / units | `{{e.g. TND, 3 decimals}}` |
-| Domain | `{{DOMAIN}}` (env `ROOT_DOMAIN`, never hard-coded) |
-| Owner | `{{OWNER_NAME}}` |
+| Languages (UI) | fr (default) / ar (RTL) / en |
+| Main currency / units | TND, 3 decimals |
+| Domain | To be chosen (env `ROOT_DOMAIN`, never hard-coded) |
+| Owner | The repository owner |
 
 > Until these are filled, the only allowed work is `MODE: INIT` or `MODE: IMPORT`.
 
@@ -96,9 +96,16 @@ If code and docs disagree, the docs win. Report the mismatch in `PROGRESS.md`.
 
 > Non-negotiable product, legal or business rules of this project (examples: compliance rules, security limits, money handling, privacy). The agent must test them.
 
-- `{{RULE_1}}`
-- `{{RULE_2}}`
-- `{{RULE_3}}`
+- **Fair line:** no duplicate numbers, no ticket called by two counters, no customer skipped because of a bug
+- **PostgreSQL is the only source of truth** for the queue. Redis can be emptied without losing a turn
+- **Arrived stops the timer:** a customer being served never becomes a no-show
+- **Honest notifications:** never tell customers they will be alerted in a case where the channel can't reach them
+- **Privacy:** names, phones, notes and answers never appear on the TV or on public pages, and are erased after 30 days
+- **Reviews:** the Google review link and private feedback are shown to every served customer. No filtering by satisfaction, no rewards for reviews
+- **One active ticket** per device and per phone, per queue. Joining needs an entry code, except walk-ins and remote join
+- **Never sell a missing feature:** the pricing page only offers what is built
+- **Plan limits** come from one config file and are enforced by the API, not only hidden in the UI
+- **Credits** never go below zero, and every change is recorded
 
 ---
 

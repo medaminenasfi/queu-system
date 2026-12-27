@@ -1,79 +1,118 @@
 # ARCHITECTURE.md: Stack, Structure, Domains, Conventions
 
-> **Template.** Filled in `MODE: INIT` / `MODE: IMPORT`. Any change later needs an ADR in `DECISIONS.md`.
-> The default stack below is a suggestion. The agent proposes, the owner confirms.
+> Written in `MODE: IMPORT` on 2026-12-27. Any later change needs an ADR in `DECISIONS.md`.
 
 ---
 
 ## 1. Stack
-| Layer | Choice | Default suggestion |
-|---|---|---|
-| Monorepo / package manager | | pnpm workspaces |
-| Web frontend | | Next.js (App Router) + TypeScript + Tailwind + shadcn/ui |
-| Mobile | | React Native (Expo) or Flutter |
-| Backend / API | | NestJS + TypeScript |
-| Database / ORM | | PostgreSQL + Prisma |
-| Cache / realtime / jobs | | Redis · Socket.io · BullMQ |
-| Auth | | JWT access + refresh, (OAuth later) |
-| File storage | | S3-compatible (Cloudflare R2 / MinIO locally) |
-| i18n | | next-intl (web) / i18next (mobile) |
-| Forms / validation | | React Hook Form + Zod |
-| Tests | | Vitest/Jest · Supertest · Playwright |
-| Errors / monitoring | | Sentry + uptime monitor |
-| Deploy | | Docker + docker-compose + Nginx/Caddy on a VPS |
-| Payments | | (depends on country) |
+| Layer | Choice |
+|---|---|
+| Monorepo / package manager | pnpm workspaces |
+| Web (customer, staff, TV, admin) | Next.js (App Router) + TypeScript + Tailwind + shadcn/ui |
+| Mobile | None: mobile-first web |
+| Backend / API | NestJS + TypeScript |
+| Database / ORM | PostgreSQL + Prisma |
+| Cache / realtime / jobs | Redis · Socket.io (Redis adapter) · BullMQ |
+| Auth | JWT access + rotating refresh token in secure cookies |
+| File storage | S3-compatible (MinIO locally) |
+| i18n | next-intl (AR RTL / FR / EN) |
+| Forms / validation | React Hook Form + Zod (schemas in `packages/shared`) |
+| Web push | `web-push` (VAPID) + service worker |
+| QR / poster | `qrcode` + `@react-pdf/renderer` |
+| NFC | Web NFC (`NDEFReader`), Chrome on Android only |
+| SMS / WhatsApp | Provider adapters: Tunisian gateway (Phase 5), WhatsApp Cloud API (Phase 6) |
+| Tests | Vitest · Supertest · Playwright |
+| Errors / monitoring | Sentry + uptime monitor |
+| Deploy | Docker + docker-compose + Nginx + HTTPS on a VPS |
+| Payments | Manual activation, then a Tunisian provider (to be chosen) |
+
+Versions: latest stable at core Phase 1, then pinned by the lockfile.
 
 ## 2. Repository Structure
 ```
 apps/
-  web/          → web app
-  api/          → backend
-  mobile/       → (if any)
+  web/                    → Next.js: public pages, app, admin, display
+  api/                    → NestJS: REST, Socket.io, BullMQ workers
+    prisma/               → schema + migrations
 packages/
-  shared/       → shared types, schemas, constants, limits, URL helper
-docs/           → documentation (this folder)
+  shared/                 → Zod schemas, types, plan limits, URL helper
+docs/                     → documentation
+docker-compose.yml        → local services
 ```
 
-## 3. Domains and Subdomains (if web)
+## 3. Domains and Routes
 | Host | Purpose |
 |---|---|
-| `{{DOMAIN}}` | Marketing / landing |
-| `app.{{DOMAIN}}` | Logged-in app / dashboard |
-| `api.{{DOMAIN}}` | API |
-| `admin.{{DOMAIN}}` | Super admin |
-| `<module>.{{DOMAIN}}` | Public pages of a module (optional) |
+| `{ROOT_DOMAIN}` | Landing + public pages: `/t/:code`, `/q/:slug/:queueId`, `/ticket/:publicToken`, `/display/:queueId` |
+| `app.{ROOT_DOMAIN}` | Dashboard and staff console |
+| `api.{ROOT_DOMAIN}` | REST API and WebSocket |
+| `admin.{ROOT_DOMAIN}` | Super admin |
 
-- All URLs come from env variables (`ROOT_DOMAIN`, `APP_URL`, `API_URL`…) through **one helper** (`packages/shared/src/urls.ts`)
-- Wildcard DNS + HTTPS if subdomains are used
-- Local dev: `*.localhost` subdomains
+- All URLs come from env variables through **one helper**: `packages/shared/src/urls.ts`
+- NFC tags and QR codes only ever contain `/t/:code`, so they never need rewriting
+- Local dev: `*.localhost`
 
 ## 4. Environments
 | Env | Where | Notes |
 |---|---|---|
-| local | docker-compose | DB, cache, storage, mail catcher |
-| staging | | protected |
-| production | | backups daily |
+| local | docker-compose | PostgreSQL, Redis, MinIO, mail catcher |
+| staging | VPS | Password protected, no real customer data |
+| production | VPS | Daily backups stored on another machine |
 
-## 5. Conventions (project-specific additions to AGENTS.md §6)
-- Naming:
-- API style (REST/GraphQL, versioning `/v1`):
-- Error format:
-- Money type:
-- Date/time handling:
-- Translation keys:
+## 5. Conventions
+- **API:** REST under `/v1`, JSON
+- **Errors:** `{ "error": { "code": "QUEUE_CLOSED", "message": "…", "details": {} } }`. The web app translates `code`
+- **Money:** Prisma `Decimal(10,3)`, sent as a string, in TND
+- **Dates:** stored in UTC, sent as ISO 8601, displayed in the business timezone. `serviceDate` is the business-local date
+- **Translation keys:** `area.screen.element`, e.g. `ticket.called.title`
+- **Tenant safety:** every private query is filtered by `businessId` taken from the verified membership, never from the request body alone
 
-## 6. Shared Modules / Services
+### Queue engine rules
+- PostgreSQL is the only source of truth. Every ticket action runs in a transaction
+- `call-next` locks the row it takes (`FOR UPDATE SKIP LOCKED`), so two counters never call the same ticket
+- Numbers are issued atomically and protected by a unique index on `(queueId, serviceDate, number)`
+- Every action checks the current status first; repeating it has no second effect
+- Events are sent **after** the transaction commits. Clients reload the full state when they reconnect
+- Timers are BullMQ jobs that re-check the ticket status before acting
+
+### Realtime rooms
+| Room | Who may join | Content |
+|---|---|---|
+| `queue:{id}` | Members of the business | Full waiting list |
+| `ticket:{id}` | Holder of the ticket token | That ticket only |
+| `display:{queueId}` | Holder of the display cookie | Numbers and counters only |
+
+## 6. Shared Services
 | Service | Responsibility | Used by |
 |---|---|---|
-| auth | | |
-| users / orgs | | |
-| notifications | | |
-| uploads | | |
-| billing | | |
+| auth | Sessions, password reset, guards | all |
+| businesses | Profile, members, roles | all |
+| plans | Limits, activation, expiry | all |
+| entry-points | Short links, scans, posters | queue |
+| notifications | One interface, one adapter per channel, delivery log | queue |
+| uploads | Logos: checked, resized, re-encoded | all |
+| privacy | Scheduled anonymisation | all |
+| audit | Sensitive action log | all |
 
 ## 7. Environment Variables
 ```
 # filled progressively; every variable also goes into .env.example
+NODE_ENV=
 ROOT_DOMAIN=
+APP_URL=
+API_URL=
+ADMIN_URL=
 DATABASE_URL=
+REDIS_URL=
+JWT_ACCESS_SECRET=
+JOIN_SESSION_SECRET=
+S3_ENDPOINT=
+S3_BUCKET=
+S3_ACCESS_KEY=
+S3_SECRET_KEY=
+SMTP_URL=
+MAIL_FROM=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+SENTRY_DSN=
 ```

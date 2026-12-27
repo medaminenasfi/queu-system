@@ -9,9 +9,7 @@
 | # | Module | Folder | Status |
 |---|---|---|---|
 | 0 | Core | `00-core/` | ⬜ |
-| 1 | {{module}} | `01-{{module}}/` | ⬜ |
-
-_(Filled in `MODE: INIT` / `MODE: IMPORT` / `MODE: ADD-MODULE`.)_
+| 1 | Digital queue | `01-queue/` | ⬜ |
 
 ## Files
 | File | What | Rule |
@@ -24,7 +22,7 @@ _(Filled in `MODE: INIT` / `MODE: IMPORT` / `MODE: ADD-MODULE`.)_
 | `NN-<module>/PHASES.md` | Phases, tasks, acceptance criteria | Agent ticks only |
 | `*/PROGRESS.md` | Live status | Agent every session |
 | `_templates/` | Templates for new modules | Don't edit for content |
-| `inbox/` | Your raw notes/specs for `MODE: IMPORT` | Agent reads only |
+| `inbox/` | Raw notes/specs for `MODE: IMPORT` | Agent reads only |
 
 ## Priority
 `AGENTS.md` > `REQUIREMENTS.md` > `ARCHITECTURE.md` > `DECISIONS.md` > module `PLAN.md` > `inbox/`
