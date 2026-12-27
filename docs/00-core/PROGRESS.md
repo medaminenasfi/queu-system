@@ -9,10 +9,10 @@
 | 1 | Repository & foundations | ⬜ | — | — | — |
 | 2 | Accounts & access | ⬜ | — | — | — |
 | 3 | Shared services, admin & deploy | ⬜ | — | — | — |
-| 4 | Backlog | ⬜ | — | — | — |
+| 4 | Payments & more logins | ⬜ | — | — | — |
 
-**Current phase:** —
-**Next task:** —
+**Current phase:** none
+**Next task:** owner approves the docs, then core Phase 1
 
 ---
 
@@ -22,19 +22,17 @@ _(Written before coding a phase: steps, files, models, endpoints, tests, risks.)
 ---
 
 ## Log
-<!--
-### YYYY-MM-DD · Phase N
-- ✅ Done:
-- 🧪 How to test:
-- ⏭️ Next:
-- ⚠️ Notes:
--->
+### 2026-12-27 · MODE: IMPORT
+- ✅ Done: docs written from `docs/inbox/1-Digital-Queue-System-Plan.md`; 4 decisions made by the owner (ADR-002 to ADR-005)
+- 🧪 How to test: read `REQUIREMENTS.md` §1 (conflicts and gaps) and `ROADMAP.md`
+- ⏭️ Next: owner approves the docs, then core Phase 1
+- ⚠️ Notes: documentation only, no application code
 
 ## Blockers
 _None._
 
 ## Questions for owner
-_None._
+- Q2, Q3 and Q6 in `REQUIREMENTS.md` §11
 
 ## Suggestions (not in the plan, for the owner to decide)
 _None._
