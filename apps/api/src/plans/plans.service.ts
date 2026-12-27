@@ -49,14 +49,15 @@ export class PlansService {
       business.timezone,
       business.openingHours as OpeningHours | null,
     );
-    const [queues, services, counters, members, ticketsPerDay] = await Promise.all([
+    const [queues, services, counters, members, branches, ticketsPerDay] = await Promise.all([
       this.prisma.queue.count({ where: { businessId } }),
       this.prisma.service.count({ where: { queue: { businessId }, isActive: true } }),
       this.prisma.counter.count({ where: { businessId, isActive: true } }),
       this.prisma.member.count({ where: { businessId } }),
+      this.prisma.branch.count({ where: { businessId } }),
       this.prisma.ticket.count({ where: { queue: { businessId }, serviceDate: today } }),
     ]);
-    return { queues, services, counters, members, ticketsPerDay };
+    return { queues, services, counters, members, branches, ticketsPerDay };
   }
 
   async change(userId: string, businessId: string, input: z.infer<typeof changePlanSchema>) {

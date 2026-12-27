@@ -32,8 +32,11 @@ async function visit(
   wait: number | null,
   data: Partial<Prisma.TicketUncheckedCreateInput> = {},
 ) {
-  const business = await db.business.findUniqueOrThrow({ where: { id: shop.businessId } });
-  const day = new Date(serviceDate(business).getTime() - daysAgo * DAY_MS);
+  const queue = await db.queue.findUniqueOrThrow({
+    where: { id: shop.queue.id },
+    include: { business: true, branch: true },
+  });
+  const day = new Date(serviceDate(queue).getTime() - daysAgo * DAY_MS);
   const joinedAt = new Date(day.getTime() + (9 * 60 + 15) * 60_000); // Tunis is UTC+1
   number += 1;
   return db.ticket.create({
@@ -186,6 +189,7 @@ describe('after the visit', () => {
     await visit(shop, 0, 5);
     await visit(shop, 1, 5);
     expect(await get(shop, 'usage')).toEqual({
+      branches: 1,
       queues: 1,
       services: 1,
       counters: 1,
@@ -243,5 +247,42 @@ describe('30-day retention', () => {
     await shop.client.patch(`/v1/tickets/${old.id}/note`).send({ note: 'Amina' }).expect(204);
     await privacy.anonymise();
     expect((await read(old.id)).note).toBeNull();
+  });
+});
+
+describe('team and export', () => {
+  it('counts the work of each person', async () => {
+    const shop = await openQueue(app);
+    const member = await db.member.findFirstOrThrow({ where: { businessId: shop.businessId } });
+    const called = new Date();
+    const finishedAt = new Date(called.getTime() + 12 * 60_000);
+    const work = { handledById: member.id, startedAt: called, finishedAt };
+    await visit(shop, 0, 5, work);
+    await visit(shop, 0, 5, { ...work, status: 'NO_SHOW' });
+    await visit(shop, 0, 5, { status: 'NO_SHOW' }); // called automatically
+    await visit(shop, 3, 5, work);
+    expect(await get(shop, 'stats/staff')).toEqual([
+      { id: member.id, name: 'Test', served: 1, noShows: 1, serviceMinutes: 12 },
+      { id: null, name: null, served: 0, noShows: 1, serviceMinutes: null },
+    ]);
+    const other = await get<unknown[]>(shop, 'stats/staff?branch=another');
+    expect(other).toEqual([]);
+  });
+
+  it('exports a file without personal data, safe to open in a spreadsheet', async () => {
+    const shop = await openQueue(app);
+    const name = { fr: '=HYPERLINK("http://x")' };
+    await shop.client.patch(`/v1/services/${shop.serviceId}`).send({ name }).expect(200);
+    const personal = { customerName: 'Amina Trabelsi', phone: '+21620123456', note: 'Fragile' };
+    await visit(shop, 0, 5, personal);
+    const url = `/v1/businesses/${shop.businessId}/stats/export?range=7d`;
+    const { text, headers } = await shop.client.get(url).expect(200);
+    expect(headers['content-disposition']).toContain('dowr-7d.csv');
+    const [header, row] = text.split('\r\n');
+    expect(header).toMatch(/^\uFEFFDate;Numéro;Lieu;/);
+    expect(row).toContain(`"'=HYPERLINK(""http://x"")";SERVED;QR;10:15;10:20;;5;`);
+    expect(text).not.toMatch(/Amina|20123456|Fragile/);
+    await setPlan(app, shop.businessId, 'FREE');
+    await shop.client.get(url).expect(403);
   });
 });

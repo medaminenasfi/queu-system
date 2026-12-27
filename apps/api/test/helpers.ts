@@ -1,6 +1,12 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import type { BusinessDetails, Me, QueueSettings, Role } from '@dowr/shared';
+import {
+  type BusinessDetails,
+  JOIN_COOKIE,
+  type Me,
+  type QueueSettings,
+  type Role,
+} from '@dowr/shared';
 import request from 'supertest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { MailService } from '../src/mail/mail.service.js';
@@ -103,4 +109,21 @@ export async function addCounter(shop: TestQueue, data: object = {}) {
     .send({ label: 'Second', queueIds: [shop.queue.id], ...data })
     .expect(201);
   return body.id as string;
+}
+
+/** A customer who has just scanned a code of the shop, like the web app's /t/ route does it. */
+export async function scan(
+  app: NestExpressApplication,
+  shop: TestQueue,
+  type: 'QR' | 'NFC' = 'QR',
+) {
+  const { body } = await shop.client
+    .post(`/v1/businesses/${shop.businessId}/entry-points`)
+    .send({ type, label: 'Door', targetId: shop.queue.id })
+    .expect(201);
+  const customer = browser(app);
+  const code = body.url.split('/').at(-1);
+  const scanned = await customer.post(`/v1/public/entry-points/${code}/scan`).expect(200);
+  customer.jar.setCookie(`${JOIN_COOKIE}=${scanned.body.joinToken}`);
+  return customer;
 }

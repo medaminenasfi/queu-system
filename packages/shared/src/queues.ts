@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { OpeningHours } from './accounts.js';
 import type { PublicBusiness } from './entry-points.js';
+import { visitorLocationSchema } from './branches.js';
 import { DEFAULT_LOCALE, type Locale, LOCALES } from './locales.js';
 
 export const QUEUE_STATES = ['OPEN', 'PAUSED', 'CLOSED'] as const;
@@ -78,6 +79,15 @@ const settings = {
   autoClose: z.boolean(),
   smsAlmost: z.boolean(),
   smsCalled: z.boolean(),
+  /** WhatsApp first, SMS when it fails. */
+  useWhatsapp: z.boolean(),
+  /** Customers may join from anywhere, then scan the code at the door. */
+  allowRemote: z.boolean(),
+  checkInMin: z.coerce.number('minutes').int('minutes').min(1, 'minutes').max(60, 'minutes'),
+  /** Metres. Empty: no location check. */
+  maxDistance: z.number('number').int('number').min(50, 'number').max(5000, 'number').nullable(),
+  voices: z.array(z.enum(LOCALES)).transform((values) => [...new Set(values)]),
+  branchId: z.string().min(1).max(40),
 };
 
 export const createQueueSchema = z.object({
@@ -86,6 +96,8 @@ export const createQueueSchema = z.object({
   services: z.array(z.object(service)).min(1, 'required').max(30),
   /** Name of the first counter, when the business has none yet. */
   counterLabel: z.string().trim().min(1, 'required').max(40, 'tooLong').default('1'),
+  /** Empty: the first branch. */
+  branchId: settings.branchId.optional(),
 });
 export const updateQueueSchema = z.object(settings).partial();
 export const createServiceSchema = z.object(service);
@@ -138,6 +150,7 @@ export const joinSchema = z.object({
     .nullish()
     .transform((value) => value || null),
   locale: z.enum(LOCALES),
+  location: visitorLocationSchema.nullish(),
 });
 export const noteSchema = z.object({
   note: z
@@ -149,6 +162,8 @@ export const noteSchema = z.object({
 export const prioritySchema = z.object({ isPriority: z.boolean() });
 /** Empty: first in line. */
 export const moveSchema = z.object({ afterId: id.nullable() });
+/** To another service, of this queue or another one of the business. */
+export const transferSchema = z.object({ serviceId: id, counterId: optionalId });
 /** Browsers only use these push services. The API sends requests to this address, so no others. */
 const PUSH_HOSTS =
   /^([\w-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
@@ -178,6 +193,12 @@ export interface QueueSettings {
   autoClose: boolean;
   smsAlmost: boolean;
   smsCalled: boolean;
+  useWhatsapp: boolean;
+  allowRemote: boolean;
+  checkInMin: number;
+  maxDistance: number | null;
+  voices: Locale[];
+  branchId: string;
   /** A TV link exists. The link itself is only shown when it is created. */
   hasDisplay: boolean;
   services: ServiceSettings[];
@@ -199,6 +220,9 @@ export interface CounterSettings {
 export interface QueueSetup {
   queues: QueueSettings[];
   counters: CounterSettings[];
+  branches: { id: string; name: string }[];
+  /** Message services connected to Dowr. */
+  channels: { sms: boolean; whatsapp: boolean };
 }
 
 /** What staff see. Never sent to customers or to the TV. */
@@ -214,6 +238,8 @@ export interface StaffTicket {
   note: string | null;
   preferredCounterId: string | null;
   isPriority: boolean;
+  /** Joined online and has not scanned the code at the door yet. */
+  needsCheckIn: boolean;
   joinedAt: string;
   calledAt: string | null;
   comingAt: string | null;
@@ -229,6 +255,7 @@ export interface LiveQueue {
   now: string;
   canWriteNotes: boolean;
   canReorder: boolean;
+  canTransfer: boolean;
   /** Today's tickets of the whole business, and the plan's limit. */
   ticketsToday: number;
   ticketLimit: number | null;
@@ -247,7 +274,11 @@ export interface TicketView {
   counter: string | null;
   calledAt: string | null;
   comingAt: string | null;
+  /** Joined online: must scan the code at the door. */
+  needsCheckIn: boolean;
 }
+
+export type MessageChannel = 'SMS' | 'WHATSAPP';
 
 /** Why nobody can join right now. DAY_FULL: the plan's daily limit is reached. */
 export type JoinBlock = 'CLOSED' | 'PAUSED' | 'FULL' | 'DAY_FULL';
@@ -257,6 +288,8 @@ export interface PublicQueueSummary {
   blocked: JoinBlock | null;
   waiting: number;
   waitMinutes: number;
+  /** Null when the business has only one. */
+  branch: { id: string; name: string; address: string | null } | null;
 }
 export interface PublicQueue extends PublicQueueSummary {
   business: PublicBusiness;
@@ -265,13 +298,19 @@ export interface PublicQueue extends PublicQueueSummary {
   /** People the customer may ask for. Empty when the plan doesn't include it. */
   persons: { id: string; label: string }[];
   phoneRequired: boolean;
-  /** Leaving a phone number means getting an SMS. */
-  smsAlerts: boolean;
+  /** What a customer who leaves a phone number gets. */
+  messages: MessageChannel | null;
   question: LocalizedText | null;
   /** False: the visitor must scan the code first. */
   canJoin: boolean;
+  /** Joining from anywhere: minutes to reach the door after the call. Null: they are at the door. */
+  checkInMin: number | null;
+  /** The phone must say where it is. */
+  needsLocation: boolean;
   /** This device already has a ticket here. */
   myTicket: string | null;
+  /** That ticket was taken online, and this visitor has just scanned the code. */
+  canCheckIn: boolean;
 }
 export interface TicketDetails {
   ticket: TicketView;
@@ -282,8 +321,10 @@ export interface TicketDetails {
   canDelay: boolean;
   /** Public key for web push. Null when this ticket can't use it. */
   pushKey: string | null;
-  /** This customer will also get an SMS. */
-  smsAlerts: boolean;
+  /** This customer will also get a message. */
+  messages: MessageChannel | null;
+  /** Minutes to reach the door after the call, for people who joined online. */
+  checkInMin: number;
   /** After the visit. Null when the plan doesn't include it. */
   thanks: { reviewUrl: string | null; feedbackSent: boolean } | null;
   realtimeUrl: string;

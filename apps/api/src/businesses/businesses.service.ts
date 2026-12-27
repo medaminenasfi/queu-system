@@ -52,6 +52,7 @@ export class BusinessesService {
             slug: slugify(name, attempt > 0),
             languages: [language],
             members: { create: { userId, role: 'OWNER' } },
+            branches: { create: { name } },
           },
         });
         await this.audit.log({ action: 'business.created', userId, businessId: business.id });
@@ -69,8 +70,12 @@ export class BusinessesService {
   async update(userId: string, id: string, input: z.infer<typeof updateBusinessSchema>) {
     const { openingHours, ...rest } = input;
     const current = await this.prisma.business.findUniqueOrThrow({ where: { id } });
-    const paid = { themeColor: 'colors', googleReviewUrl: 'thanks' } as const;
-    for (const key of ['themeColor', 'googleReviewUrl'] as const) {
+    const paid = {
+      themeColor: 'colors',
+      googleReviewUrl: 'thanks',
+      hideBranding: 'branding',
+    } as const;
+    for (const key of ['themeColor', 'googleReviewUrl', 'hideBranding'] as const) {
       const feature = paid[key];
       const isNew = input[key] && input[key] !== current[key];
       if (isNew && !hasFeature(effectivePlan(current), feature)) {
@@ -97,7 +102,7 @@ export class BusinessesService {
       }),
       this.creditEntries.history(businessId),
     ]);
-    const available = this.notifications.has('SMS');
+    const available = this.notifications.has('SMS') || this.notifications.has('WHATSAPP');
     return { balance: smsCredits, available, inUse: inUse > 0, entries };
   }
 
@@ -195,7 +200,8 @@ export class BusinessesService {
 }
 
 function toDetails(business: Business): BusinessDetails {
-  const { id, name, slug, logoUrl, address, timezone, themeColor, googleReviewUrl } = business;
+  const { id, name, slug, logoUrl, address, timezone, themeColor, googleReviewUrl, hideBranding } =
+    business;
   return {
     id,
     name,
@@ -205,6 +211,7 @@ function toDetails(business: Business): BusinessDetails {
     timezone,
     themeColor,
     googleReviewUrl,
+    hideBranding,
     languages: business.languages as Locale[],
     openingHours: business.openingHours as OpeningHours | null,
     plan: effectivePlan(business),

@@ -55,6 +55,8 @@ const OWNERS: Record<string, (db: PrismaService, id: string) => Promise<string |
   counterId: async (db, id) => (await db.counter.findUnique({ where: { id } }))?.businessId,
   serviceId: async (db, id) =>
     (await db.service.findUnique({ where: { id }, include: { queue: true } }))?.queue.businessId,
+  branchId: async (db, id) => (await db.branch.findUnique({ where: { id } }))?.businessId,
+  slideId: async (db, id) => (await db.slide.findUnique({ where: { id } }))?.businessId,
   ticketId: async (db, id) =>
     (await db.ticket.findUnique({ where: { id }, include: { queue: true } }))?.queue.businessId,
 };

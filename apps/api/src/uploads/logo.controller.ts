@@ -13,16 +13,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import sharp from 'sharp';
 import { CurrentUser, Public, Roles } from '../auth/auth.guard.js';
 import type { AuthUser } from '../auth/session.service.js';
 import { AppError } from '../common/app-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RateLimitService } from '../rate-limit/rate-limit.service.js';
+import { ONE_IMAGE, reencode } from './image.js';
 import { StorageService } from './storage.service.js';
-
-const MAX_BYTES = 4 * 1024 * 1024;
-const FORMATS = ['jpeg', 'png', 'webp'];
 
 @Controller()
 export class LogoController {
@@ -35,7 +32,7 @@ export class LogoController {
   ) {}
 
   @Roles('OWNER')
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_BYTES, files: 1 } }))
+  @UseInterceptors(FileInterceptor('file', ONE_IMAGE))
   @Post('businesses/:businessId/logo')
   async upload(
     @CurrentUser() user: AuthUser,
@@ -43,7 +40,7 @@ export class LogoController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     await this.limits.hit('logo', user.id, 30, 3600);
-    const image = await reencode(file?.buffer);
+    const image = await reencode(file?.buffer, 512, 512);
     const name = `${randomUUID()}.webp`;
     await this.storage.put(`logos/${businessId}/${name}`, image, 'image/webp');
     const logoUrl = `/api/v1/public/logos/${businessId}/${name}`;
@@ -78,20 +75,5 @@ export class LogoController {
     await this.storage
       .delete(key)
       .catch((error: Error) => this.logger.warn(`Old logo not deleted: ${error.message}`));
-  }
-}
-
-/** Decoding and encoding again removes hidden data (GPS, scripts) and proves it is an image. */
-async function reencode(input: Buffer | undefined) {
-  try {
-    const image = sharp(input, { limitInputPixels: 40_000_000 });
-    if (!input || !FORMATS.includes((await image.metadata()).format)) throw new Error('format');
-    return await image
-      .rotate()
-      .resize(512, 512, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 85 })
-      .toBuffer();
-  } catch {
-    throw new AppError(400, 'BAD_IMAGE', 'Send a JPEG, PNG or WebP image');
   }
 }

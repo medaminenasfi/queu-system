@@ -107,7 +107,9 @@ export class EntryPointsService {
 
 /** Everything a visitor may know about a business. */
 export function toPublicBusiness(business: Business): PublicBusiness {
-  const { name, slug, logoUrl, languages, themeColor } = business;
-  const color = hasFeature(effectivePlan(business), 'colors') ? themeColor : null;
-  return { name, slug, logoUrl, languages: languages as Locale[], color };
+  const { name, slug, logoUrl, languages, themeColor, hideBranding } = business;
+  const plan = effectivePlan(business);
+  const color = hasFeature(plan, 'colors') ? themeColor : null;
+  const branding = !(hideBranding && hasFeature(plan, 'branding'));
+  return { name, slug, logoUrl, languages: languages as Locale[], color, branding };
 }

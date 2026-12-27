@@ -14,6 +14,8 @@ let app: NestExpressApplication;
 let db: PrismaService;
 let sent: NotificationMessage[] = [];
 let isBroken = false;
+let onWhatsapp: NotificationMessage[] = [];
+let hasWhatsapp = true;
 beforeAll(async () => {
   ({ app } = await createTestApp());
   db = app.get(PrismaService);
@@ -26,11 +28,20 @@ beforeAll(async () => {
       sent.push(message);
     },
   });
+  notifications.register({
+    name: 'WHATSAPP',
+    send: async (message) => {
+      if (!hasWhatsapp) throw new Error('refused');
+      onWhatsapp.push(message);
+    },
+  });
   notifications.register({ name: 'PUSH', send: async () => {} });
 });
 afterEach(() => {
   sent = [];
   isBroken = false;
+  onWhatsapp = [];
+  hasWhatsapp = true;
 });
 afterAll(() => app.close());
 
@@ -122,7 +133,7 @@ describe('SMS alerts', () => {
     const shop = await smsShop(5);
     const service = app.get(CreditsService);
     const results = await Promise.all(
-      Array.from({ length: 20 }, (_, i) => service.spend(shop.businessId, `ticket-${i}`)),
+      Array.from({ length: 20 }, (_, i) => service.spend(shop.businessId, `ticket-${i}`, 'SMS')),
     );
     expect(results.filter(Boolean)).toHaveLength(5);
     const { balance, entries } = await credits(shop);
@@ -213,5 +224,44 @@ describe('changing the order', () => {
     await shop.client.post(`${url}/move`).send({ afterId: null }).expect(403);
     await other.client.post(`${url}/priority`).send({ isPriority: true }).expect(404);
     await shop.client.patch(`/v1/queues/${shop.queue.id}`).send({ smsCalled: true }).expect(403);
+  });
+});
+
+describe('WhatsApp alerts', () => {
+  const whatsappShop = async () => {
+    const shop = await smsShop(5);
+    const url = `/v1/queues/${shop.queue.id}`;
+    await shop.client.patch(url).send({ useWhatsapp: true }).expect(200);
+    return shop;
+  };
+
+  it('uses an approved text, and no SMS', async () => {
+    const shop = await whatsappShop();
+    await add(shop);
+    await callNext(shop);
+    await expect.poll(() => onWhatsapp).toHaveLength(1);
+    expect(onWhatsapp[0]!.template).toEqual({
+      name: 'dowr_called',
+      locale: 'fr',
+      values: ['1, 1', 'Salon Test'],
+    });
+    await expect
+      .poll(async () => (await credits(shop)).entries)
+      .toMatchObject([{ delta: -1, balance: 4, reason: 'WHATSAPP' }]);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('falls back to SMS, for one credit in total', async () => {
+    hasWhatsapp = false;
+    const shop = await whatsappShop();
+    await add(shop);
+    await callNext(shop);
+    await expect.poll(() => sent).toHaveLength(1);
+    expect((await credits(shop)).entries.map(({ reason }) => reason)).toEqual([
+      'SMS',
+      'REFUND',
+      'WHATSAPP',
+    ]);
+    expect((await credits(shop)).balance).toBe(4);
   });
 });

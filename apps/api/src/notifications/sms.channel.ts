@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ApiEnv } from '@dowr/shared';
-import { createTransport } from 'nodemailer';
 import { ENV } from '../config/config.tokens.js';
+import { toLocalInbox } from './local-inbox.js';
 import {
   type NotificationChannel,
   type NotificationMessage,
@@ -24,7 +24,7 @@ export class SmsChannel implements NotificationChannel {
     const { SMS_GATEWAY_URL: url } = env;
     this.deliver = url
       ? (to, text) => this.viaGateway(url, to, text)
-      : (to, text) => this.toLocalInbox(to, text);
+      : (to, text) => toLocalInbox(env, 'sms', to, text);
     if (url || env.NODE_ENV === 'development') notifications.register(this);
   }
 
@@ -44,13 +44,5 @@ export class SmsChannel implements NotificationChannel {
     });
     // Never include the answer: it may repeat the phone number
     if (!response.ok) throw new Error(`Gateway answered ${response.status}`);
-  }
-
-  /** Development: read it in Mailpit, addressed to <number>@sms.localhost. */
-  private async toLocalInbox(to: string, text: string) {
-    const transport = createTransport(this.env.SMTP_URL);
-    const address = `${to.replace(/\D/g, '')}@sms.localhost`;
-    await transport.sendMail({ from: this.env.MAIL_FROM, to: address, subject: 'SMS', text });
-    transport.close();
   }
 }

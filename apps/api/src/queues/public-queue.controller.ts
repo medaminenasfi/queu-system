@@ -102,6 +102,13 @@ export class PublicQueueController {
 
   @RateLimit(ACT)
   @HttpCode(204)
+  @Post('ticket/:token/check-in')
+  async checkIn(@Param('token') token: string, @Req() request: Request) {
+    await this.queues.checkIn(token, visitorOf(request));
+  }
+
+  @RateLimit(ACT)
+  @HttpCode(204)
   @Post('ticket/:token/delay')
   async delay(@Param('token') token: string) {
     const id = await this.queues.idOf(token);

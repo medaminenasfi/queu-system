@@ -4,16 +4,17 @@ import {
   type feedbackSchema,
   hasFeature,
   hasRoom,
+  isNear,
   type JoinBlock,
   type joinSchema,
   type LocalizedText,
-  type OpeningHours,
   type Platform,
   type PublicBusiness,
   type PublicQueue,
   type PublicQueueSummary,
   type pushSubscriptionSchema,
   type TicketDetails,
+  type TicketSource,
   type Urls,
 } from '@dowr/shared';
 import type { z } from 'zod';
@@ -22,11 +23,13 @@ import { AppError } from '../common/app-error.js';
 import { URLS } from '../config/config.tokens.js';
 import { toPublicBusiness } from '../entry-points/entry-points.service.js';
 import { JoinSessionService } from '../entry-points/join-session.service.js';
+import type { Branch, Business, Queue } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { needsCheckIn } from './check-in.js';
 import { estimateLine } from './estimate.js';
 import { AlertsService } from './alerts.service.js';
 import { LineService } from './line.service.js';
-import { LiveService, serviceDate } from './live.service.js';
+import { hoursOf, LiveService, serviceDate } from './live.service.js';
 import { IN_QUEUE } from './queue-lock.js';
 
 export interface Visitor {
@@ -78,13 +81,14 @@ export class PublicQueueService {
         : null,
     ]);
     const plan = effectivePlan(queue.business);
+    const isHere = session?.businessId === queue.businessId;
     const persons = hasFeature(plan, 'choosePerson')
       ? queue.counters.filter((counter) => counter.memberId)
       : [];
     return {
       ...summary,
       business: toPublicBusiness(queue.business),
-      openingHours: queue.business.openingHours as OpeningHours | null,
+      openingHours: hoursOf(queue),
       services: services.map(({ id, name, avgMinutes }) => ({
         id,
         name: name as LocalizedText,
@@ -92,24 +96,39 @@ export class PublicQueueService {
       })),
       persons: persons.map(({ id, label }) => ({ id, label })),
       phoneRequired: queue.phoneRequired,
-      smsAlerts: this.alerts.sendsSms(queue),
+      messages: this.alerts.channels(queue)[0] ?? null,
       question: hasFeature(plan, 'question') ? (queue.question as LocalizedText | null) : null,
-      canJoin: session?.businessId === queue.businessId,
+      canJoin: isHere || takesRemote(queue),
+      checkInMin: !isHere && takesRemote(queue) ? queue.checkInMin : null,
+      needsLocation: isHere && checkedPlace(queue) !== null,
       myTicket: mine?.publicToken ?? null,
+      canCheckIn: isHere && mine !== null && needsCheckIn(mine),
     };
   }
 
-  /** Joining needs a recent scan of a code of this business. */
+  /** Joining needs a recent scan of a code of this business, or a queue open to online customers. */
   async join(queueId: string, input: z.infer<typeof joinSchema>, visitor: Visitor) {
-    const queue = await this.prisma.queue.findUnique({ where: { id: queueId } });
+    const queue = await this.prisma.queue.findUnique({
+      where: { id: queueId },
+      include: { business: true, branch: true },
+    });
     if (!queue) throw notFound();
     const session = await this.joinSessions.read(visitor.joinToken);
-    if (session?.businessId !== queue.businessId) {
+    const isHere = session?.businessId === queue.businessId;
+    if (!isHere && !takesRemote(queue)) {
       throw new AppError(403, 'SCAN_FIRST', 'Scan the code first');
     }
-    const { locale, ...ticket } = input;
+    const { locale, location, ...ticket } = input;
+    const place = checkedPlace(queue);
+    if (isHere && place) {
+      if (!location) throw new AppError(403, 'LOCATION_REQUIRED', 'Share your location');
+      if (!isNear(place, location, place.maxDistance)) {
+        throw new AppError(403, 'TOO_FAR', 'Too far from the business');
+      }
+    }
     const { deviceId, platform } = visitor;
-    const options = { source: session.source, locale, deviceId, platform };
+    const source: TicketSource = isHere ? session.source : 'REMOTE';
+    const options = { source, locale, deviceId, platform };
     try {
       const { publicToken } = await this.line.join(queueId, ticket, options);
       return { publicToken };
@@ -143,7 +162,8 @@ export class PublicQueueService {
         : null,
       canDelay: hasFeature(plan, 'delay'),
       pushKey: this.alerts.publicKey(plan),
-      smsAlerts: ticket.phone !== null && this.alerts.sendsSms(queue),
+      messages: (ticket.phone && this.alerts.channels(queue)[0]) || null,
+      checkInMin: queue.checkInMin,
       thanks: hasFeature(plan, 'thanks')
         ? {
             reviewUrl: queue.business.googleReviewUrl,
@@ -182,6 +202,20 @@ export class PublicQueueService {
     }
   }
 
+  /** Scanning the code at the door, after joining online. */
+  async checkIn(publicToken: string, visitor: Visitor) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { publicToken },
+      include: { queue: true },
+    });
+    if (!ticket) throw notFound();
+    const session = await this.joinSessions.read(visitor.joinToken);
+    if (session?.businessId !== ticket.queue.businessId) {
+      throw new AppError(403, 'SCAN_FIRST', 'Scan the code first');
+    }
+    await this.line.checkIn(ticket.id);
+  }
+
   /** The secret link gives access to one ticket only. */
   async idOf(publicToken: string) {
     const ticket = await this.prisma.ticket.findUnique({ where: { publicToken } });
@@ -194,8 +228,9 @@ export class PublicQueueService {
     const { business } = queue;
     const plan = effectivePlan(business);
     const usedToday = await this.prisma.ticket.count({
-      where: { queue: { businessId: business.id }, serviceDate: serviceDate(business) },
+      where: { queue: { businessId: business.id }, serviceDate: serviceDate(queue) },
     });
+    const branches = await this.prisma.branch.count({ where: { businessId: business.id } });
     let blocked: JoinBlock | null = null;
     if (queue.state !== 'OPEN') blocked = queue.state;
     else if (!hasRoom(plan, 'ticketsPerDay', usedToday)) blocked = 'DAY_FULL';
@@ -217,8 +252,24 @@ export class PublicQueueService {
       blocked,
       waiting: waiting.length,
       waitMinutes: next.waitMinutes,
+      branch:
+        branches > 1
+          ? { id: queue.branch.id, name: queue.branch.name, address: queue.branch.address }
+          : null,
     };
   }
 }
 
+type Place = Queue & { business: Business; branch: Branch };
+const takesRemote = (queue: Queue & { business: Business }) =>
+  queue.allowRemote && hasFeature(effectivePlan(queue.business), 'remote');
+
+/** Where customers must be to join, or null. Pointless when anyone may join online. */
+function checkedPlace(queue: Place) {
+  const { maxDistance, business } = queue;
+  const { latitude, longitude } = queue.branch;
+  const isOn = hasFeature(effectivePlan(business), 'location') && !takesRemote(queue);
+  if (!isOn || maxDistance === null || latitude === null || longitude === null) return null;
+  return { latitude, longitude, maxDistance };
+}
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Not found');

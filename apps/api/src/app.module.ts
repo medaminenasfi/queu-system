@@ -6,6 +6,8 @@ import { AuthController } from './auth/auth.controller.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { AuthService } from './auth/auth.service.js';
 import { SessionService } from './auth/session.service.js';
+import { BranchesController } from './businesses/branches.controller.js';
+import { BranchesService } from './businesses/branches.service.js';
 import { BusinessesController } from './businesses/businesses.controller.js';
 import { BusinessesService } from './businesses/businesses.service.js';
 import { ConfigModule } from './config/config.module.js';
@@ -20,6 +22,7 @@ import { MailService } from './mail/mail.service.js';
 import { NotificationsService } from './notifications/notifications.service.js';
 import { PushChannel } from './notifications/push.channel.js';
 import { SmsChannel } from './notifications/sms.channel.js';
+import { WhatsappChannel } from './notifications/whatsapp.channel.js';
 import { CreditsService } from './plans/credits.service.js';
 import { PlansService } from './plans/plans.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -43,6 +46,7 @@ import { RealtimeGateway } from './realtime/realtime.gateway.js';
 import { RealtimeService } from './realtime/realtime.service.js';
 import { RedisModule } from './redis/redis.module.js';
 import { LogoController } from './uploads/logo.controller.js';
+import { SlidesController } from './uploads/slides.controller.js';
 import { StorageService } from './uploads/storage.service.js';
 
 @Module({
@@ -51,7 +55,9 @@ import { StorageService } from './uploads/storage.service.js';
     HealthController,
     AuthController,
     BusinessesController,
+    BranchesController,
     LogoController,
+    SlidesController,
     EntryPointsController,
     PublicController,
     AdminController,
@@ -69,6 +75,7 @@ import { StorageService } from './uploads/storage.service.js';
     AlertsService,
     AuditService,
     AuthService,
+    BranchesService,
     BusinessesService,
     CreditsService,
     DisplayService,
@@ -94,6 +101,7 @@ import { StorageService } from './uploads/storage.service.js';
     StorageService,
     TargetRegistry,
     TimersService,
+    WhatsappChannel,
   ],
 })
 export class AppModule {}

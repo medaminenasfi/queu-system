@@ -114,10 +114,12 @@ describe('access control', () => {
       'get /v1/public/ticket/:token',
       'post /v1/public/ticket/:token/feedback',
       'post /v1/public/ticket/:token/coming',
+      'post /v1/public/ticket/:token/check-in',
       'post /v1/public/ticket/:token/push-subscribe',
       'post /v1/public/ticket/:token/delay',
       'post /v1/public/ticket/:token/cancel',
       'get /v1/public/logos/:owner/:name',
+      'get /v1/public/slides/:owner/:name',
       'post /v1/display/session',
     ];
     type Layer = { route?: { path: string; methods: Record<string, boolean> } };

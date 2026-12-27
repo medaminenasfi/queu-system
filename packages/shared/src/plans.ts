@@ -6,8 +6,15 @@ export type Plan = (typeof PLANS)[number];
 
 /** The only place where plan limits are defined. `null` means unlimited. */
 export const PLAN_LIMITS = {
-  FREE: { queues: 1, services: 1, counters: 1, members: 1, ticketsPerDay: 30 },
-  PRO: { queues: null, services: null, counters: null, members: null, ticketsPerDay: null },
+  FREE: { queues: 1, services: 1, counters: 1, members: 1, branches: 1, ticketsPerDay: 30 },
+  PRO: {
+    queues: null,
+    services: null,
+    counters: null,
+    members: null,
+    branches: null,
+    ticketsPerDay: null,
+  },
 } as const satisfies Record<Plan, Record<string, number | null>>;
 export type LimitedResource = keyof (typeof PLAN_LIMITS)['FREE'];
 
@@ -27,6 +34,11 @@ export const PRO_FEATURES = [
   'colors',
   'sms',
   'priority',
+  'transfer',
+  'remote',
+  'location',
+  'whatsapp',
+  'branding',
 ] as const;
 export type ProFeature = (typeof PRO_FEATURES)[number];
 

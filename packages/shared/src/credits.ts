@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-/** One credit pays for one SMS. Below this number the owner sees a warning. */
+/** One credit pays for one SMS or one WhatsApp message. Below this number the owner sees a warning. */
 export const LOW_CREDITS = 20;
-export const CREDIT_REASONS = ['PACK', 'CORRECTION', 'SMS', 'REFUND'] as const;
+export const CREDIT_REASONS = ['PACK', 'CORRECTION', 'SMS', 'WHATSAPP', 'REFUND'] as const;
 export type CreditReason = (typeof CREDIT_REASONS)[number];
 
 export const addCreditsSchema = z.object({
@@ -30,9 +30,9 @@ export interface CreditEntrySummary {
 }
 export interface CreditDetails {
   balance: number;
-  /** An SMS service is connected to Dowr. */
+  /** An SMS or WhatsApp service is connected to Dowr. */
   available: boolean;
-  /** At least one queue sends SMS. */
+  /** At least one queue sends messages. */
   inUse: boolean;
   entries: CreditEntrySummary[];
 }

@@ -9,6 +9,7 @@ import {
   browser,
   createTestApp,
   openQueue,
+  scan as scanCode,
   setPlan,
   type TestQueue,
 } from './helpers.js';
@@ -19,18 +20,7 @@ beforeAll(async () => {
 });
 afterAll(() => app.close());
 
-/** A customer who has just scanned a code of the shop, like the web app's /t/ route does it. */
-async function scan(shop: TestQueue, type: 'QR' | 'NFC' = 'QR') {
-  const { body } = await shop.client
-    .post(`/v1/businesses/${shop.businessId}/entry-points`)
-    .send({ type, label: 'Door', targetId: shop.queue.id })
-    .expect(201);
-  const customer = browser(app);
-  const code = body.url.split('/').at(-1);
-  const scanned = await customer.post(`/v1/public/entry-points/${code}/scan`).expect(200);
-  customer.jar.setCookie(`${JOIN_COOKIE}=${scanned.body.joinToken}`);
-  return customer;
-}
+const scan = (shop: TestQueue, type?: 'QR' | 'NFC') => scanCode(app, shop, type);
 const join = (customer: Browser, shop: TestQueue, body: object = {}) =>
   customer.post(`/v1/public/queue/${shop.queue.id}/join`).send({ locale: 'fr', ...body });
 const see = async (customer: Browser, shop: TestQueue) =>
@@ -128,7 +118,14 @@ describe('joining', () => {
     const [shop, other] = [await openQueue(app), await openQueue(app)];
     const { body } = await browser(app).get(`/v1/public/queues/${shop.slug}`).expect(200);
     expect(body.queues).toEqual([
-      { id: shop.queue.id, name: { fr: 'Coiffure' }, blocked: null, waiting: 0, waitMinutes: 0 },
+      {
+        id: shop.queue.id,
+        name: { fr: 'Coiffure' },
+        blocked: null,
+        branch: null,
+        waiting: 0,
+        waitMinutes: 0,
+      },
     ]);
     await browser(app).get(`/v1/public/queue/${shop.slug}/${other.queue.id}`).expect(404);
   });

@@ -6,27 +6,24 @@ import {
   type Platform,
   type TicketInput,
   type TicketSource,
+  type transferSchema,
 } from '@dowr/shared';
+import type { z } from 'zod';
 import { AuditService } from '../audit/audit.service.js';
 import type { CurrentMembership } from '../auth/auth.guard.js';
 import { AppError } from '../common/app-error.js';
 import { randomToken } from '../common/tokens.js';
-import type { Business, Prisma, Queue, Ticket } from '../generated/prisma/client.js';
+import type { Branch, Business, Prisma, Queue, Ticket } from '../generated/prisma/client.js';
 import { PlansService } from '../plans/plans.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AlertsService } from './alerts.service.js';
-import {
-  ALMOST_AHEAD,
-  LINE_ORDER,
-  LiveService,
-  noShowDeadline,
-  serviceDate,
-} from './live.service.js';
+import { needsCheckIn, noShowDeadline } from './check-in.js';
+import { ALMOST_AHEAD, LINE_ORDER, LiveService, serviceDate } from './live.service.js';
 import { ACTIVE, IN_QUEUE, lockQueues, transaction } from './queue-lock.js';
 
 type Db = Prisma.TransactionClient;
 const DELAY_PLACES = 2;
-type LockedQueue = Queue & { business: Business };
+type LockedQueue = Queue & { business: Business; branch: Branch };
 export interface JoinOptions {
   source: TicketSource;
   locale?: Locale;
@@ -54,10 +51,10 @@ export class LineService {
     const ticket = await transaction(this.prisma, async (db) => {
       const found = await db.queue.findUnique({
         where: { id: queueId },
-        include: { business: true },
+        include: { business: true, branch: true },
       });
       if (!found) throw notFound();
-      const today = serviceDate(found.business, now);
+      const today = serviceDate(found, now);
       await this.plans.assertRoom(db, found.businessId, 'ticketsPerDay', (tx) =>
         tx.ticket.count({
           where: { queue: { businessId: found.businessId }, serviceDate: today },
@@ -95,12 +92,7 @@ export class LineService {
       if (queue.phoneRequired && !byStaff && !input.phone) throw invalid('phone', 'required');
       await this.refuseSecondTicket(db, queueId, deviceId, input.phone);
 
-      const isNewDay = queue.counterDate?.getTime() !== today.getTime();
-      const number = (isNewDay ? 0 : queue.dailyCounter) + 1;
-      await db.queue.update({
-        where: { id: queueId },
-        data: { dailyCounter: number, counterDate: today },
-      });
+      const number = await this.nextNumber(db, queue, today);
       const ahead = await db.ticket.count({
         where: {
           queueId,
@@ -201,6 +193,95 @@ export class LineService {
     if (isNew) await this.publish(queueId, [await this.find(ticketId)]);
   }
 
+  /** Someone who joined online is at the door. The normal no-show time starts now. */
+  async checkIn(ticketId: string) {
+    const { queueId } = await this.find(ticketId);
+    const ticket = await transaction(this.prisma, async (db) => {
+      await this.lock(db, queueId);
+      const current = await db.ticket.findUniqueOrThrow({ where: { id: ticketId } });
+      if (!needsCheckIn(current)) return null;
+      if (!['WAITING', 'CALLED'].includes(current.status)) throw badStatus(current);
+      return db.ticket.update({ where: { id: ticketId }, data: { checkedInAt: new Date() } });
+    });
+    if (ticket) await this.publish(queueId, [ticket]);
+  }
+
+  /**
+   * Sends someone to another service or counter: reception, then the blood test. They keep their
+   * order of arrival, so they go before people who came later. Another queue gives a new number.
+   */
+  async transfer(
+    member: CurrentMembership,
+    ticketId: string,
+    { serviceId, counterId }: z.infer<typeof transferSchema>,
+  ): Promise<Ticket> {
+    const { queueId } = await this.find(ticketId);
+    const { businessId, id: memberId } = member;
+    const target = await this.prisma.service.findFirst({
+      where: { id: serviceId, isActive: true, queue: { businessId } },
+    });
+    if (!target) throw invalid('serviceId');
+    const { before, ticket } = await transaction(this.prisma, async (db) => {
+      await lockQueues(db, [queueId, target.queueId]);
+      const queue = await this.lock(db, target.queueId);
+      if (!hasFeature(effectivePlan(queue.business), 'transfer')) {
+        const details = { feature: 'transfer' };
+        throw new AppError(403, 'PLAN_FEATURE', 'Not included in this plan', details);
+      }
+      const before = await db.ticket.findUniqueOrThrow({ where: { id: ticketId } });
+      const isWaiting = before.status === 'WAITING';
+      if (before.queueId !== queueId || !(isWaiting || isActive(before))) throw badStatus(before);
+      if (counterId) {
+        const where = { id: counterId, isActive: true, queues: { some: { id: queue.id } } };
+        if ((await db.counter.count({ where })) === 0) throw invalid('counterId');
+      }
+      const isNewQueue = queue.id !== queueId;
+      if (isNewQueue && queue.state === 'CLOSED') {
+        throw new AppError(409, 'QUEUE_CLOSED', 'The queue takes no new customers');
+      }
+      const today = serviceDate(queue);
+      if (isNewQueue) await this.refuseSecondTicket(db, queue.id, before.deviceId, before.phone);
+      const number = isNewQueue ? await this.nextNumber(db, queue, today) : before.number;
+      // A counter shared by two queues may have just closed this ticket
+      const [ticket] = await db.ticket.updateManyAndReturn({
+        where: { id: ticketId, status: before.status },
+        data: {
+          status: 'WAITING',
+          queueId: queue.id,
+          serviceId,
+          preferredCounterId: counterId,
+          ...(isNewQueue && {
+            number,
+            displayCode: `${queue.prefix}${number}`,
+            serviceDate: today,
+          }),
+          counterId: null,
+          handledById: null,
+          calledAt: null,
+          comingAt: null,
+          startedAt: null,
+          almostNotifiedAt: null,
+          // They were with someone until now: a new wait starts
+          ...(!isWaiting && {
+            joinedAt: new Date(),
+            checkedInAt: before.checkedInAt ?? new Date(),
+          }),
+        },
+      });
+      if (!ticket) throw badStatus(before);
+      const data = { memberId, from: queueId, to: queue.id };
+      await this.audit.log(
+        { action: 'ticket.transferred', businessId, targetId: ticketId, data },
+        db,
+      );
+      return { before, ticket };
+    });
+    // The first queue, its counter, then the new queue
+    await this.publish(queueId, [before]);
+    await this.publish(ticket.queueId, [ticket]);
+    return ticket;
+  }
+
   /** "I need more time": lets the next two people go first. */
   async delay(ticketId: string) {
     const { queueId } = await this.find(ticketId);
@@ -285,7 +366,7 @@ export class LineService {
         const ticket = await db.ticket.update({ where: { id: ticketId }, data });
         return { ticket, closed: null };
       }
-      const isToday = current.serviceDate.getTime() === serviceDate(queue.business).getTime();
+      const isToday = current.serviceDate.getTime() === serviceDate(queue).getTime();
       if (current.status !== 'NO_SHOW' || !isToday) throw badStatus(current);
       await this.refuseSecondTicket(db, queueId, current.deviceId, current.phone);
       const closed = await this.freeCounter(db, queue, counterId);
@@ -309,7 +390,7 @@ export class LineService {
     const changed = await transaction(this.prisma, async (db) => {
       const queue = await this.lock(db, queueId);
       const ticket = await db.ticket.findUniqueOrThrow({ where: { id: ticketId } });
-      const deadline = noShowDeadline(ticket, queue.noShowAfterMin);
+      const deadline = noShowDeadline(ticket, queue);
       if (ticket.status !== 'CALLED' || !deadline || deadline > now) return null;
       await db.ticket.update({
         where: { id: ticketId },
@@ -335,7 +416,7 @@ export class LineService {
         where: {
           queueId,
           status: 'WAITING',
-          serviceDate: { lt: serviceDate(queue.business, now) },
+          serviceDate: { lt: serviceDate(queue, now) },
         },
         data: { status: 'EXPIRED', finishedAt: now },
       });
@@ -372,7 +453,7 @@ export class LineService {
     await lockQueues(db, [queueId]);
     const queue = await db.queue.findUnique({
       where: { id: queueId },
-      include: { business: true },
+      include: { business: true, branch: true },
     });
     if (!queue) throw notFound();
     return queue;
@@ -412,7 +493,7 @@ export class LineService {
       where: {
         queueId: queue.id,
         status: 'WAITING',
-        serviceDate: serviceDate(queue.business, now),
+        serviceDate: serviceDate(queue, now),
         OR: [{ preferredCounterId: null }, { preferredCounterId: counterId }],
       },
       orderBy: [...LINE_ORDER],
@@ -422,6 +503,17 @@ export class LineService {
       where: { id: next.id },
       data: { status: 'CALLED', calledAt: now, counterId, handledById: memberId },
     });
+  }
+
+  /** The queue must be locked. */
+  private async nextNumber(db: Db, queue: Queue, today: Date) {
+    const isNewDay = queue.counterDate?.getTime() !== today.getTime();
+    const number = (isNewDay ? 0 : queue.dailyCounter) + 1;
+    await db.queue.update({
+      where: { id: queue.id },
+      data: { dailyCounter: number, counterDate: today },
+    });
+    return number;
   }
 
   private async pickService(db: Db, queueId: string, serviceId: string | null) {
@@ -491,6 +583,7 @@ export class LineService {
   }
 }
 
+const isActive = ({ status }: Ticket) => status === 'CALLED' || status === 'SERVING';
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Not found');
 const invalid = (field: string, message = 'invalid') =>
   new AppError(400, 'VALIDATION', 'Invalid input', { fields: { [field]: message } });

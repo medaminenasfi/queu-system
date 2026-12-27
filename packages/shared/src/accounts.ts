@@ -41,7 +41,7 @@ const period = z
 export const openingHoursSchema = z.partialRecord(z.enum(DAYS), z.array(period).max(3, 'time'));
 export type OpeningHours = z.infer<typeof openingHoursSchema>;
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z
     .string()
     .trim()
@@ -95,6 +95,7 @@ export const updateBusinessSchema = z
     openingHours: openingHoursSchema.nullable(),
     themeColor,
     googleReviewUrl,
+    hideBranding: z.boolean(),
   })
   .partial();
 
@@ -129,6 +130,7 @@ export interface BusinessDetails {
   openingHours: OpeningHours | null;
   themeColor: string;
   googleReviewUrl: string | null;
+  hideBranding: boolean;
   /** The plan in force now: an expired Pro Ultimate is FREE. */
   plan: Plan;
   planUntil: string | null;

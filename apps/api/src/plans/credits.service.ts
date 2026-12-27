@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { addCreditsSchema, CreditEntrySummary, CreditReason } from '@dowr/shared';
+import type {
+  addCreditsSchema,
+  CreditEntrySummary,
+  CreditReason,
+  MessageChannel,
+} from '@dowr/shared';
 import type { z } from 'zod';
 import { AuditService } from '../audit/audit.service.js';
 import { AppError } from '../common/app-error.js';
@@ -17,10 +22,8 @@ export class CreditsService {
   ) {}
 
   /** Takes one credit. False when none is left. */
-  spend(businessId: string, ticketId: string) {
-    return this.prisma.$transaction((db) =>
-      this.change(db, businessId, -1, { reason: 'SMS', ticketId }),
-    );
+  spend(businessId: string, ticketId: string, reason: MessageChannel) {
+    return this.prisma.$transaction((db) => this.change(db, businessId, -1, { reason, ticketId }));
   }
 
   refund(businessId: string, ticketId: string) {

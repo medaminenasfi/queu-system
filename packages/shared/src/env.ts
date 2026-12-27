@@ -30,6 +30,9 @@ export const apiEnvSchema = urlEnvSchema.extend({
   SMS_GATEWAY_URL: z.url().optional(),
   SMS_GATEWAY_TOKEN: z.string().min(1).optional(),
   SMS_SENDER: z.string().max(11).default('Dowr'),
+  /** Without these two, WhatsApp is off (in development messages arrive in the local inbox). */
+  WHATSAPP_API_URL: z.url().optional(),
+  WHATSAPP_TOKEN: z.string().min(1).optional(),
   SENTRY_DSN: z.url().optional(),
 });
 

@@ -6,6 +6,7 @@ import {
   type createServiceSchema,
   effectivePlan,
   hasFeature,
+  type Locale,
   type LocalizedText,
   type ProFeature,
   type QueueSettings,
@@ -21,6 +22,7 @@ import type { CurrentMembership } from '../auth/auth.guard.js';
 import { AppError } from '../common/app-error.js';
 import { TargetRegistry } from '../entry-points/target-registry.js';
 import { type Counter, Prisma, type Queue, type Service } from '../generated/prisma/client.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { PlansService } from '../plans/plans.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { LiveService } from './live.service.js';
@@ -40,6 +42,7 @@ export class QueuesService {
     private readonly plans: PlansService,
     private readonly audit: AuditService,
     private readonly live: LiveService,
+    private readonly notifications: NotificationsService,
     targets: TargetRegistry,
   ) {
     targets.register('QUEUE', async (businessId, id) => {
@@ -49,18 +52,32 @@ export class QueuesService {
 
   async list(businessId: string): Promise<QueueSetup> {
     const orderBy = { createdAt: 'asc' } as const;
-    const [queues, counters] = await Promise.all([
+    const [queues, counters, branches] = await Promise.all([
       this.prisma.queue.findMany({ where: { businessId }, orderBy, include: WITH_LINKS }),
       this.prisma.counter.findMany({
         where: { businessId },
         orderBy,
         include: { queues: { select: { id: true } } },
       }),
+      this.prisma.branch.findMany({
+        where: { businessId },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: { id: true, name: true },
+      }),
     ]);
-    return { queues: queues.map(toQueue), counters: counters.map(toCounter) };
+    const channels = {
+      sms: this.notifications.has('SMS'),
+      whatsapp: this.notifications.has('WHATSAPP'),
+    };
+    return {
+      queues: queues.map(toQueue),
+      counters: counters.map(toCounter),
+      branches,
+      channels,
+    };
   }
 
-  /** A new queue is ready to use: it gets every existing counter, or a first one. */
+  /** A new queue is ready to use: it gets the counters of its branch, or a first one. */
   async create(member: CurrentMembership, input: z.infer<typeof createQueueSchema>) {
     const { businessId } = member;
     const queue = await transaction(this.prisma, async (db) => {
@@ -68,10 +85,20 @@ export class QueuesService {
         tx.queue.count({ where: { businessId } }),
       );
       await this.assertServices(db, businessId, input.services.length);
-      const counters = await db.counter.findMany({ where: { businessId, isActive: true } });
+      const branch = await this.pickBranch(db, businessId, input.branchId);
+      const counters = await db.counter.findMany({
+        where: {
+          businessId,
+          isActive: true,
+          // Not linked to any queue: free to use anywhere
+          OR: [{ queues: { some: { branchId: branch.id } } }, { queues: { none: {} } }],
+        },
+      });
+      if (counters.length === 0) await this.assertCounter(db, businessId);
       const queue = await db.queue.create({
         data: {
           businessId,
+          branchId: branch.id,
           name: input.name,
           prefix: input.prefix,
           services: { create: input.services },
@@ -104,6 +131,9 @@ export class QueuesService {
         autoClose: 'autoClose',
         smsAlmost: 'sms',
         smsCalled: 'sms',
+        useWhatsapp: 'whatsapp',
+        allowRemote: 'remote',
+        maxDistance: 'location',
       } as const;
       for (const [key, feature] of Object.entries(paid) as [keyof typeof paid, ProFeature][]) {
         const value = input[key];
@@ -111,6 +141,11 @@ export class QueuesService {
         if (value && isNew && !hasFeature(effectivePlan(current.business), feature)) {
           throw new AppError(403, 'PLAN_FEATURE', 'Not included in this plan', { feature });
         }
+      }
+      const branchId = input.branchId ?? current.branchId;
+      const branch = await this.pickBranch(db, member.businessId, branchId);
+      if (input.maxDistance && branch.latitude === null) {
+        throw new AppError(409, 'NO_LOCATION', 'Set the location of the branch first');
       }
       const { question, waitingMessage, ...rest } = input;
       const queue = await db.queue.update({
@@ -249,6 +284,15 @@ export class QueuesService {
     return toCounter(counter);
   }
 
+  private async pickBranch(db: Db, businessId: string, id?: string) {
+    const branch = await db.branch.findFirst({
+      where: { businessId, ...(id && { id }) },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    if (branch) return branch;
+    throw new AppError(400, 'VALIDATION', 'Invalid input', { fields: { branchId: 'invalid' } });
+  }
+
   private assertServices(db: Db, businessId: string, adding: number) {
     return this.plans.assertRoom(db, businessId, 'services', async (tx) => {
       const where = { isActive: true, queue: { businessId } };
@@ -310,6 +354,12 @@ function toQueue(
     autoClose: queue.autoClose,
     smsAlmost: queue.smsAlmost,
     smsCalled: queue.smsCalled,
+    useWhatsapp: queue.useWhatsapp,
+    allowRemote: queue.allowRemote,
+    checkInMin: queue.checkInMin,
+    maxDistance: queue.maxDistance,
+    voices: queue.voices as Locale[],
+    branchId: queue.branchId,
     hasDisplay: queue.displayKeyHash !== null,
     services: queue.services.map(toService),
     counterIds: queue.counters.map((counter) => counter.id),

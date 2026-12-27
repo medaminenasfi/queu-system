@@ -4,6 +4,7 @@ import {
   effectivePlan,
   hasFeature,
   type Locale,
+  type MessageChannel,
   type Plan,
   type pushSubscriptionSchema,
   type Urls,
@@ -12,14 +13,18 @@ import type { z } from 'zod';
 import { AppError } from '../common/app-error.js';
 import { ENV, URLS } from '../config/config.tokens.js';
 import type { Business, Queue, Ticket } from '../generated/prisma/client.js';
-import { NotificationsService } from '../notifications/notifications.service.js';
+import {
+  type NotificationMessage,
+  NotificationsService,
+} from '../notifications/notifications.service.js';
 import { fitSms } from '../notifications/sms.text.js';
 import { CreditsService } from '../plans/credits.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ALERT_TEXTS, type AlertType, SMS_TEXTS } from './alert.texts.js';
+import { ALERT_TEXTS, type AlertType, SMS_TEXTS, WHATSAPP_TEMPLATES } from './alert.texts.js';
+import { needsCheckIn } from './check-in.js';
 
 const DEVICES_PER_TICKET = 5;
-const TTL_SECONDS: Record<AlertType, number> = { ALMOST: 600, CALLED: 300 };
+const TTL_SECONDS: Record<AlertType, number> = { ALMOST: 600, LEAVE: 600, CALLED: 300 };
 
 /** Messages that reach customers when the ticket page is closed. */
 @Injectable()
@@ -39,15 +44,15 @@ export class AlertsService {
     return (isOn && this.env.VAPID_PUBLIC_KEY) || null;
   }
 
-  /** Will a customer of this queue who leaves a phone number get an SMS? */
-  sendsSms(queue: Queue & { business: Business }) {
-    const { business, smsAlmost, smsCalled } = queue;
-    return (
-      (smsAlmost || smsCalled) &&
-      business.smsCredits > 0 &&
-      hasFeature(effectivePlan(business), 'sms') &&
-      this.notifications.has('SMS')
-    );
+  /** How a customer of this queue who leaves a phone number is told, best way first. */
+  channels(queue: Queue & { business: Business }): MessageChannel[] {
+    const { business, smsAlmost, smsCalled, useWhatsapp } = queue;
+    if (!(smsAlmost || smsCalled) || business.smsCredits <= 0) return [];
+    const plan = effectivePlan(business);
+    const wanted: MessageChannel[] = [];
+    if (useWhatsapp && hasFeature(plan, 'whatsapp')) wanted.push('WHATSAPP');
+    if (hasFeature(plan, 'sms')) wanted.push('SMS');
+    return wanted.filter((name) => this.notifications.has(name));
   }
 
   async subscribe(
@@ -79,7 +84,7 @@ export class AlertsService {
       where: { id: ticket.id, status: 'WAITING', almostNotifiedAt: null },
       data: { almostNotifiedAt: new Date() },
     });
-    if (count > 0) this.start(ticket.id, 'ALMOST');
+    if (count > 0) this.start(ticket.id, needsCheckIn(ticket) ? 'LEAVE' : 'ALMOST');
     return count > 0;
   }
 
@@ -130,23 +135,27 @@ export class AlertsService {
     const body = fitSms(business.name, (name) =>
       SMS_TEXTS[locale][type]({ ...details, business: name }),
     );
-    await this.sms(ticket.queue, ticketId, type, { to: ticket.phone, body });
+    const number = [details.code, details.counter].filter(Boolean).join(', ');
+    const values = [number, business.name];
+    const template = { name: WHATSAPP_TEMPLATES[type], locale, values };
+    await this.message(ticket.queue, ticketId, type, { to: ticket.phone, body, template });
   }
 
-  /** The credit is taken first and given back if the SMS doesn't leave. */
-  private async sms(
+  /** The credit is taken first and given back if the message doesn't leave. */
+  private async message(
     queue: Queue & { business: Business },
     ticketId: string,
     type: AlertType,
-    { to, body }: { to: string; body: string },
+    content: Pick<NotificationMessage, 'to' | 'body' | 'template'>,
   ) {
     const { businessId } = queue;
-    if (!this.sendsSms(queue) || !(await this.credits.spend(businessId, ticketId))) return;
-    const message = { to, title: '', body, url: '', ttlSeconds: TTL_SECONDS[type] };
-    const status = await this.notifications.send('SMS', message);
-    if (status !== 'SENT') await this.credits.refund(businessId, ticketId);
-    await this.prisma.notificationLog.create({
-      data: { ticketId, channel: 'SMS', type, status },
-    });
+    const message = { ...content, title: '', url: '', ttlSeconds: TTL_SECONDS[type] };
+    for (const channel of this.channels(queue)) {
+      if (!(await this.credits.spend(businessId, ticketId, channel))) return;
+      const status = await this.notifications.send(channel, message);
+      if (status !== 'SENT') await this.credits.refund(businessId, ticketId);
+      await this.prisma.notificationLog.create({ data: { ticketId, channel, type, status } });
+      if (status === 'SENT') return;
+    }
   }
 }

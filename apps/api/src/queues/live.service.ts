@@ -5,6 +5,7 @@ import {
   effectivePlan,
   hasFeature,
   type LiveQueue,
+  type Locale,
   type LocalizedText,
   type OpeningHours,
   PLAN_LIMITS,
@@ -12,11 +13,12 @@ import {
   type StaffTicket,
   type TicketView,
 } from '@dowr/shared';
-import type { Business, Queue, Service, Ticket } from '../generated/prisma/client.js';
+import type { Branch, Business, Queue, Service, Ticket } from '../generated/prisma/client.js';
 import { toPublicBusiness } from '../entry-points/entry-points.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import { AlertsService } from './alerts.service.js';
+import { needsCheckIn, noShowDeadline } from './check-in.js';
 import { estimateLine, realMinutes } from './estimate.js';
 import { ACTIVE } from './queue-lock.js';
 
@@ -26,17 +28,18 @@ const FULL = { service: true, queue: true } as const;
 export const ALMOST_AHEAD = 2;
 export const LINE_ORDER = [{ priority: 'desc' }, { sortKey: 'asc' }, { number: 'asc' }] as const;
 
-export const serviceDate = (business: Business, now = new Date()) =>
-  serviceDateOf(now, business.timezone, business.openingHours as OpeningHours | null);
+/** Someone who joined online is told to leave when the wait gets this short, in minutes. */
+const LEAVE_MINUTES = 20;
 
-/** "I'm coming" gives the same time again, once. */
-export function noShowDeadline(
-  ticket: Pick<Ticket, 'calledAt' | 'comingAt'>,
-  noShowAfterMin: number,
-) {
-  if (!ticket.calledAt) return null;
-  return new Date(ticket.calledAt.getTime() + noShowAfterMin * (ticket.comingAt ? 2 : 1) * 60_000);
+interface Place {
+  business: Business;
+  branch: Branch;
 }
+/** A branch may have its own opening hours. */
+export const hoursOf = ({ business, branch }: Place) =>
+  (branch.openingHours ?? business.openingHours) as OpeningHours | null;
+export const serviceDate = (place: Place, now = new Date()) =>
+  serviceDateOf(now, place.business.timezone, hoursOf(place));
 
 /** Reads the state of a queue, and sends it to everyone who is watching. */
 @Injectable()
@@ -70,7 +73,7 @@ export class LiveService {
 
   async queue(id: string, now = new Date()): Promise<LiveQueue> {
     const { queue, waiting, estimates } = await this.line(id, now);
-    const today = { queueId: id, serviceDate: serviceDate(queue.business, now) };
+    const today = { queueId: id, serviceDate: serviceDate(queue, now) };
     const counterIds = queue.counters.map((counter) => counter.id);
     const [active, latest, noShows, servedToday, ticketsToday] = await Promise.all([
       // A counter that serves several queues may be busy with another one
@@ -102,6 +105,7 @@ export class LiveService {
       now: new Date().toISOString(),
       canWriteNotes: hasFeature(effectivePlan(queue.business, now), 'notes'),
       canReorder: hasFeature(effectivePlan(queue.business, now), 'priority'),
+      canTransfer: hasFeature(effectivePlan(queue.business, now), 'transfer'),
       ticketsToday,
       ticketLimit: PLAN_LIMITS[effectivePlan(queue.business, now)].ticketsPerDay,
       servedToday,
@@ -127,9 +131,9 @@ export class LiveService {
   /** Copies safe fields one by one, so a new staff field can never appear on a TV. */
   async display(id: string, live?: LiveQueue): Promise<DisplayState> {
     const { name, state, counters, waiting } = live ?? (await this.queue(id));
-    const { business } = await this.prisma.queue.findUniqueOrThrow({
+    const { business, voices } = await this.prisma.queue.findUniqueOrThrow({
       where: { id },
-      include: { business: true },
+      include: { business: { include: { slides: { orderBy: { createdAt: 'asc' } } } } },
     });
     return {
       business: toPublicBusiness(business),
@@ -143,6 +147,8 @@ export class LiveService {
       })),
       next: waiting.slice(0, DISPLAY_NEXT).map(({ code }) => code),
       waiting: waiting.length,
+      voices: voices as Locale[],
+      slides: business.slides.map(({ url }) => url),
     };
   }
 
@@ -197,8 +203,9 @@ export class LiveService {
       const view = toView(ticket, null, estimates[index]);
       const room = `ticket:${ticket.publicToken}`;
       this.realtime.emit(room, 'ticket:position', view);
-      const isClose = view.ahead <= ALMOST_AHEAD && !ticket.almostNotifiedAt;
-      if (mayAlert && isClose && (await this.alerts.almost(ticket))) {
+      const isClose =
+        view.ahead <= ALMOST_AHEAD || (view.needsCheckIn && view.waitMinutes <= LEAVE_MINUTES);
+      if (mayAlert && isClose && !ticket.almostNotifiedAt && (await this.alerts.almost(ticket))) {
         this.realtime.emit(room, 'ticket:almost', view);
       }
     }
@@ -219,11 +226,12 @@ export class LiveService {
       where: { id: queueId },
       include: {
         business: true,
+        branch: true,
         counters: { where: { isActive: true }, orderBy: { createdAt: 'asc' } },
       },
     });
     const waiting = await this.prisma.ticket.findMany({
-      where: { queueId, status: 'WAITING', serviceDate: serviceDate(queue.business, now) },
+      where: { queueId, status: 'WAITING', serviceDate: serviceDate(queue, now) },
       orderBy: [...LINE_ORDER],
       include: FULL,
     });
@@ -270,13 +278,12 @@ export function toStaffTicket(ticket: FullTicket): StaffTicket {
     note: ticket.note,
     preferredCounterId: ticket.preferredCounterId,
     isPriority: ticket.priority > 0,
+    needsCheckIn: needsCheckIn(ticket),
     joinedAt: ticket.joinedAt.toISOString(),
     calledAt: ticket.calledAt?.toISOString() ?? null,
     comingAt: ticket.comingAt?.toISOString() ?? null,
     startedAt: ticket.startedAt?.toISOString() ?? null,
-    noShowAt: called
-      ? (noShowDeadline(ticket, ticket.queue.noShowAfterMin)?.toISOString() ?? null)
-      : null,
+    noShowAt: called ? (noShowDeadline(ticket, ticket.queue)?.toISOString() ?? null) : null,
   };
 }
 
@@ -292,5 +299,6 @@ function toView(
     counter,
     calledAt: ticket.calledAt?.toISOString() ?? null,
     comingAt: ticket.comingAt?.toISOString() ?? null,
+    needsCheckIn: needsCheckIn(ticket),
   };
 }

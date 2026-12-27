@@ -68,6 +68,7 @@ model Business {
   timezone        String    @default("Africa/Tunis")
   openingHours    Json?
   googleReviewUrl String?
+  hideBranding    Boolean   @default(false)
   plan            Plan      @default(FREE)
   planUntil       DateTime? // in the past: treated as FREE
   smsCredits      Int       @default(0) // always equal to the sum of its CreditEntry rows
@@ -78,6 +79,35 @@ model Business {
   creditEntries   CreditEntry[]
   queues          Queue[]
   counters        Counter[]
+  branches        Branch[]
+  slides          Slide[]
+}
+
+/// A place of the business. Every business has at least one.
+model Branch {
+  id           String   @id @default(cuid())
+  businessId   String
+  name         String
+  address      String? // empty: the business's
+  openingHours Json? // empty: the business's
+  latitude     Float?
+  longitude    Float?
+  createdAt    DateTime @default(now())
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  queues       Queue[]
+
+  @@index([businessId])
+}
+
+/// A picture for the TV screens.
+model Slide {
+  id         String   @id @default(cuid())
+  businessId String
+  url        String
+  createdAt  DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
 }
 
 model Member {
@@ -128,7 +158,7 @@ model CreditEntry {
   businessId String
   delta      Int
   balance    Int // after this entry
-  reason     String // PACK | CORRECTION | SMS | REFUND
+  reason     String // PACK | CORRECTION | SMS | WHATSAPP | REFUND
   ticketId   String?
   amountTnd  Decimal? @db.Decimal(10, 3)
   note       String?
@@ -181,6 +211,7 @@ enum TicketSource {
 model Queue {
   id             String     @id @default(cuid())
   businessId     String
+  branchId       String
   name           Json // { fr, ar, en }
   state          QueueState @default(CLOSED)
   openedAt       DateTime? // last opening: a later closing time closes the queue once
@@ -194,16 +225,23 @@ model Queue {
   autoClose      Boolean    @default(false)
   smsAlmost      Boolean    @default(false)
   smsCalled      Boolean    @default(false)
+  useWhatsapp    Boolean    @default(false) // WhatsApp first, SMS when it fails
+  allowRemote    Boolean    @default(false)
+  checkInMin     Int        @default(5) // for people who joined online, after the call
+  maxDistance    Int? // metres; empty: no location check
+  voices         String[]   @default([])
   dailyCounter   Int        @default(0)
   counterDate    DateTime?  @db.Date
   displayKeyHash String?    @unique
   createdAt      DateTime   @default(now())
   business       Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branch         Branch     @relation(fields: [branchId], references: [id])
   services       Service[]
   counters       Counter[]
   tickets        Ticket[]
 
   @@index([businessId])
+  @@index([branchId])
 }
 
 model Service {
@@ -262,6 +300,7 @@ model Ticket {
   almostNotifiedAt   DateTime?
   calledAt           DateTime?
   comingAt           DateTime?
+  checkedInAt        DateTime? // joined online, then scanned the code at the door
   startedAt          DateTime?
   finishedAt         DateTime?
   anonymizedAt       DateTime?
@@ -308,7 +347,7 @@ model NotificationLog {
   id        String   @id @default(cuid())
   ticketId  String
   channel   String // PUSH | SMS | WHATSAPP
-  type      String // ALMOST | CALLED
+  type      String // ALMOST | LEAVE | CALLED
   status    String // SENT | FAILED | GONE
   createdAt DateTime @default(now())
   ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)

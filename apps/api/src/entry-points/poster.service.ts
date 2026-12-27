@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import { AppError } from '../common/app-error.js';
 import { URLS } from '../config/config.tokens.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { toPublicBusiness } from './entry-points.service.js';
 import { StorageService } from '../uploads/storage.service.js';
 
 const TEXTS: Record<Locale, { title: string; text: string }> = {
@@ -104,7 +105,9 @@ export class PosterService {
           h(
             Text,
             { style: { fontSize: 10, color: '#556863' } },
-            `${url.replace(/^https?:\/\//, '')}   ·   Dowr`,
+            [url.replace(/^https?:\/\//, ''), toPublicBusiness(business).branding && 'Dowr']
+              .filter(Boolean)
+              .join('   ·   '),
           ),
         ),
       ),

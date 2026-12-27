@@ -45,6 +45,8 @@ export interface PublicBusiness {
   languages: Locale[];
   /** The business's own colour. Null: Dowr's colours. */
   color: string | null;
+  /** Show "Powered by Dowr". */
+  branding: boolean;
 }
 export const JOIN_SECONDS = 15 * 60;
 export const JOIN_COOKIE = 'dowr_join';

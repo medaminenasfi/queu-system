@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { Locale } from '@dowr/shared';
 
 export type ChannelName = 'PUSH' | 'SMS' | 'WHATSAPP';
 export interface NotificationMessage {
@@ -7,6 +8,8 @@ export interface NotificationMessage {
   title: string;
   body: string;
   url: string;
+  /** WhatsApp only accepts approved texts, by name. */
+  template?: { name: string; locale: Locale; values: string[] };
   /** After this many seconds the message is no longer useful. */
   ttlSeconds: number;
 }

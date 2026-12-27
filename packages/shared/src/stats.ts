@@ -1,10 +1,16 @@
 import { z } from 'zod';
+import { DEFAULT_LOCALE, LOCALES } from './locales.js';
 import type { LocalizedText } from './queues.js';
 
 export const STATS_RANGES = { today: 1, '7d': 7, '30d': 30 } as const;
 export type StatsRange = keyof typeof STATS_RANGES;
 export const statsQuerySchema = z.object({
   range: z.enum(Object.keys(STATS_RANGES) as [StatsRange, ...StatsRange[]]).default('today'),
+  /** Empty: all branches. */
+  branch: z.string().max(40).optional(),
+});
+export const exportQuerySchema = statsQuerySchema.extend({
+  locale: z.enum(LOCALES).default(DEFAULT_LOCALE),
 });
 
 /** Which kind of phone joined: shows how many turns are missed without SMS. */
@@ -29,6 +35,16 @@ export interface StatsOverview {
 export type StatsDay = { date: string; served: number; waitMinutes: number | null };
 /** People who joined, by weekday (0 = Monday) and local hour. Empty hours are left out. */
 export type StatsHour = { day: number; hour: number; tickets: number };
+
+/** Work of one person, or of the automatic calls when `name` is empty. */
+export interface StaffStats {
+  id: string | null;
+  name: string | null;
+  served: number;
+  noShows: number;
+  /** Average time with a customer, in minutes. */
+  serviceMinutes: number | null;
+}
 
 export const feedbackSchema = z
   .object({

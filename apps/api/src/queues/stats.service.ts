@@ -3,9 +3,13 @@ import {
   effectivePlan,
   type FeedbackItem,
   hasFeature,
+  type Locale,
   type LocalizedText,
+  type OpeningHours,
   type Platform,
   type ProFeature,
+  serviceDateOf,
+  type StaffStats,
   STATS_RANGES,
   type StatsDay,
   type StatsHour,
@@ -15,7 +19,7 @@ import {
 import { AppError } from '../common/app-error.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { serviceDate } from './live.service.js';
+import { ticketsCsv } from './stats.csv.js';
 
 const DAY_MS = 24 * 3600 * 1000;
 const FEEDBACK_SHOWN = 100;
@@ -28,8 +32,8 @@ export class StatsService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** "Served today" is for everyone. The rest needs Pro Ultimate. */
-  async overview(businessId: string, range: StatsRange): Promise<StatsOverview> {
-    const { hasStats, period } = await this.scope(businessId, range);
+  async overview(businessId: string, range: StatsRange, branch?: string): Promise<StatsOverview> {
+    const { hasStats, period } = await this.scope(businessId, range, branch);
     if (!hasStats && range !== 'today') throw notIncluded('statistics');
     const rows = await this.prisma.$queryRaw<
       {
@@ -69,8 +73,8 @@ export class StatsService {
     };
   }
 
-  async days(businessId: string, range: StatsRange): Promise<StatsDay[]> {
-    const { hasStats, period, dates } = await this.scope(businessId, range);
+  async days(businessId: string, range: StatsRange, branch?: string): Promise<StatsDay[]> {
+    const { hasStats, period, dates } = await this.scope(businessId, range, branch);
     if (!hasStats) throw notIncluded('statistics');
     const rows = await this.prisma.$queryRaw<StatsDay[]>`
       SELECT to_char(t."serviceDate", 'YYYY-MM-DD') AS date,
@@ -82,8 +86,8 @@ export class StatsService {
     );
   }
 
-  async hours(businessId: string, range: StatsRange): Promise<StatsHour[]> {
-    const { hasStats, period, timezone } = await this.scope(businessId, range);
+  async hours(businessId: string, range: StatsRange, branch?: string): Promise<StatsHour[]> {
+    const { hasStats, period, timezone } = await this.scope(businessId, range, branch);
     if (!hasStats) throw notIncluded('statistics');
     return this.prisma.$queryRaw<StatsHour[]>`
       SELECT (extract(isodow FROM moment) - 1)::int AS day, extract(hour FROM moment)::int AS hour,
@@ -93,6 +97,42 @@ export class StatsService {
         FROM "Ticket" t JOIN "Queue" q ON q.id = t."queueId" WHERE ${period}
       ) joined
       GROUP BY 1, 2 ORDER BY 1, 2`;
+  }
+
+  /** Who called and served how many people. */
+  async staff(businessId: string, range: StatsRange, branch?: string): Promise<StaffStats[]> {
+    const { hasStats, period } = await this.scope(businessId, range, branch);
+    if (!hasStats) throw notIncluded('statistics');
+    return this.prisma.$queryRaw<StaffStats[]>`
+      SELECT m.id, u.name,
+        (count(*) FILTER (WHERE t.status = 'SERVED'))::int AS served,
+        (count(*) FILTER (WHERE t.status = 'NO_SHOW'))::int AS "noShows",
+        (avg(extract(epoch FROM t."finishedAt" - coalesce(t."startedAt", t."calledAt")))
+          FILTER (WHERE t.status = 'SERVED') / 60)::float8 AS "serviceMinutes"
+      FROM "Ticket" t JOIN "Queue" q ON q.id = t."queueId"
+      LEFT JOIN "Member" m ON m.id = t."handledById" LEFT JOIN "User" u ON u.id = m."userId"
+      WHERE ${period} AND t.status IN ('SERVED', 'NO_SHOW')
+      GROUP BY m.id, u.name ORDER BY served DESC, u.name`;
+  }
+
+  /** One line per ticket. Without names, phones or notes: a file is never erased after 30 days. */
+  async csv(businessId: string, range: StatsRange, locale: Locale, branch?: string) {
+    const { hasStats, dates, timezone } = await this.scope(businessId, range, branch);
+    if (!hasStats) throw notIncluded('statistics');
+    const tickets = await this.prisma.ticket.findMany({
+      where: {
+        queue: { businessId, ...(branch && { branchId: branch }) },
+        serviceDate: { gte: new Date(dates[0]!), lte: new Date(dates.at(-1)!) },
+      },
+      orderBy: [{ joinedAt: 'asc' }, { number: 'asc' }],
+      include: {
+        queue: { include: { branch: true } },
+        service: true,
+        counter: true,
+        handledBy: { include: { user: true } },
+      },
+    });
+    return ticketsCsv(tickets, locale, timezone);
   }
 
   /** All of it, newest first. Never sorted or filtered by rating. */
@@ -114,9 +154,10 @@ export class StatsService {
     }));
   }
 
-  private async scope(businessId: string, range: StatsRange) {
+  private async scope(businessId: string, range: StatsRange, branch?: string) {
     const business = await this.prisma.business.findUniqueOrThrow({ where: { id: businessId } });
-    const today = serviceDate(business).getTime();
+    const hours = business.openingHours as OpeningHours | null;
+    const today = serviceDateOf(new Date(), business.timezone, hours).getTime();
     const days = STATS_RANGES[range];
     const dates = Array.from({ length: days }, (_, index) =>
       new Date(today - (days - 1 - index) * DAY_MS).toISOString().slice(0, 10),
@@ -126,7 +167,8 @@ export class StatsService {
       timezone: business.timezone,
       dates,
       period: Prisma.sql`q."businessId" = ${businessId}
-        AND t."serviceDate" BETWEEN ${dates[0]}::date AND ${dates.at(-1)}::date`,
+        AND t."serviceDate" BETWEEN ${dates[0]}::date AND ${dates.at(-1)}::date
+        ${branch ? Prisma.sql`AND q."branchId" = ${branch}` : Prisma.empty}`,
     };
   }
 }

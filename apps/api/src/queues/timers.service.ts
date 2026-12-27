@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { closedBetween, effectivePlan, hasFeature, type OpeningHours } from '@dowr/shared';
+import { closedBetween, effectivePlan, hasFeature } from '@dowr/shared';
 import * as Sentry from '@sentry/node';
 import { JobsService } from '../jobs/jobs.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { LineService } from './line.service.js';
-import { serviceDate } from './live.service.js';
+import { hoursOf, serviceDate } from './live.service.js';
 import { QueuesService } from './queues.service.js';
 
 /**
@@ -28,22 +28,25 @@ export class TimersService {
   async noShows() {
     const due = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT t.id FROM "Ticket" t JOIN "Queue" q ON q.id = t."queueId"
-      WHERE t.status = 'CALLED' AND t."calledAt" + make_interval(
-        mins => q."noShowAfterMin" * CASE WHEN t."comingAt" IS NULL THEN 1 ELSE 2 END
-      ) <= (now() AT TIME ZONE 'UTC')`;
+      WHERE t.status = 'CALLED' AND CASE
+        WHEN t.source = 'REMOTE' AND t."checkedInAt" IS NULL
+          THEN t."calledAt" + make_interval(mins => q."checkInMin")
+        ELSE greatest(t."calledAt", t."checkedInAt") + make_interval(
+          mins => q."noShowAfterMin" * CASE WHEN t."comingAt" IS NULL THEN 1 ELSE 2 END)
+      END <= (now() AT TIME ZONE 'UTC')`;
     await this.each(due, ({ id }) => this.line.expireCall(id));
   }
 
   async day(now = new Date()) {
-    const include = { business: true } as const;
+    const include = { business: true, branch: true } as const;
     const open = await this.prisma.queue.findMany({
       where: { autoClose: true, state: { not: 'CLOSED' }, openedAt: { not: null } },
       include,
     });
-    await this.each(open, async ({ id, openedAt, business }) => {
-      const hours = business.openingHours as OpeningHours | null;
+    await this.each(open, async (queue) => {
+      const { id, openedAt, business } = queue;
       const isPaid = hasFeature(effectivePlan(business, now), 'autoClose');
-      if (isPaid && openedAt && closedBetween(openedAt, now, business.timezone, hours)) {
+      if (isPaid && openedAt && closedBetween(openedAt, now, business.timezone, hoursOf(queue))) {
         await this.queues.autoClose(id, openedAt);
       }
     });
@@ -57,9 +60,10 @@ export class TimersService {
       where: { id: { in: waiting.map(({ queueId }) => queueId) } },
       include,
     });
-    await this.each(queues, async ({ id, business }) => {
+    await this.each(queues, async (queue) => {
+      const { id } = queue;
       const oldest = waiting.find(({ queueId }) => queueId === id)?._min.serviceDate;
-      if (oldest && oldest < serviceDate(business, now)) await this.line.expireDay(id, now);
+      if (oldest && oldest < serviceDate(queue, now)) await this.line.expireDay(id, now);
     });
   }
 

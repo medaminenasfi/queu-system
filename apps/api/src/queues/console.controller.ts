@@ -5,6 +5,7 @@ import {
   noteSchema,
   prioritySchema,
   recallSchema,
+  transferSchema,
   walkInSchema,
 } from '@dowr/shared';
 import type { z } from 'zod';
@@ -92,6 +93,22 @@ export class ConsoleController {
     @Body(zod(moveSchema)) { afterId }: z.infer<typeof moveSchema>,
   ) {
     await this.line.move(member, id, afterId);
+  }
+
+  @HttpCode(204)
+  @Post('tickets/:ticketId/check-in')
+  async checkIn(@Param('ticketId') id: string) {
+    await this.line.checkIn(id);
+  }
+
+  @HttpCode(200)
+  @Post('tickets/:ticketId/transfer')
+  async transfer(
+    @Member() member: CurrentMembership,
+    @Param('ticketId') id: string,
+    @Body(zod(transferSchema)) body: z.infer<typeof transferSchema>,
+  ) {
+    return summary(await this.line.transfer(member, id, body));
   }
 
   @HttpCode(200)
