@@ -145,7 +145,9 @@ export class BusinessesService {
         db,
       );
     });
-    this.realtime.evict(member.userId, `business:${businessId}`);
+    const queues = await this.prisma.queue.findMany({ where: { businessId } });
+    const rooms = [`business:${businessId}`, ...queues.map((queue) => `queue:${queue.id}`)];
+    for (const room of rooms) this.realtime.evict(member.userId, room);
   }
 
   private async editMember(

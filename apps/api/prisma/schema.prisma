@@ -75,6 +75,8 @@ model Business {
   members         Member[]
   entryPoints     EntryPoint[]
   planChanges     PlanChange[]
+  queues          Queue[]
+  counters        Counter[]
 }
 
 model Member {
@@ -85,6 +87,8 @@ model Member {
   createdAt  DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  counters   Counter[]
+  tickets    Ticket[]
 
   @@unique([userId, businessId])
   @@index([businessId])
@@ -130,4 +134,125 @@ model EntryPoint {
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@index([businessId])
+}
+
+enum QueueState {
+  OPEN
+  PAUSED
+  CLOSED
+}
+
+enum TicketStatus {
+  WAITING
+  CALLED
+  SERVING
+  SERVED
+  NO_SHOW
+  CANCELLED
+  EXPIRED
+}
+
+enum TicketSource {
+  QR
+  NFC
+  STAFF
+  REMOTE
+}
+
+/// One line of people. Every action on its tickets locks this row first.
+model Queue {
+  id             String     @id @default(cuid())
+  businessId     String
+  name           Json // { fr, ar, en }
+  state          QueueState @default(CLOSED)
+  openedAt       DateTime? // last opening: a later closing time closes the queue once
+  prefix         String     @default("")
+  maxSize        Int?
+  phoneRequired  Boolean    @default(false)
+  question       Json? // { fr, ar, en }
+  waitingMessage Json?
+  noShowAfterMin Int        @default(3)
+  autoCallNext   Boolean    @default(true)
+  autoClose      Boolean    @default(false)
+  dailyCounter   Int        @default(0)
+  counterDate    DateTime?  @db.Date
+  createdAt      DateTime   @default(now())
+  business       Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  services       Service[]
+  counters       Counter[]
+  tickets        Ticket[]
+
+  @@index([businessId])
+}
+
+model Service {
+  id         String   @id @default(cuid())
+  queueId    String
+  name       Json
+  avgMinutes Int      @default(15)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  queue      Queue    @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  tickets    Ticket[]
+
+  @@index([queueId])
+}
+
+/// A desk, a chair or a person. May serve several queues.
+model Counter {
+  id         String   @id @default(cuid())
+  businessId String
+  memberId   String? // set when the counter is a person
+  label      String
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  member     Member?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  queues     Queue[]
+  tickets    Ticket[] @relation("servedAt")
+  preferred  Ticket[] @relation("preferred")
+
+  @@index([businessId])
+}
+
+model Ticket {
+  id                 String       @id @default(cuid())
+  queueId            String
+  serviceId          String
+  counterId          String?
+  preferredCounterId String?
+  handledById        String? // member who called it; empty after an automatic call
+  serviceDate        DateTime     @db.Date
+  number             Int
+  displayCode        String
+  status             TicketStatus @default(WAITING)
+  source             TicketSource
+  priority           Int          @default(0)
+  sortKey            Decimal      @db.Decimal(30, 10)
+  customerName       String?
+  phone              String? // E.164
+  deviceId           String?
+  answer             String?
+  note               String?
+  locale             String       @default("fr")
+  publicToken        String       @unique // 256 random bits
+  joinedAt           DateTime     @default(now())
+  almostNotifiedAt   DateTime?
+  calledAt           DateTime?
+  comingAt           DateTime?
+  startedAt          DateTime?
+  finishedAt         DateTime?
+  anonymizedAt       DateTime?
+  queue              Queue        @relation(fields: [queueId], references: [id], onDelete: Cascade)
+  service            Service      @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  counter            Counter?     @relation("servedAt", fields: [counterId], references: [id], onDelete: SetNull)
+  preferredCounter   Counter?     @relation("preferred", fields: [preferredCounterId], references: [id], onDelete: SetNull)
+  handledBy          Member?      @relation(fields: [handledById], references: [id], onDelete: SetNull)
+
+  // The migration adds partial unique indexes that Prisma can't express:
+  // one active ticket per device, per phone (in a queue) and per counter
+  @@unique([queueId, serviceDate, number])
+  @@index([queueId, status, priority, sortKey])
+  @@index([status, serviceDate])
+  @@index([counterId, status])
 }

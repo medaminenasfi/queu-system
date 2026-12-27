@@ -2,9 +2,18 @@ import type { AddressInfo } from 'node:net';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { io, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { PrismaService } from '../src/prisma/prisma.service.js';
 import { NotificationsService } from '../src/notifications/notifications.service.js';
 import { RealtimeService } from '../src/realtime/realtime.service.js';
-import { type Browser, createBusiness, createTestApp, join, register, setPlan } from './helpers.js';
+import {
+  type Browser,
+  createBusiness,
+  createTestApp,
+  join,
+  openQueue,
+  register,
+  setPlan,
+} from './helpers.js';
 
 let app: NestExpressApplication;
 let url: string;
@@ -81,6 +90,62 @@ describe('realtime rooms', () => {
     const { client } = await register(app);
     const cookie = `dowr_access=${await tokenOf(client)}`;
     expect((await fetch(`${url}/v1/me`, { headers: { cookie } })).status).toBe(401);
+  });
+});
+
+describe('live queue', () => {
+  it('tells staff and each customer, and shows customers nothing private', async () => {
+    const shop = await openQueue(app);
+    const [staff, stranger] = [await register(app), await register(app)];
+    const memberId = await join(shop.client, shop.businessId, staff.email, 'STAFF');
+    const url = `/v1/queues/${shop.queue.id}`;
+    const add = (customerName: string) =>
+      shop.client.post(`${url}/tickets`).send({ customerName, phone: '' }).expect(201);
+    const [first, second] = [(await add('Amina')).body, (await add('Bilel')).body];
+    const roomOf = async (id: string) => {
+      const { publicToken } = await app
+        .get(PrismaService)
+        .ticket.findUniqueOrThrow({ where: { id } });
+      return `ticket:${publicToken}`;
+    };
+    const queueRoom = `queue:${shop.queue.id}`;
+    const [console, called, waiting, other] = [
+      connect(await tokenOf(staff.client)),
+      connect(),
+      connect(),
+      connect(await tokenOf(stranger.client)),
+    ];
+    expect(await subscribe(console, queueRoom)).toEqual({ ok: true });
+    expect(await subscribe(called, await roomOf(first.id))).toEqual({ ok: true });
+    expect(await subscribe(waiting, await roomOf(second.id))).toEqual({ ok: true });
+    expect(await subscribe(other, queueRoom)).toEqual({ ok: false });
+    expect(await subscribe(called, queueRoom)).toEqual({ ok: false });
+    // The ticket's id is not secret, so it opens nothing
+    expect(await subscribe(other, `ticket:${first.id}`)).toEqual({ ok: false });
+
+    const events = [
+      next(console, 'queue:updated'),
+      next(called, 'ticket:called'),
+      next(waiting, 'ticket:position'),
+    ];
+    await shop.client.post(`${url}/call-next`).send({ counterId: shop.counterId }).expect(200);
+    const [state, mine, position] = await Promise.all(events);
+    expect(state).toMatchObject({
+      waiting: [{ customerName: 'Bilel' }],
+      counters: [{ current: { customerName: 'Amina', status: 'CALLED' } }],
+    });
+    expect(mine).toMatchObject({ status: 'CALLED', code: '1', counter: '1' });
+    expect(position).toMatchObject({ status: 'WAITING', ahead: 0 });
+    expect(JSON.stringify([mine, position])).not.toMatch(/Amina|Bilel|name|phone/i);
+
+    // A removed member stops receiving customers' names at once
+    const leaked: unknown[] = [];
+    console.onAny((event) => leaked.push(event));
+    const members = `/v1/businesses/${shop.businessId}/members`;
+    await shop.client.delete(`${members}/${memberId}`).expect(204);
+    await add('Chiraz');
+    expect(await subscribe(console, queueRoom)).toEqual({ ok: false });
+    expect(leaked).toEqual([]);
   });
 });
 

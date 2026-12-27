@@ -1,0 +1,195 @@
+import { z } from 'zod';
+import type { Locale } from './locales.js';
+import { DEFAULT_LOCALE, LOCALES } from './locales.js';
+
+export const QUEUE_STATES = ['OPEN', 'PAUSED', 'CLOSED'] as const;
+export type QueueState = (typeof QUEUE_STATES)[number];
+export const TICKET_STATUSES = [
+  'WAITING',
+  'CALLED',
+  'SERVING',
+  'SERVED',
+  'NO_SHOW',
+  'CANCELLED',
+  'EXPIRED',
+] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+export type TicketSource = 'QR' | 'NFC' | 'STAFF' | 'REMOTE';
+
+/** Text written by the business in one or more languages. */
+export type LocalizedText = Partial<Record<Locale, string>>;
+const localized = (max: number) =>
+  z
+    .partialRecord(z.enum(LOCALES), z.string().trim().max(max, 'tooLong'))
+    .transform(
+      (value) =>
+        Object.fromEntries(Object.entries(value).filter(([, text]) => text)) as LocalizedText,
+    );
+const requiredText = (max: number) =>
+  localized(max).refine((value) => Object.keys(value).length > 0, 'required');
+/** Nothing written in any language means "none". */
+const optionalText = (max: number) =>
+  localized(max)
+    .nullable()
+    .transform((value) => (value && Object.keys(value).length > 0 ? value : null));
+
+/** The visitor's language, or the closest one the business wrote. */
+export function localize(text: LocalizedText | null | undefined, locale: Locale): string {
+  if (!text) return '';
+  return text[locale] ?? text[DEFAULT_LOCALE] ?? Object.values(text)[0] ?? '';
+}
+
+/** "20 123 456" → "+21620123456". Null when it can't be a phone number. */
+export function normalizePhone(input: string): string | null {
+  const digits = input.replace(/[\s().-]/g, '').replace(/^00/, '+');
+  if (/^\d{8}$/.test(digits)) return `+216${digits}`;
+  return /^\+[1-9]\d{7,14}$/.test(digits) ? digits : null;
+}
+const phone = z
+  .string()
+  .trim()
+  .max(30, 'phone')
+  .transform((value, context) => {
+    if (!value) return null;
+    const normalized = normalizePhone(value);
+    if (!normalized) context.addIssue({ code: 'custom', message: 'phone' });
+    return normalized;
+  });
+
+const id = z.string().min(1, 'required').max(40);
+const service = {
+  name: requiredText(60),
+  avgMinutes: z.coerce.number('minutes').int('minutes').min(1, 'minutes').max(480, 'minutes'),
+};
+const settings = {
+  name: requiredText(60),
+  prefix: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{0,2}$/, 'prefix'),
+  maxSize: z.number('number').int('number').min(1, 'number').max(1000, 'number').nullable(),
+  phoneRequired: z.boolean(),
+  question: optionalText(120),
+  waitingMessage: optionalText(300),
+  noShowAfterMin: z.coerce.number('minutes').int('minutes').min(1, 'minutes').max(30, 'minutes'),
+  autoCallNext: z.boolean(),
+  autoClose: z.boolean(),
+};
+
+export const createQueueSchema = z.object({
+  name: settings.name,
+  prefix: settings.prefix.default(''),
+  services: z.array(z.object(service)).min(1, 'required').max(30),
+  /** Name of the first counter, when the business has none yet. */
+  counterLabel: z.string().trim().min(1, 'required').max(40, 'tooLong').default('1'),
+});
+export const updateQueueSchema = z.object(settings).partial();
+export const createServiceSchema = z.object(service);
+export const updateServiceSchema = z.object({ ...service, isActive: z.boolean() }).partial();
+
+const counter = {
+  label: z.string().trim().min(1, 'required').max(40, 'tooLong'),
+  /** Set when the counter is a person customers can ask for. */
+  memberId: id.nullable(),
+  queueIds: z.array(id).max(50),
+};
+export const createCounterSchema = z.object({
+  label: counter.label,
+  memberId: counter.memberId.default(null),
+  queueIds: counter.queueIds,
+});
+export const updateCounterSchema = z.object({ ...counter, isActive: z.boolean() }).partial();
+
+export const callNextSchema = z.object({ counterId: id });
+export const recallSchema = z.object({ counterId: id });
+
+const customer = {
+  serviceId: id.nullish().transform((value) => value ?? null),
+  preferredCounterId: id.nullish().transform((value) => value ?? null),
+  customerName: z
+    .string()
+    .trim()
+    .max(60, 'tooLong')
+    .nullish()
+    .transform((value) => value || null),
+  phone: phone.nullish().transform((value) => value ?? null),
+};
+export const walkInSchema = z.object(customer);
+export type TicketInput = z.output<typeof walkInSchema> & { answer?: string | null };
+
+export interface QueueSettings {
+  id: string;
+  name: LocalizedText;
+  state: QueueState;
+  prefix: string;
+  maxSize: number | null;
+  phoneRequired: boolean;
+  question: LocalizedText | null;
+  waitingMessage: LocalizedText | null;
+  noShowAfterMin: number;
+  autoCallNext: boolean;
+  autoClose: boolean;
+  services: ServiceSettings[];
+  counterIds: string[];
+}
+export interface ServiceSettings {
+  id: string;
+  name: LocalizedText;
+  avgMinutes: number;
+  isActive: boolean;
+}
+export interface CounterSettings {
+  id: string;
+  label: string;
+  memberId: string | null;
+  isActive: boolean;
+  queueIds: string[];
+}
+export interface QueueSetup {
+  queues: QueueSettings[];
+  counters: CounterSettings[];
+}
+
+/** What staff see. Never sent to customers or to the TV. */
+export interface StaffTicket {
+  id: string;
+  code: string;
+  status: TicketStatus;
+  source: TicketSource;
+  service: LocalizedText;
+  customerName: string | null;
+  phone: string | null;
+  answer: string | null;
+  note: string | null;
+  preferredCounterId: string | null;
+  joinedAt: string;
+  calledAt: string | null;
+  comingAt: string | null;
+  startedAt: string | null;
+  /** While called: when the ticket becomes a no-show. */
+  noShowAt: string | null;
+}
+export interface LiveQueue {
+  id: string;
+  name: LocalizedText;
+  state: QueueState;
+  /** Today's tickets of the whole business, and the plan's limit. */
+  ticketsToday: number;
+  ticketLimit: number | null;
+  servedToday: number;
+  counters: { id: string; label: string; current: StaffTicket | null; needsAttention: boolean }[];
+  waiting: (StaffTicket & { waitMinutes: number })[];
+  /** Latest first: they can be called again. */
+  noShows: StaffTicket[];
+}
+/** The customer's own ticket. No name, phone, note or answer. */
+export interface TicketView {
+  code: string;
+  status: TicketStatus;
+  ahead: number;
+  waitMinutes: number;
+  counter: string | null;
+  calledAt: string | null;
+  comingAt: string | null;
+}

@@ -14,8 +14,14 @@ import { URLS } from '../config/config.tokens.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ACCESS_COOKIE, type AuthUser, SessionService } from './session.service.js';
 
+export interface CurrentMembership {
+  id: string;
+  businessId: string;
+  role: Role;
+}
 export interface AppRequest extends Request {
   user?: AuthUser;
+  member?: CurrentMembership;
 }
 
 const PUBLIC = 'public';
@@ -23,7 +29,7 @@ const ROLES = 'roles';
 const SUPER_ADMIN = 'super-admin';
 /** Every route needs a login unless it is marked with this. */
 export const Public = () => SetMetadata(PUBLIC, true);
-/** Required on every route with `:businessId`: which members may use it. */
+/** Required on every route about a business (see OWNERS): which members may use it. */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES, roles);
 
 /** Only Dowr's own administrators. */
@@ -34,6 +40,24 @@ export const CurrentUser = createParamDecorator((_: unknown, context: ExecutionC
   if (!user) throw new Error('@CurrentUser() used on a public route');
   return user;
 });
+
+/** The user's membership of the business this route is about. Use its `businessId` in queries. */
+export const Member = createParamDecorator((_: unknown, context: ExecutionContext) => {
+  const { member } = context.switchToHttp().getRequest<AppRequest>();
+  if (!member) throw new Error('@Member() used on a route without a business');
+  return member;
+});
+
+/** Finds the business that owns a route parameter. */
+const OWNERS: Record<string, (db: PrismaService, id: string) => Promise<string | undefined>> = {
+  businessId: async (_db, id) => id,
+  queueId: async (db, id) => (await db.queue.findUnique({ where: { id } }))?.businessId,
+  counterId: async (db, id) => (await db.counter.findUnique({ where: { id } }))?.businessId,
+  serviceId: async (db, id) =>
+    (await db.service.findUnique({ where: { id }, include: { queue: true } }))?.queue.businessId,
+  ticketId: async (db, id) =>
+    (await db.ticket.findUnique({ where: { id }, include: { queue: true } }))?.queue.businessId,
+};
 
 /** Runs before every route: origin, then login, then membership and role. */
 @Injectable()
@@ -67,11 +91,14 @@ export class AuthGuard implements CanActivate {
       throw new AppError(404, 'NOT_FOUND', 'Not found');
     }
 
-    const { businessId } = request.params;
-    if (businessId !== undefined) {
+    const owned = Object.keys(request.params).filter((name) => name in OWNERS);
+    if (owned.length > 0) {
       const roles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES, targets);
-      if (!roles) throw new Error('A route with :businessId must declare @Roles()');
-      await this.checkMembership(user.id, String(businessId), roles);
+      if (!roles) throw new Error('A route about a business must declare @Roles()');
+      if (owned.length > 1) throw new Error('Use one owned parameter per route');
+      const name = owned[0]!;
+      const businessId = await OWNERS[name]!(this.prisma, String(request.params[name]));
+      request.member = await this.checkMembership(user.id, businessId, roles);
     }
     return true;
   }
@@ -85,12 +112,15 @@ export class AuthGuard implements CanActivate {
     }
   }
 
-  private async checkMembership(userId: string, businessId: string, roles: Role[]) {
-    const member = await this.prisma.member.findUnique({
-      where: { userId_businessId: { userId, businessId } },
-    });
-    // Same answer as a business that doesn't exist
-    if (!member) throw new AppError(404, 'NOT_FOUND', 'Business not found');
+  private async checkMembership(userId: string, businessId: string | undefined, roles: Role[]) {
+    const member =
+      businessId &&
+      (await this.prisma.member.findUnique({
+        where: { userId_businessId: { userId, businessId } },
+      }));
+    // Same answer as something that doesn't exist
+    if (!member) throw new AppError(404, 'NOT_FOUND', 'Not found');
     if (!roles.includes(member.role)) throw new AppError(403, 'FORBIDDEN', 'Not allowed');
+    return member;
   }
 }

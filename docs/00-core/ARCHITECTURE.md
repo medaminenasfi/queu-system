@@ -73,7 +73,7 @@ docker-compose.yml        → local services
 
 ### Queue engine rules
 - PostgreSQL is the only source of truth. Every ticket action runs in a transaction
-- `call-next` locks the row it takes (`FOR UPDATE SKIP LOCKED`), so two counters never call the same ticket
+- Every action locks its queue row first (ADR-016), so two counters never call the same ticket. Lock order: business → queues → counter → tickets
 - Numbers are issued atomically and protected by a unique index on `(queueId, serviceDate, number)`
 - Every action checks the current status first; repeating it has no second effect
 - Events are sent **after** the transaction commits. Clients reload the full state when they reconnect

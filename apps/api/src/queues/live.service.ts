@@ -1,0 +1,222 @@
+import { Injectable, Logger } from '@nestjs/common';
+import {
+  effectivePlan,
+  type LiveQueue,
+  type LocalizedText,
+  type OpeningHours,
+  PLAN_LIMITS,
+  serviceDateOf,
+  type StaffTicket,
+  type TicketView,
+} from '@dowr/shared';
+import type { Business, Queue, Service, Ticket } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { RealtimeService } from '../realtime/realtime.service.js';
+import { estimateLine } from './estimate.js';
+import { ACTIVE } from './queue-lock.js';
+
+type FullTicket = Ticket & { service: Service; queue: Queue };
+const FULL = { service: true, queue: true } as const;
+const LINE_ORDER = [{ priority: 'desc' }, { sortKey: 'asc' }, { number: 'asc' }] as const;
+
+export const serviceDate = (business: Business, now = new Date()) =>
+  serviceDateOf(now, business.timezone, business.openingHours as OpeningHours | null);
+
+/** "I'm coming" gives the same time again, once. */
+export function noShowDeadline(
+  ticket: Pick<Ticket, 'calledAt' | 'comingAt'>,
+  noShowAfterMin: number,
+) {
+  if (!ticket.calledAt) return null;
+  return new Date(ticket.calledAt.getTime() + noShowAfterMin * (ticket.comingAt ? 2 : 1) * 60_000);
+}
+
+/** Reads the state of a queue, and sends it to everyone who is watching. */
+@Injectable()
+export class LiveService {
+  private readonly logger = new Logger('Live');
+  private readonly pending = new Map<string, Set<string>>();
+  private readonly running = new Set<string>();
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly realtime: RealtimeService,
+  ) {
+    realtime.registerRoom('queue', async (user, id) => {
+      if (!user) return false;
+      const where = { id, business: { members: { some: { userId: user.id } } } };
+      return (await prisma.queue.count({ where })) > 0;
+    });
+    // The room name is the secret link itself: only its holder can join
+    realtime.registerRoom(
+      'ticket',
+      async (_user, publicToken) => (await prisma.ticket.count({ where: { publicToken } })) > 0,
+    );
+  }
+
+  async queue(id: string, now = new Date()): Promise<LiveQueue> {
+    const { queue, waiting, estimates } = await this.line(id, now);
+    const today = { queueId: id, serviceDate: serviceDate(queue.business, now) };
+    const counterIds = queue.counters.map((counter) => counter.id);
+    const [active, latest, noShows, servedToday, ticketsToday] = await Promise.all([
+      // A counter that serves several queues may be busy with another one
+      this.prisma.ticket.findMany({
+        where: { counterId: { in: counterIds }, status: { in: [...ACTIVE] } },
+        include: FULL,
+      }),
+      this.prisma.ticket.findMany({
+        where: { counterId: { in: counterIds }, serviceDate: today.serviceDate },
+        distinct: ['counterId'],
+        orderBy: [{ counterId: 'asc' }, { calledAt: 'desc' }],
+      }),
+      this.prisma.ticket.findMany({
+        where: { ...today, status: 'NO_SHOW' },
+        orderBy: { finishedAt: 'desc' },
+        take: 20,
+        include: FULL,
+      }),
+      this.prisma.ticket.count({ where: { ...today, status: 'SERVED' } }),
+      this.prisma.ticket.count({
+        where: { queue: { businessId: queue.businessId }, serviceDate: today.serviceDate },
+      }),
+    ]);
+
+    return {
+      id,
+      name: queue.name as LocalizedText,
+      state: queue.state,
+      ticketsToday,
+      ticketLimit: PLAN_LIMITS[effectivePlan(queue.business, now)].ticketsPerDay,
+      servedToday,
+      counters: queue.counters.map((counter) => {
+        const current = active.find((ticket) => ticket.counterId === counter.id);
+        const last = latest.find((ticket) => ticket.counterId === counter.id);
+        return {
+          id: counter.id,
+          label: counter.label,
+          current: current ? toStaffTicket(current) : null,
+          // Two no-shows in a row: automatic calls have stopped
+          needsAttention: !current && last?.status === 'NO_SHOW' && last.handledById === null,
+        };
+      }),
+      waiting: waiting.map((ticket, index) => ({
+        ...toStaffTicket(ticket),
+        waitMinutes: estimates[index]!.waitMinutes,
+      })),
+      noShows: noShows.map(toStaffTicket),
+    };
+  }
+
+  async ticket(publicToken: string): Promise<TicketView | null> {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { publicToken },
+      include: { counter: true },
+    });
+    if (!ticket) return null;
+    const { waiting, estimates } = await this.line(ticket.queueId);
+    const index = waiting.findIndex((item) => item.id === ticket.id);
+    return toView(ticket, ticket.counter?.label ?? null, estimates[index]);
+  }
+
+  /**
+   * Call after the transaction. One update per queue at a time, each reading the latest state, so
+   * an old state never arrives after a newer one.
+   */
+  async publish(queueId: string, changedTickets: string[] = []) {
+    const changed = this.pending.get(queueId) ?? new Set();
+    changedTickets.forEach((id) => changed.add(id));
+    this.pending.set(queueId, changed);
+    if (this.running.has(queueId)) return;
+    this.running.add(queueId);
+    try {
+      for (let next; (next = this.pending.get(queueId));) {
+        this.pending.delete(queueId);
+        await this.send(queueId, [...next]);
+      }
+    } catch (error) {
+      // The action itself succeeded: screens catch up with the next update
+      this.logger.error(`Update of queue ${queueId} failed: ${(error as Error).message}`);
+    } finally {
+      this.running.delete(queueId);
+    }
+  }
+
+  private async send(queueId: string, changedIds: string[]) {
+    this.realtime.emit(`queue:${queueId}`, 'queue:updated', await this.queue(queueId));
+    const { waiting, estimates } = await this.line(queueId);
+    waiting.forEach((ticket, index) => {
+      const view = toView(ticket, null, estimates[index]);
+      this.realtime.emit(`ticket:${ticket.publicToken}`, 'ticket:position', view);
+    });
+    const changed = await this.prisma.ticket.findMany({
+      where: { id: { in: changedIds }, status: { not: 'WAITING' } },
+      include: { counter: true },
+    });
+    for (const ticket of changed) {
+      const event = ticket.status === 'CALLED' ? 'ticket:called' : 'ticket:status';
+      const view = toView(ticket, ticket.counter?.label ?? null);
+      this.realtime.emit(`ticket:${ticket.publicToken}`, event, view);
+    }
+  }
+
+  private async line(queueId: string, now = new Date()) {
+    const queue = await this.prisma.queue.findUniqueOrThrow({
+      where: { id: queueId },
+      include: {
+        business: true,
+        counters: { where: { isActive: true }, orderBy: { createdAt: 'asc' } },
+      },
+    });
+    const waiting = await this.prisma.ticket.findMany({
+      where: { queueId, status: 'WAITING', serviceDate: serviceDate(queue.business, now) },
+      orderBy: [...LINE_ORDER],
+      include: FULL,
+    });
+    const estimates = estimateLine(
+      waiting.map(({ service, preferredCounterId }) => ({
+        minutes: service.avgMinutes,
+        preferredCounterId,
+      })),
+      queue.counters.length,
+    );
+    return { queue, waiting, estimates };
+  }
+}
+
+export function toStaffTicket(ticket: FullTicket): StaffTicket {
+  const called = ticket.status === 'CALLED';
+  return {
+    id: ticket.id,
+    code: ticket.displayCode,
+    status: ticket.status,
+    source: ticket.source,
+    service: ticket.service.name as LocalizedText,
+    customerName: ticket.customerName,
+    phone: ticket.phone,
+    answer: ticket.answer,
+    note: ticket.note,
+    preferredCounterId: ticket.preferredCounterId,
+    joinedAt: ticket.joinedAt.toISOString(),
+    calledAt: ticket.calledAt?.toISOString() ?? null,
+    comingAt: ticket.comingAt?.toISOString() ?? null,
+    startedAt: ticket.startedAt?.toISOString() ?? null,
+    noShowAt: called
+      ? (noShowDeadline(ticket, ticket.queue.noShowAfterMin)?.toISOString() ?? null)
+      : null,
+  };
+}
+
+function toView(
+  ticket: Ticket,
+  counter: string | null,
+  estimate = { ahead: 0, waitMinutes: 0 },
+): TicketView {
+  return {
+    code: ticket.displayCode,
+    status: ticket.status,
+    ...estimate,
+    counter,
+    calledAt: ticket.calledAt?.toISOString() ?? null,
+    comingAt: ticket.comingAt?.toISOString() ?? null,
+  };
+}

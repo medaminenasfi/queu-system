@@ -8,21 +8,21 @@
 ## Phase 1: Queue Engine
 **Goal:** the line works perfectly through the API, even with several counters.
 ### Tasks
-- [ ] Models + migrations: Queue, Service, Counter, Ticket
-- [ ] Queues, services and counters: create, edit, plan limits
-- [ ] Open / pause / close, maximum size, daily ticket limit
-- [ ] Ticket creation with atomic daily numbering
-- [ ] Order, position and wait estimate
-- [ ] Call next, arrived, served, no-show, recall
-- [ ] Jobs: no-show timer, automatic next call, auto-close, end of day
-- [ ] Realtime events after each change
+- [x] Models + migrations: Queue, Service, Counter, Ticket
+- [x] Queues, services and counters: create, edit, plan limits
+- [x] Open / pause / close, maximum size, daily ticket limit
+- [x] Ticket creation with atomic daily numbering
+- [x] Order, position and wait estimate
+- [x] Call next, arrived, served, no-show, recall
+- [x] Jobs: no-show timer, automatic next call, auto-close, end of day
+- [x] Realtime events after each change
 ### Acceptance criteria
-- [ ] 50 simultaneous joins → 50 different consecutive numbers (test)
-- [ ] 2 counters calling at the same time never get the same ticket (test)
-- [ ] Every status change in PLAN.md §8 is tested, and forbidden ones are refused
-- [ ] A ticket marked Arrived never becomes a no-show (test)
-- [ ] Numbers restart at local midnight (test)
-- [ ] Business A's staff cannot act on Business B's queue (test)
+- [x] 50 simultaneous joins → 50 different consecutive numbers (test)
+- [x] 2 counters calling at the same time never get the same ticket (test)
+- [x] Every status change in PLAN.md §8 is tested, and forbidden ones are refused
+- [x] A ticket marked Arrived never becomes a no-show (test)
+- [x] Numbers restart at local midnight (test)
+- [x] Business A's staff cannot act on Business B's queue (test)
 
 ---
 

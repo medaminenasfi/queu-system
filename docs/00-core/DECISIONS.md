@@ -103,6 +103,18 @@
 - **Consequences:** a business could keep its team without paying. The owner may want a stricter rule before launch
 - **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
 
+### ADR-016 · Queue engine details
+- **Date:** 2026-12-27
+- **Decision:**
+  1. Every action locks its **queue row** first, instead of `FOR UPDATE SKIP LOCKED` on tickets
+  2. Timers are repeated BullMQ jobs that look in PostgreSQL for work that is due, instead of one Redis timer per ticket
+  3. `serviceDate` changes at local midnight, or when yesterday's opening hours end if they run past midnight
+  4. `Queue.openedAt` is added, so that auto-close happens once per closing time
+  5. The automatic next call follows an expired timer only, not the No-show button
+- **Why:** (1) `SKIP LOCKED` jumps over a customer whose ticket is being edited at that moment, which breaks "no customer skipped". (2) Emptying Redis would forget the timers. (3) In Ramadan, shops open past midnight and people waiting must not lose their turn. (4) Staff can reopen after closing time. (5) Staff who press No-show are present and choose what comes next
+- **Consequences:** a no-show can be up to 5 seconds late
+- **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
+
 <!-- Template
 ### ADR-XXX · Title
 - **Date:**

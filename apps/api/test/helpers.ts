@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import type { BusinessDetails, Me, Role } from '@dowr/shared';
+import type { BusinessDetails, Me, QueueSettings, Role } from '@dowr/shared';
 import request from 'supertest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { MailService } from '../src/mail/mail.service.js';
@@ -65,4 +65,42 @@ export async function setPlan(
   await app
     .get(PrismaService)
     .business.update({ where: { id: businessId }, data: { plan, planUntil } });
+}
+
+export interface TestQueue {
+  client: Browser;
+  businessId: string;
+  slug: string;
+  queue: QueueSettings;
+  /** The first counter and service, created with the queue. */
+  counterId: string;
+  serviceId: string;
+}
+
+/** An owner with an open queue. Pro Ultimate unless told otherwise. */
+export async function openQueue(
+  app: NestExpressApplication,
+  { plan = 'PRO', settings = {} }: { plan?: 'FREE' | 'PRO'; settings?: object } = {},
+): Promise<TestQueue> {
+  const { client } = await register(app);
+  const { id: businessId, slug } = await createBusiness(client);
+  await setPlan(app, businessId, plan);
+  const { body: queue } = await client
+    .post(`/v1/businesses/${businessId}/queues`)
+    .send({ name: { fr: 'Coiffure' }, services: [{ name: { fr: 'Coupe' }, avgMinutes: 20 }] })
+    .expect(201);
+  if (Object.keys(settings).length > 0) {
+    await client.patch(`/v1/queues/${queue.id}`).send(settings).expect(200);
+  }
+  await client.post(`/v1/queues/${queue.id}/open`).expect(204);
+  const [counterId, serviceId] = [queue.counterIds[0], queue.services[0].id];
+  return { client, businessId, slug, queue, counterId, serviceId };
+}
+
+export async function addCounter(shop: TestQueue, data: object = {}) {
+  const { body } = await shop.client
+    .post(`/v1/businesses/${shop.businessId}/counters`)
+    .send({ label: 'Second', queueIds: [shop.queue.id], ...data })
+    .expect(201);
+  return body.id as string;
 }

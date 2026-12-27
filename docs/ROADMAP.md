@@ -8,7 +8,7 @@
 | 1 | 00-core | 1 | Repository & foundations | — | 🟨 |
 | 2 | 00-core | 2 | Accounts & access | #1 | ✅ |
 | 3 | 00-core | 3 | Shared services, admin & deploy | #2 | 🟨 |
-| 4 | 01-queue | 1 | Queue engine | #3 | ⬜ |
+| 4 | 01-queue | 1 | Queue engine | #3 | ✅ |
 | 5 | 01-queue | 2 | Customer experience | #4 | ⬜ |
 | 6 | 01-queue | 3 | Staff console, entry points & push | #5 | ⬜ |
 | 7 | 01-queue | 4 | Display, statistics & 🚀 launch | #6 | ⬜ |
@@ -16,7 +16,7 @@
 | 9 | 00-core | 4 | Payments & more logins | #8 | ⬜ |
 | 10 | 01-queue | 6 | Advanced features | #8 | ⬜ |
 
-**Progress:** 1 / 10 phases ✅ (#1 waits for a private GitHub repository, #3 for a server and a domain)
+**Progress:** 2 / 10 phases ✅ (#1 waits for a private GitHub repository, #3 for a server and a domain)
 
 ## Milestones
 | Milestone | After row | Meaning |

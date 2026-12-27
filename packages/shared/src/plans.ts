@@ -11,6 +11,20 @@ export const PLAN_LIMITS = {
 } as const satisfies Record<Plan, Record<string, number | null>>;
 export type LimitedResource = keyof (typeof PLAN_LIMITS)['FREE'];
 
+/** Features sold with Pro Ultimate. Only list what is built. */
+export const PRO_FEATURES = [
+  'maxSize',
+  'autoClose',
+  'choosePerson',
+  'question',
+  'waitingMessage',
+] as const;
+export type ProFeature = (typeof PRO_FEATURES)[number];
+
+export function hasFeature(plan: Plan, feature: ProFeature): boolean {
+  return plan === 'PRO' && PRO_FEATURES.includes(feature);
+}
+
 export function effectivePlan(
   business: { plan: Plan; planUntil: Date | null },
   now = new Date(),
