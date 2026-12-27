@@ -69,19 +69,19 @@
 ## Phase 4: Display, Statistics and 🚀 Launch
 **Goal:** Free and Pro Ultimate are on sale and used by 3 real businesses.
 ### Tasks
-- [ ] TV "Now serving" screen, with all counters
-- [ ] Statistics: served today, average wait, busy hours, no-show rate
-- [ ] Thanks page: review + private feedback for everyone; feedback list
-- [ ] Custom colours; Dowr branding
-- [ ] Subscription page, upgrade messages, price from config (Q1)
-- [ ] Landing and pricing page in AR / FR / EN
-- [ ] Daily anonymisation job; privacy policy and terms
+- [x] TV "Now serving" screen, with all counters
+- [x] Statistics: served today, average wait, busy hours, no-show rate
+- [x] Thanks page: review + private feedback for everyone; feedback list
+- [x] Custom colours; Dowr branding
+- [x] Subscription page, upgrade messages, price from config (Q1 still open: until `PRO_PRICE_TND` is set, the pages say "contact us")
+- [x] Landing and pricing page in AR / FR / EN
+- [x] Daily anonymisation job; privacy policy and terms (written from what the code does; the owner must have them checked)
 - [ ] `MODE: AUDIT`, then production deploy
 - [ ] Install in 3 businesses: 1 barber, 1 lab, 1 clinic
 ### Acceptance criteria
 - [ ] Every row in PLAN.md §5 up to this phase works, and limits are tested
-- [ ] TV and public answers contain no names or phones (test)
-- [ ] Data older than 30 days is anonymised (test)
+- [x] TV and public answers contain no names or phones (test)
+- [x] Data older than 30 days is anonymised (test)
 - [ ] The owner has completed the legal check (REQUIREMENTS.md §8)
 - [ ] 3 real businesses active for 14 days, no critical bug open
 - [ ] No-show rate by phone type recorded in PROGRESS.md

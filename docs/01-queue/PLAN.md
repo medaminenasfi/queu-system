@@ -224,6 +224,7 @@ model Ticket {
   customerName       String?
   phone              String?
   deviceId           String?
+  platform           String?                   // IOS | ANDROID | OTHER
   answer             String?
   note               String?
   locale             String       @default("fr")
@@ -326,12 +327,15 @@ POST   /v1/public/ticket/:publicToken/push-subscribe | /coming | /delay | /cance
 GET    /v1/entry-points/:id/poster.pdf
 
 # Display
-POST   /v1/queues/:id/display-key        (create or revoke)
+POST   /v1/queues/:id/display-key        (create or replace)
+DELETE /v1/queues/:id/display-key        (disconnect the screens)
 POST   /v1/display/session               (key → cookie)
 GET    /v1/display/:queueId
 
 # Statistics
-GET    /v1/businesses/:id/stats/overview | /wait-times | /heatmap   ?range=
+GET    /v1/businesses/:id/stats/overview | /wait-times | /heatmap   ?range=today|7d|30d
+GET    /v1/businesses/:id/feedback
+GET    /v1/businesses/:id/usage
 ```
 
 ## 10. Realtime / Jobs / Notifications
@@ -341,14 +345,14 @@ GET    /v1/businesses/:id/stats/overview | /wait-times | /heatmap   ?range=
 | `ticket:position` | `ticket:{id}` | Position, estimate |
 | `ticket:almost` | `ticket:{id}` | 2 people before you |
 | `ticket:called` | `ticket:{id}` | Counter label |
-| `display:called` | `display:{queueId}` | Number + counter |
+| `display:called`, `display:updated` | `display:{hash of the TV key}` | Numbers, counters, next numbers |
 
 | Job | When |
 |---|---|
 | No-show timer | `noShowAfterMin` after a call; extended once by "I'm coming" |
 | Auto-close | Closing time (Pro Ultimate) |
 | End of day | Midnight, business timezone |
-| Anonymisation | Daily (30-day retention) |
+| Anonymisation | Every hour (30-day retention) |
 
 **Known limits, shown honestly to customers:** iPhone web push needs the page added to the Home Screen (iOS 16.4+); iPhone browsers can't vibrate from a web page; a locked phone can suspend the live page. SMS (Phase 5) covers these cases.
 

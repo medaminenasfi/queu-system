@@ -11,7 +11,7 @@
 | 4 | 01-queue | 1 | Queue engine | #3 | ✅ |
 | 5 | 01-queue | 2 | Customer experience | #4 | 🟨 |
 | 6 | 01-queue | 3 | Staff console, entry points & push | #5 | 🟨 |
-| 7 | 01-queue | 4 | Display, statistics & 🚀 launch | #6 | ⬜ |
+| 7 | 01-queue | 4 | Display, statistics & 🚀 launch | #6 | 🟨 |
 | 8 | 01-queue | 5 | SMS & smarter queues | #7 | ⬜ |
 | 9 | 00-core | 4 | Payments & more logins | #8 | ⬜ |
 | 10 | 01-queue | 6 | Advanced features | #8 | ⬜ |

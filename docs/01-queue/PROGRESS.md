@@ -9,12 +9,12 @@
 | 1 | Queue engine | ✅ | `feat/queue-phase-1` | 2026-12-27 | 2026-12-27 |
 | 2 | Customer experience | 🟨 | `feat/queue-phase-2` | 2026-12-27 | — |
 | 3 | Staff console, entry points & push | 🟨 | `feat/queue-phase-3` | 2026-12-27 | — |
-| 4 | Display, statistics & 🚀 launch | ⬜ | — | — | — |
+| 4 | Display, statistics & 🚀 launch | 🟨 | `feat/queue-phase-4` | 2026-12-27 | — |
 | 5 | SMS & smarter queues | ⬜ | — | — | — |
 | 6 | Advanced features | ⬜ | — | — | — |
 
-**Current phase:** 4
-**Next task:** TV screen
+**Current phase:** 5
+**Next task:** SMS adapter and credits
 
 ---
 
@@ -24,6 +24,13 @@ _(Written before coding a phase: steps, files, models, endpoints, tests, risks.)
 ---
 
 ## Log
+### 2026-12-27 · Phase 4 built (not launched)
+- ✅ Done: TV screen, statistics, thanks page with review and private feedback, colours, subscription page, landing, pricing, privacy policy, terms, 30-day erasing
+- 🧪 How to test: `pnpm dev`, then activate Pro Ultimate in the admin area. Automatic: `apps/web/e2e/launch.spec.ts`, `apps/api/test/{display,stats}.test.ts`
+- 📋 Evidence: TV and public answers are searched for names, phones and notes (none); a 31-day-old ticket is erased and a 28-day-old one is kept; no known vulnerability in production packages
+- ⏭️ Next: Phase 5
+- ⚠️ Not done, because they need the owner: price (Q1), legal check (Q4), server, 3 real businesses. The TV screen was only seen in a desktop browser, never on a real TV
+
 ### 2026-12-27 · Phase 3 built
 - ✅ Done: staff console, walk-ins, notes, queue / service / counter settings, setup checklist, PDF poster, NFC writing, web push with delivery log, iPhone help
 - 🧪 How to test: `pnpm dev`, sign up at http://app.localhost:3100 and follow the checklist. Automatic: `apps/web/e2e/staff.spec.ts`

@@ -115,6 +115,17 @@
 - **Consequences:** a no-show can be up to 5 seconds late
 - **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
 
+### ADR-017 · Display, statistics and privacy details
+- **Date:** 2026-12-27
+- **Decision:**
+  1. The TV's live room is named after the hash of its key, so replacing the link also cuts the live updates
+  2. The kind of phone (iPhone, Android, other) is stored with each ticket, nothing more precise
+  3. Feedback messages are erased 30 days after they are sent; ratings stay
+  4. The erasing job runs every hour, so a server that was off catches up
+  5. Price, contact details and the operator's name are environment variables of the web app
+- **Why:** (1) the TV has no account. (2) `PLAN.md` §12 needs the no-show rate by phone type. (3) customers may sign their message, and the join page promises 30 days. (5) Q1 is open and must not need a new build
+- **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
+
 <!-- Template
 ### ADR-XXX · Title
 - **Date:**

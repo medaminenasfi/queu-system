@@ -119,7 +119,7 @@ model Business {
   slug            String    @unique
   logoUrl         String?
   address         String?
-  themeColor      String    @default("#111827")
+  themeColor      String    @default("#0b6b57")
   languages       String[]  @default(["fr"])
   timezone        String    @default("Africa/Tunis")
   openingHours    Json?
