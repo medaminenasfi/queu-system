@@ -5,9 +5,9 @@
 
 | # | Module | Phase | Name | Depends on | Status |
 |---|---|---|---|---|---|
-| 1 | 00-core | 1 | Repository & foundations | — | 🟦 |
-| 2 | 00-core | 2 | Accounts & access | #1 | ⬜ |
-| 3 | 00-core | 3 | Shared services, admin & deploy | #2 | ⬜ |
+| 1 | 00-core | 1 | Repository & foundations | — | 🟨 |
+| 2 | 00-core | 2 | Accounts & access | #1 | ✅ |
+| 3 | 00-core | 3 | Shared services, admin & deploy | #2 | 🟨 |
 | 4 | 01-queue | 1 | Queue engine | #3 | ⬜ |
 | 5 | 01-queue | 2 | Customer experience | #4 | ⬜ |
 | 6 | 01-queue | 3 | Staff console, entry points & push | #5 | ⬜ |
@@ -16,7 +16,7 @@
 | 9 | 00-core | 4 | Payments & more logins | #8 | ⬜ |
 | 10 | 01-queue | 6 | Advanced features | #8 | ⬜ |
 
-**Progress:** 0 / 10 phases ✅
+**Progress:** 1 / 10 phases ✅ (#1 waits for a private GitHub repository, #3 for a server and a domain)
 
 ## Milestones
 | Milestone | After row | Meaning |

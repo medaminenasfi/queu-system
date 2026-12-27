@@ -2,15 +2,18 @@
 FROM node:24-alpine AS build
 WORKDIR /repo
 ENV NEXT_TELEMETRY_DISABLED=1 BUILD_STANDALONE=1
-RUN corepack enable
+RUN corepack enable && pnpm config set --global store-dir /pnpm/store
 COPY . .
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=dowr-pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm build
-RUN pnpm --filter @dowr/api deploy --prod --legacy --ignore-scripts /out/api
+RUN --mount=type=cache,id=dowr-pnpm,target=/pnpm/store \
+  pnpm --filter @dowr/api deploy --prod --legacy /out/api
 
 FROM node:24-alpine AS api
 WORKDIR /app
 ENV NODE_ENV=production
+# Needed by the migration tool
+RUN apk add --no-cache openssl
 COPY --from=build --chown=node:node /out/api .
 USER node
 EXPOSE 4100

@@ -68,7 +68,7 @@ services:
 
   migrate:
     <<: *api
-    command: ['node_modules/.bin/prisma', 'migrate', 'deploy']
+    command: ['node', 'node_modules/prisma/build/index.js', 'migrate', 'deploy']
     depends_on:
       postgres: { condition: service_healthy }
 
