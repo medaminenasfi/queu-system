@@ -15,6 +15,9 @@ export const apiEnvSchema = urlEnvSchema.extend({
   API_PORT: port.default(4100),
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),
+  JWT_ACCESS_SECRET: z.string().min(32),
+  SMTP_URL: z.url(),
+  MAIL_FROM: z.string().min(3),
 });
 
 export type UrlEnv = z.infer<typeof urlEnvSchema>;

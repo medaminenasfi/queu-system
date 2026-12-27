@@ -8,14 +8,15 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const envFile = join(root, '.env');
 
-if (!existsSync(envFile)) {
-  const example = readFileSync(join(root, '.env.example'), 'utf8');
-  const filled = example.replace(
-    /^(\w+_SECRET)=$/gm,
-    (_, key) => `${key}=${randomBytes(32).toString('base64url')}`,
-  );
-  writeFileSync(envFile, filled);
-  console.log('Created .env from .env.example');
+const current = existsSync(envFile) ? readFileSync(envFile, 'utf8') : '';
+const known = new Set([...current.matchAll(/^(\w+)=/gm)].map((match) => match[1]));
+const missing = readFileSync(join(root, '.env.example'), 'utf8')
+  .split(/\r?\n/)
+  .filter((line) => /^\w+=/.test(line) && !known.has(line.split('=')[0]))
+  .map((line) => line.replace(/^(\w+_SECRET)=$/, `$1=${randomBytes(32).toString('base64url')}`));
+if (missing.length > 0) {
+  writeFileSync(envFile, [current.trimEnd(), ...missing, ''].join('\n').trimStart());
+  console.log(`Added to .env: ${missing.map((line) => line.split('=')[0]).join(', ')}`);
 }
 process.loadEnvFile(envFile);
 

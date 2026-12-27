@@ -1,0 +1,88 @@
+import {
+  type CanActivate,
+  createParamDecorator,
+  type ExecutionContext,
+  Inject,
+  Injectable,
+  SetMetadata,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import type { Role, Urls } from '@dowr/shared';
+import type { Request } from 'express';
+import { AppError } from '../common/app-error.js';
+import { URLS } from '../config/config.tokens.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { ACCESS_COOKIE, type AuthUser, SessionService } from './session.service.js';
+
+export interface AppRequest extends Request {
+  user?: AuthUser;
+}
+
+const PUBLIC = 'public';
+const ROLES = 'roles';
+/** Every route needs a login unless it is marked with this. */
+export const Public = () => SetMetadata(PUBLIC, true);
+/** Required on every route with `:businessId`: which members may use it. */
+export const Roles = (...roles: Role[]) => SetMetadata(ROLES, roles);
+
+export const CurrentUser = createParamDecorator((_: unknown, context: ExecutionContext) => {
+  const { user } = context.switchToHttp().getRequest<AppRequest>();
+  if (!user) throw new Error('@CurrentUser() used on a public route');
+  return user;
+});
+
+/** Runs before every route: origin, then login, then membership and role. */
+@Injectable()
+export class AuthGuard implements CanActivate {
+  private readonly origins: Set<string>;
+
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly sessions: SessionService,
+    private readonly prisma: PrismaService,
+    @Inject(URLS) urls: Urls,
+  ) {
+    this.origins = new Set(urls.webOrigins());
+  }
+
+  async canActivate(context: ExecutionContext) {
+    // WebSocket messages have their own checks
+    if (context.getType() !== 'http') return true;
+    const request = context.switchToHttp().getRequest<AppRequest>();
+    this.checkOrigin(request);
+
+    const targets = [context.getHandler(), context.getClass()];
+    if (this.reflector.getAllAndOverride<boolean>(PUBLIC, targets)) return true;
+
+    const cookies = request.cookies as Record<string, string | undefined>;
+    const user = await this.sessions.authenticate(cookies[ACCESS_COOKIE]);
+    if (!user) throw new AppError(401, 'UNAUTHENTICATED', 'Log in first');
+    request.user = user;
+
+    const { businessId } = request.params;
+    if (businessId !== undefined) {
+      const roles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES, targets);
+      if (!roles) throw new Error('A route with :businessId must declare @Roles()');
+      await this.checkMembership(user.id, String(businessId), roles);
+    }
+    return true;
+  }
+
+  /** Stops other websites from sending requests with the user's cookies. */
+  private checkOrigin(request: AppRequest) {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return;
+    const { origin } = request.headers;
+    if (origin && !this.origins.has(origin)) {
+      throw new AppError(403, 'BAD_ORIGIN', 'Origin not allowed');
+    }
+  }
+
+  private async checkMembership(userId: string, businessId: string, roles: Role[]) {
+    const member = await this.prisma.member.findUnique({
+      where: { userId_businessId: { userId, businessId } },
+    });
+    // Same answer as a business that doesn't exist
+    if (!member) throw new AppError(404, 'NOT_FOUND', 'Business not found');
+    if (!roles.includes(member.role)) throw new AppError(403, 'FORBIDDEN', 'Not allowed');
+  }
+}

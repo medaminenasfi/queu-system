@@ -8,3 +8,94 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Plan {
+  FREE
+  PRO // shown as "Pro Ultimate"
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String?         @unique // always lower case
+  phone          String?         @unique // E.164
+  passwordHash   String? // argon2id; empty until an invited person chooses one
+  name           String
+  locale         String          @default("fr")
+  isSuperAdmin   Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  memberships    Member[]
+  sessions       Session[]
+  passwordResets PasswordReset[]
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Business {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  logoUrl         String?
+  address         String?
+  themeColor      String    @default("#111827")
+  languages       String[]  @default(["fr"])
+  timezone        String    @default("Africa/Tunis")
+  openingHours    Json?
+  googleReviewUrl String?
+  plan            Plan      @default(FREE)
+  planUntil       DateTime? // in the past: treated as FREE
+  smsCredits      Int       @default(0)
+  createdAt       DateTime  @default(now())
+  members         Member[]
+}
+
+model Member {
+  id         String   @id @default(cuid())
+  userId     String
+  businessId String
+  role       Role
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, businessId])
+  @@index([businessId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  businessId String?
+  userId     String?
+  action     String
+  targetId   String?
+  data       Json? // never personal data
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, createdAt])
+}
