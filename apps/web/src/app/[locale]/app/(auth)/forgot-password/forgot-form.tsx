@@ -17,7 +17,7 @@ export function ForgotForm() {
     <>
       <PageTitle>{t('forgot')}</PageTitle>
       <p className="text-muted mb-6">{t('forgotText')}</p>
-      <form onSubmit={submit} noValidate className="space-y-5">
+      <form method="post" onSubmit={submit} noValidate className="space-y-5">
         <Field
           form={form}
           name="email"

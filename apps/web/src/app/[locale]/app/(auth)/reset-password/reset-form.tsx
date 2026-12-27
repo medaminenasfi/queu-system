@@ -23,7 +23,7 @@ export function ResetForm() {
   return (
     <>
       <PageTitle>{t('reset')}</PageTitle>
-      <form onSubmit={submit} noValidate className="space-y-5">
+      <form method="post" onSubmit={submit} noValidate className="space-y-5">
         <Field
           form={form}
           name="password"

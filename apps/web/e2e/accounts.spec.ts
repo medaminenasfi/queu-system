@@ -2,7 +2,15 @@ import { expect, test } from '@playwright/test';
 import ar from '../messages/ar.json' with { type: 'json' };
 import en from '../messages/en.json' with { type: 'json' };
 import fr from '../messages/fr.json' with { type: 'json' };
-import { APP, expectNoOverflow, linkFromEmail, newEmail, PASSWORD, visitor } from './helpers';
+import {
+  activatePro,
+  APP,
+  expectNoOverflow,
+  linkFromEmail,
+  newEmail,
+  PASSWORD,
+  visitor,
+} from './helpers';
 
 for (const [locale, t] of Object.entries({ fr, ar, en })) {
   test(`sign up, create a business, log out and log in (${locale})`, async ({ browser }) => {
@@ -59,14 +67,18 @@ for (const [locale, t] of Object.entries({ fr, ar, en })) {
 test('invited staff join by email and never see owner pages', async ({ browser }) => {
   const [owner, staff] = [await visitor(browser), await visitor(browser)];
   const email = newEmail();
+  const ownerEmail = newEmail();
   await owner.goto(`${APP}/en/register`);
   await owner.getByLabel(en.auth.name).fill('Owner');
-  await owner.getByLabel(en.auth.email).fill(newEmail());
+  await owner.getByLabel(en.auth.email).fill(ownerEmail);
   await owner.getByLabel(en.auth.password).fill(PASSWORD);
   await owner.getByRole('button', { name: en.auth.register }).click();
   await owner.getByLabel(en.business.name).fill('Lab One');
   await owner.getByRole('button', { name: en.business.create }).click();
   await owner.getByRole('link', { name: en.nav.team, exact: true }).click();
+  await expect(owner.getByText(en.team.upgrade)).toBeVisible();
+  await activatePro(browser, ownerEmail);
+  await owner.reload();
   await owner.getByLabel(en.team.name, { exact: true }).fill('Karim');
   await owner.getByLabel(en.team.email).fill(email);
   await owner.getByRole('button', { name: en.team.sendInvite }).click();
@@ -120,4 +132,19 @@ test('a forgotten password is reset by email', async ({ browser }) => {
 test('app pages are not reachable on the public host', async ({ page }) => {
   await page.goto('/en/app/team');
   await expect(page.getByRole('heading', { name: en.notFound.title })).toBeVisible();
+});
+
+test('a form cannot be sent before the page is ready, so no password reaches a URL', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of ['login', 'register']) {
+    await page.goto(`${APP}/en/${path}`);
+    await expect(page.locator('main form')).toHaveAttribute('method', 'post');
+    await expect(page.locator('main form button[type=submit]')).toBeDisabled();
+    await page.getByLabel(en.auth.password).fill(PASSWORD);
+    await page.getByLabel(en.auth.password).press('Enter');
+    await expect(page).toHaveURL(`${APP}/en/${path}`);
+  }
 });

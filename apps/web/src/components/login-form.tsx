@@ -7,7 +7,8 @@ import { PageTitle } from '@/components/ui/section';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
-export function LoginForm() {
+/** `staffOnly`: the admin area, where nobody can sign up. */
+export function LoginForm({ staffOnly = false }: { staffOnly?: boolean }) {
   const t = useTranslations('auth');
   const router = useRouter();
   const { form, submit } = useAppForm(loginSchema, { email: '', password: '' }, async (body) => {
@@ -18,7 +19,7 @@ export function LoginForm() {
   return (
     <>
       <PageTitle>{t('login')}</PageTitle>
-      <form onSubmit={submit} noValidate className="space-y-5">
+      <form method="post" onSubmit={submit} noValidate className="space-y-5">
         <Field
           form={form}
           name="email"
@@ -37,14 +38,16 @@ export function LoginForm() {
         />
         <FormFooter form={form}>{t('login')}</FormFooter>
       </form>
-      <div className="mt-6 flex flex-col items-start gap-1">
-        <Link href="/forgot-password" className="text-primary py-2 underline">
-          {t('forgotLink')}
-        </Link>
-        <Link href="/register" className="text-primary py-2 underline">
-          {t('registerLink')}
-        </Link>
-      </div>
+      {!staffOnly && (
+        <div className="mt-6 flex flex-col items-start gap-1">
+          <Link href="/forgot-password" className="text-primary py-2 underline">
+            {t('forgotLink')}
+          </Link>
+          <Link href="/register" className="text-primary py-2 underline">
+            {t('registerLink')}
+          </Link>
+        </div>
+      )}
     </>
   );
 }

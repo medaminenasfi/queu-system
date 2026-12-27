@@ -14,7 +14,7 @@ function flatten(tree: Tree, prefix = ''): Record<string, string> {
   }, {});
 }
 
-const placeholders = (text: string) => (text.match(/\{(\w+)/g) ?? []).sort();
+const placeholders = (text: string) => (text.match(/\{\w+(?=[,}])/g) ?? []).sort();
 
 describe.each([
   ['ar', ar],

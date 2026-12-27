@@ -23,7 +23,9 @@
     "business": "Business",
     "team": "Team",
     "profile": "Profile",
-    "newBusiness": "New business"
+    "newBusiness": "New business",
+    "entryPoints": "QR and NFC",
+    "admin": "Administration"
   },
   "notFound": {
     "title": "Page not found",
@@ -56,7 +58,8 @@
     "business": "Business",
     "team": "Team",
     "profile": "Profile",
-    "switchBusiness": "Switch business"
+    "switchBusiness": "Switch business",
+    "entryPoints": "QR and NFC"
   },
   "dashboard": {
     "hello": "Hello {name}",
@@ -106,7 +109,8 @@
     "remove": "Remove",
     "confirmRemove": "Remove {name} from the team?",
     "sendInvite": "Send invitation",
-    "invited": "Invitation sent."
+    "invited": "Invitation sent.",
+    "upgrade": "The Free plan is for one person. Move to Pro Ultimate to invite your team: contact us and we will activate it for you."
   },
   "profile": {
     "title": "Profile",
@@ -122,7 +126,8 @@
     "email": "Enter a valid email, like name@example.com.",
     "passwordShort": "Use at least 8 characters.",
     "tooLong": "This text is too long.",
-    "invalid": "This value is not valid."
+    "invalid": "This value is not valid.",
+    "amount": "Enter an amount like 49 or 49.500."
   },
   "errors": {
     "INTERNAL": "Something went wrong on our side. Try again in a moment.",
@@ -136,6 +141,64 @@
     "ALREADY_MEMBER": "This person is already in the team.",
     "OWNER_PROTECTED": "The owner cannot be changed or removed.",
     "FORBIDDEN": "You don't have access to this action.",
-    "NOT_FOUND": "This item no longer exists."
+    "NOT_FOUND": "This item no longer exists.",
+    "PLAN_LIMIT": "Your plan doesn't allow more.",
+    "BAD_IMAGE": "Choose a JPEG, PNG or WebP image.",
+    "TOO_LARGE": "This file is too large (4 MB at most)."
+  },
+  "plan": {
+    "title": "Your plan",
+    "FREE": "Free",
+    "PRO": "Pro Ultimate",
+    "until": "Valid until {date}"
+  },
+  "logo": {
+    "title": "Logo",
+    "hint": "JPEG, PNG or WebP, 4 MB at most.",
+    "choose": "Choose an image",
+    "remove": "Remove logo",
+    "uploading": "Uploading…"
+  },
+  "entryPoints": {
+    "title": "QR and NFC",
+    "intro": "One code per poster or stand. You can change where it leads without printing it again.",
+    "yours": "Your codes",
+    "empty": "No codes yet. Create the first one below.",
+    "add": "New code",
+    "label": "Location",
+    "labelHint": "For example: \"Entrance\".",
+    "type": "Type",
+    "QR": "QR poster",
+    "NFC": "NFC stand",
+    "create": "Create code",
+    "created": "Code created.",
+    "scans": "{count, plural, =0 {no scans} one {# scan} other {# scans}}",
+    "copy": "Copy link",
+    "copied": "Link copied"
+  },
+  "publicBusiness": {
+    "soonTitle": "The queue isn't open online yet.",
+    "soonText": "Please ask at the desk."
+  },
+  "admin": {
+    "title": "Businesses",
+    "search": "Business name or owner email",
+    "searchAction": "Search",
+    "none": "No results.",
+    "more": "Show more",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "manage": "Manage plan",
+    "close": "Close",
+    "plan": "Plan",
+    "validUntil": "Last day",
+    "validUntilHint": "Empty: no end date.",
+    "amount": "Amount paid (TND)",
+    "note": "Note",
+    "apply": "Apply plan",
+    "applied": "Plan updated.",
+    "history": "History",
+    "noHistory": "No changes.",
+    "denied": "This account is not a Dowr administrator.",
+    "logout": "Log out"
   }
 }

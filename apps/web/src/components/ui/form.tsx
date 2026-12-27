@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { type ComponentProps, type ReactNode, useId, useState } from 'react';
+import { type ComponentProps, type ReactNode, useId, useState, useSyncExternalStore } from 'react';
 import {
   type DefaultValues,
   type FieldValues,
@@ -24,6 +24,19 @@ export function useErrorText() {
     const code = error instanceof ApiError ? error.code : 'INTERNAL';
     return t.has(code as 'INTERNAL') ? t(code as 'INTERNAL') : t('INTERNAL');
   };
+}
+
+const noSubscription = () => () => {};
+/**
+ * False until the page's JavaScript runs. Submitting earlier would make the browser send the
+ * form by itself, possibly with a password.
+ */
+function useHydrated() {
+  return useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
 }
 
 export function Alert({ kind, children }: { kind: 'error' | 'success'; children: ReactNode }) {
@@ -132,11 +145,12 @@ export function FormFooter<In extends FieldValues, Out>({
   children: ReactNode;
 }) {
   const { errors, isSubmitting } = form.formState;
+  const ready = useHydrated();
   return (
     <>
       {errors.root?.message && <Alert kind="error">{errors.root.message}</Alert>}
       {saved && savedText && !isSubmitting && <Alert kind="success">{savedText}</Alert>}
-      <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
+      <Button type="submit" disabled={!ready || isSubmitting} className="w-full sm:w-auto">
         {children}
       </Button>
     </>

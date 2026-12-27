@@ -49,7 +49,7 @@ function DetailsForm() {
 
   return (
     <Section title={t('details')}>
-      <form onSubmit={submit} noValidate className="max-w-md space-y-5">
+      <form method="post" onSubmit={submit} noValidate className="max-w-md space-y-5">
         <Field form={form} name="name" label={t('name')} autoComplete="name" />
         <Field form={form} name="locale" label={common('language')}>
           {LOCALES.map((locale) => (
@@ -77,7 +77,7 @@ function PasswordForm() {
 
   return (
     <Section title={t('password')}>
-      <form onSubmit={submit} noValidate className="max-w-md space-y-5">
+      <form method="post" onSubmit={submit} noValidate className="max-w-md space-y-5">
         <Field
           form={form}
           name="currentPassword"

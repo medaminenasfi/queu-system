@@ -1,7 +1,7 @@
 'use client';
 
 import type { Role } from '@dowr/shared';
-import { House, Store, UserRound, Users } from 'lucide-react';
+import { House, QrCode, Store, UserRound, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -10,6 +10,7 @@ import { useSession } from './session-provider';
 
 const ITEMS = [
   { href: '/', key: 'home', icon: House, roles: ['OWNER', 'MANAGER', 'STAFF'] },
+  { href: '/entry-points', key: 'entryPoints', icon: QrCode, roles: ['OWNER', 'MANAGER'] },
   { href: '/business', key: 'business', icon: Store, roles: ['OWNER'] },
   { href: '/team', key: 'team', icon: Users, roles: ['OWNER'] },
   { href: '/profile', key: 'profile', icon: UserRound, roles: null },

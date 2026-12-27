@@ -1,6 +1,11 @@
 'use client';
 
-import { inviteMemberSchema, type MemberSummary } from '@dowr/shared';
+import {
+  type BusinessDetails,
+  hasRoom,
+  inviteMemberSchema,
+  type MemberSummary,
+} from '@dowr/shared';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSession } from '@/components/session-provider';
@@ -24,6 +29,8 @@ export function Team() {
   const { current } = useSession();
   const path = `/businesses/${current?.business.id}/members`;
   const { data, error, reload } = useApi<MemberSummary[]>(path);
+  const { data: business } = useApi<BusinessDetails>(`/businesses/${current?.business.id}`);
+  const full = data && business && !hasRoom(business.plan, 'members', data.length);
 
   return (
     <>
@@ -38,7 +45,13 @@ export function Team() {
             ))}
           </ul>
         </Section>
-        <InviteForm key={path} path={path} onInvited={reload} />
+        {full ? (
+          <Section title={t('invite')}>
+            <p className="max-w-prose">{t('upgrade')}</p>
+          </Section>
+        ) : (
+          <InviteForm key={path} path={path} onInvited={reload} />
+        )}
       </div>
     </>
   );
@@ -129,7 +142,7 @@ function InviteForm({ path, onInvited }: { path: string; onInvited: () => void }
 
   return (
     <Section title={t('invite')}>
-      <form onSubmit={submit} noValidate className="max-w-md space-y-5">
+      <form method="post" onSubmit={submit} noValidate className="max-w-md space-y-5">
         <Field form={form} name="name" label={t('name')} autoComplete="off" />
         <Field
           form={form}

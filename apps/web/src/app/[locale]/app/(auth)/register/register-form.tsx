@@ -19,7 +19,7 @@ export function RegisterForm() {
   return (
     <>
       <PageTitle>{t('register')}</PageTitle>
-      <form onSubmit={submit} noValidate className="space-y-5">
+      <form method="post" onSubmit={submit} noValidate className="space-y-5">
         <Field form={form} name="name" label={t('name')} autoComplete="name" />
         <Field
           form={form}

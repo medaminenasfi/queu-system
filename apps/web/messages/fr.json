@@ -23,7 +23,9 @@
     "business": "Entreprise",
     "team": "Équipe",
     "profile": "Profil",
-    "newBusiness": "Nouvelle entreprise"
+    "newBusiness": "Nouvelle entreprise",
+    "entryPoints": "QR et NFC",
+    "admin": "Administration"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -56,7 +58,8 @@
     "business": "Entreprise",
     "team": "Équipe",
     "profile": "Profil",
-    "switchBusiness": "Changer d'entreprise"
+    "switchBusiness": "Changer d'entreprise",
+    "entryPoints": "QR et NFC"
   },
   "dashboard": {
     "hello": "Bonjour {name}",
@@ -106,7 +109,8 @@
     "remove": "Retirer",
     "confirmRemove": "Retirer {name} de l'équipe ?",
     "sendInvite": "Envoyer l'invitation",
-    "invited": "Invitation envoyée."
+    "invited": "Invitation envoyée.",
+    "upgrade": "Le plan Gratuit est pour une seule personne. Passez à Pro Ultimate pour inviter votre équipe : contactez-nous et nous l'activons pour vous."
   },
   "profile": {
     "title": "Profil",
@@ -122,7 +126,8 @@
     "email": "Indiquez un email valide, comme nom@exemple.com.",
     "passwordShort": "Utilisez au moins 8 caractères.",
     "tooLong": "Ce texte est trop long.",
-    "invalid": "Cette valeur n'est pas valide."
+    "invalid": "Cette valeur n'est pas valide.",
+    "amount": "Indiquez un montant comme 49 ou 49.500."
   },
   "errors": {
     "INTERNAL": "Une erreur est survenue de notre côté. Réessayez dans un instant.",
@@ -136,6 +141,64 @@
     "ALREADY_MEMBER": "Cette personne fait déjà partie de l'équipe.",
     "OWNER_PROTECTED": "Le propriétaire ne peut pas être modifié ni retiré.",
     "FORBIDDEN": "Vous n'avez pas accès à cette action.",
-    "NOT_FOUND": "Cet élément n'existe plus."
+    "NOT_FOUND": "Cet élément n'existe plus.",
+    "PLAN_LIMIT": "Votre plan ne permet pas d’en ajouter davantage.",
+    "BAD_IMAGE": "Choisissez une image JPEG, PNG ou WebP.",
+    "TOO_LARGE": "Ce fichier est trop lourd (4 Mo au maximum)."
+  },
+  "plan": {
+    "title": "Votre plan",
+    "FREE": "Gratuit",
+    "PRO": "Pro Ultimate",
+    "until": "Valable jusqu'au {date}"
+  },
+  "logo": {
+    "title": "Logo",
+    "hint": "JPEG, PNG ou WebP, 4 Mo au maximum.",
+    "choose": "Choisir une image",
+    "remove": "Supprimer le logo",
+    "uploading": "Envoi…"
+  },
+  "entryPoints": {
+    "title": "QR et NFC",
+    "intro": "Un code par affiche ou support. Vous pourrez changer sa destination sans le réimprimer.",
+    "yours": "Vos codes",
+    "empty": "Aucun code pour l'instant. Créez le premier ci-dessous.",
+    "add": "Nouveau code",
+    "label": "Emplacement",
+    "labelHint": "Par exemple : « Entrée ».",
+    "type": "Type",
+    "QR": "Affiche QR",
+    "NFC": "Support NFC",
+    "create": "Créer le code",
+    "created": "Code créé.",
+    "scans": "{count, plural, =0 {aucun scan} one {# scan} other {# scans}}",
+    "copy": "Copier le lien",
+    "copied": "Lien copié"
+  },
+  "publicBusiness": {
+    "soonTitle": "La file d'attente n'est pas encore ouverte en ligne.",
+    "soonText": "Adressez-vous à l'accueil."
+  },
+  "admin": {
+    "title": "Entreprises",
+    "search": "Nom ou email du propriétaire",
+    "searchAction": "Rechercher",
+    "none": "Aucun résultat.",
+    "more": "Afficher la suite",
+    "people": "{count, plural, one {# personne} other {# personnes}}",
+    "manage": "Gérer le plan",
+    "close": "Fermer",
+    "plan": "Plan",
+    "validUntil": "Dernier jour",
+    "validUntilHint": "Vide : sans date de fin.",
+    "amount": "Montant payé (TND)",
+    "note": "Note",
+    "apply": "Appliquer le plan",
+    "applied": "Plan mis à jour.",
+    "history": "Historique",
+    "noHistory": "Aucun changement.",
+    "denied": "Ce compte n'est pas administrateur de Dowr.",
+    "logout": "Se déconnecter"
   }
 }

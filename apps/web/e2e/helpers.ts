@@ -1,7 +1,11 @@
+import { execFileSync } from 'node:child_process';
 import { randomInt, randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { type Browser, expect, type Page } from '@playwright/test';
+import en from '../messages/en.json' with { type: 'json' };
 
 export const APP = process.env.APP_URL!;
+export const ADMIN = process.env.ADMIN_URL!;
 export const PASSWORD = 'correct horse battery';
 export const newEmail = () => `${randomUUID()}@example.test`;
 
@@ -34,4 +38,47 @@ export async function linkFromEmail(email: string): Promise<string> {
     .not.toBe('');
   const message = (await (await fetch(`${inbox}/api/v1/message/${id}`)).json()) as { Text: string };
   return message.Text.match(/https?:\/\/\S+/)![0];
+}
+
+export async function signUp(page: Page, email: string, business: string) {
+  await page.goto(`${APP}/en/register`);
+  await page.getByLabel(en.auth.name).fill('Test');
+  await page.getByLabel(en.auth.email).fill(email);
+  await page.getByLabel(en.auth.password).fill(PASSWORD);
+  await page.getByRole('button', { name: en.auth.register }).click();
+  await page.getByLabel(en.business.name).fill(business);
+  await page.getByRole('button', { name: en.business.create }).click();
+  await expect(page.getByRole('heading', { name: business })).toBeVisible();
+}
+
+/** Logs in on the admin host as a new super admin. */
+export async function superAdmin(browser: Browser) {
+  const page = await visitor(browser);
+  const email = newEmail();
+  await signUp(page, email, 'Dowr HQ');
+  const api = fileURLToPath(new URL('../../api', import.meta.url));
+  execFileSync(process.execPath, ['dist/cli/grant-admin.js', email], {
+    cwd: api,
+    env: { ...process.env, DATABASE_URL: process.env.TEST_DATABASE_URL },
+  });
+  await page.goto(`${ADMIN}/en`);
+  await page.getByLabel(en.auth.email).fill(email);
+  await page.getByLabel(en.auth.password).fill(PASSWORD);
+  await page.getByRole('button', { name: en.auth.login }).click();
+  await expect(page.getByRole('heading', { name: en.admin.title })).toBeVisible();
+  return page;
+}
+
+export async function activatePro(browser: Browser, ownerEmail: string) {
+  const page = await superAdmin(browser);
+  await page.getByRole('searchbox').fill(ownerEmail);
+  await page.getByRole('button', { name: en.admin.searchAction }).click();
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('button', { name: en.admin.manage }).click();
+  await page.getByLabel(en.admin.validUntil).fill('2099-12-31');
+  await page.getByLabel(en.admin.amount).fill('49.500');
+  await page.getByRole('button', { name: en.admin.apply }).click();
+  await expect(page.getByText(en.admin.applied)).toBeVisible();
+  await expect(page.getByText('49.500 TND')).toBeVisible();
+  await expectNoOverflow(page);
 }

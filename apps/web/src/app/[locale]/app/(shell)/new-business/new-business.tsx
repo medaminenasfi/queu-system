@@ -23,7 +23,7 @@ export function NewBusiness() {
   return (
     <div className="max-w-md">
       <PageTitle>{t('createTitle')}</PageTitle>
-      <form onSubmit={submit} noValidate className="space-y-5">
+      <form method="post" onSubmit={submit} noValidate className="space-y-5">
         <Field form={form} name="name" label={t('name')} autoComplete="organization" />
         <FormFooter form={form}>{t('create')}</FormFooter>
       </form>

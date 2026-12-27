@@ -17,6 +17,8 @@ import { PageTitle, Section } from '@/components/ui/section';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 import { HoursEditor } from './hours-editor';
+import { LogoForm } from './logo-form';
+import { PlanSummary } from './plan-summary';
 
 export function BusinessSettings() {
   const t = useTranslations('business');
@@ -32,7 +34,9 @@ export function BusinessSettings() {
       {!data && !error && <p className="text-muted">{common('loading')}</p>}
       {data && (
         <div key={data.id} className="space-y-6">
+          <PlanSummary business={data} />
           <ProfileForm business={data} />
+          <LogoForm business={data} />
           <HoursForm business={data} />
         </div>
       )}
@@ -61,7 +65,7 @@ function ProfileForm({ business }: { business: BusinessDetails }) {
 
   return (
     <Section title={t('profile')}>
-      <form onSubmit={submit} noValidate className="max-w-md space-y-5">
+      <form method="post" onSubmit={submit} noValidate className="max-w-md space-y-5">
         <Field form={form} name="name" label={t('name')} autoComplete="organization" />
         <Field form={form} name="address" label={t('address')} autoComplete="street-address" />
         <fieldset>
