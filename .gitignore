@@ -25,3 +25,9 @@ Thumbs.db
 # local data
 docker-data/
 *.sqlite
+# generated
+apps/api/src/generated/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/

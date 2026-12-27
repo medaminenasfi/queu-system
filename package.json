@@ -1,0 +1,30 @@
+{
+  "name": "dowr",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.30.1",
+  "engines": {
+    "node": ">=24.11"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "services": "node scripts/dev.mjs --services-only",
+    "generate": "pnpm --filter @dowr/shared build && pnpm --filter @dowr/api generate",
+    "postinstall": "pnpm generate",
+    "build": "pnpm --filter @dowr/shared build && pnpm --parallel --filter @dowr/api --filter @dowr/web build",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "pnpm -r --parallel test",
+    "test:e2e": "pnpm --filter @dowr/web test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
