@@ -9,7 +9,7 @@
 ### Tasks
 - [ ] Monorepo from ARCHITECTURE.md §2
 - [ ] TypeScript strict, lint, formatter
-- [ ] docker-compose: PostgreSQL, Redis, MinIO, mail catcher
+- [ ] docker-compose: PostgreSQL, Redis, RustFS, mail catcher
 - [ ] Prisma setup + first migration
 - [ ] `.env.example` files + validation of env variables at startup
 - [ ] Health endpoint (API, database, Redis)

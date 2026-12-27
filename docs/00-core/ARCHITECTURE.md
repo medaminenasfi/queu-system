@@ -14,7 +14,7 @@
 | Database / ORM | PostgreSQL + Prisma |
 | Cache / realtime / jobs | Redis · Socket.io (Redis adapter) · BullMQ |
 | Auth | JWT access + rotating refresh token in secure cookies |
-| File storage | S3-compatible (MinIO locally) |
+| File storage | S3-compatible (RustFS locally) |
 | i18n | next-intl (AR RTL / FR / EN) |
 | Forms / validation | React Hook Form + Zod (schemas in `packages/shared`) |
 | Web push | `web-push` (VAPID) + service worker |
@@ -55,7 +55,7 @@ docker-compose.yml        → local services
 ## 4. Environments
 | Env | Where | Notes |
 |---|---|---|
-| local | docker-compose | PostgreSQL, Redis, MinIO, mail catcher |
+| local | docker-compose | PostgreSQL, Redis, RustFS, mail catcher |
 | staging | VPS | Password protected, no real customer data |
 | production | VPS | Daily backups stored on another machine |
 
