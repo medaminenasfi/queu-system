@@ -126,6 +126,19 @@
 - **Why:** (1) the TV has no account. (2) `PLAN.md` §12 needs the no-show rate by phone type. (3) customers may sign their message, and the join page promises 30 days. (5) Q1 is open and must not need a new build
 - **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
 
+### ADR-018 · SMS, credits and line order
+- **Date:** 2026-12-27
+- **Decision:**
+  1. An SMS is sent only when the ticket has a phone number and no web push could be sent for the same alert
+  2. One SMS = one credit = one segment; the text is shortened to fit. The credit is taken before sending and given back if the gateway refuses
+  3. Without credits, calls continue and no SMS is sent
+  4. The gateway adapter is a plain JSON POST until a provider is chosen (Q5). In development, SMS arrive in Mailpit
+  5. The wait is shown as a range in steps of 5 minutes, from the last 10 served tickets blended with the configured duration
+  6. Priority and manual moves are written to the audit log
+- **Why:** (1) push is free and credits are paid. (2) the owner can count what they pay for. (5) one exact number is read as a promise
+- **Consequences:** a phone that accepts a push but shows nothing gets no SMS
+- **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
+
 <!-- Template
 ### ADR-XXX · Title
 - **Date:**

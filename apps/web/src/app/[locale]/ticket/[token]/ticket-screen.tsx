@@ -128,6 +128,7 @@ function Waiting({
 }) {
   const t = useTranslations('ticket');
   const locale = useLocale();
+  const push = useTranslations('push');
   const { ticket, waitingMessage } = details;
   const [asking, setAsking] = useState<'delay' | 'cancel' | null>(null);
 
@@ -152,6 +153,7 @@ function Waiting({
 
       <div className="mt-5 space-y-3">
         <PushButton token={token} pushKey={details.pushKey} />
+        {details.smsAlerts && <p className="font-medium">{push('sms')}</p>}
         <SoundButton />
       </div>
       {waitingMessage && (

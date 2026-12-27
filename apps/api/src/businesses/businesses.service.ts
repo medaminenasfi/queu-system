@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   type BusinessDetails,
   type createBusinessSchema,
+  type CreditDetails,
   effectivePlan,
   hasFeature,
   type inviteMemberSchema,
@@ -19,6 +20,8 @@ import { AppError } from '../common/app-error.js';
 import { URLS } from '../config/config.tokens.js';
 import { type Business, Prisma } from '../generated/prisma/client.js';
 import { MailService } from '../mail/mail.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { CreditsService } from '../plans/credits.service.js';
 import { PlansService } from '../plans/plans.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
@@ -35,6 +38,8 @@ export class BusinessesService {
     private readonly mail: MailService,
     private readonly plans: PlansService,
     private readonly realtime: RealtimeService,
+    private readonly creditEntries: CreditsService,
+    private readonly notifications: NotificationsService,
     @Inject(URLS) private readonly urls: Urls,
   ) {}
 
@@ -82,6 +87,18 @@ export class BusinessesService {
     const data = { fields: Object.keys(input) };
     await this.audit.log({ action: 'business.updated', userId, businessId: id, data });
     return toDetails(business);
+  }
+
+  async credits(businessId: string): Promise<CreditDetails> {
+    const [{ smsCredits }, inUse, entries] = await Promise.all([
+      this.prisma.business.findUniqueOrThrow({ where: { id: businessId } }),
+      this.prisma.queue.count({
+        where: { businessId, OR: [{ smsAlmost: true }, { smsCalled: true }] },
+      }),
+      this.creditEntries.history(businessId),
+    ]);
+    const available = this.notifications.has('SMS');
+    return { balance: smsCredits, available, inUse: inUse > 0, entries };
   }
 
   async listMembers(businessId: string): Promise<MemberSummary[]> {

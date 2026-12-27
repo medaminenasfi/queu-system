@@ -11,10 +11,12 @@ import {
 import type { z } from 'zod';
 import { AppError } from '../common/app-error.js';
 import { ENV, URLS } from '../config/config.tokens.js';
-import type { Ticket } from '../generated/prisma/client.js';
+import type { Business, Queue, Ticket } from '../generated/prisma/client.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { fitSms } from '../notifications/sms.text.js';
+import { CreditsService } from '../plans/credits.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ALERT_TEXTS, type AlertType } from './alert.texts.js';
+import { ALERT_TEXTS, type AlertType, SMS_TEXTS } from './alert.texts.js';
 
 const DEVICES_PER_TICKET = 5;
 const TTL_SECONDS: Record<AlertType, number> = { ALMOST: 600, CALLED: 300 };
@@ -27,6 +29,7 @@ export class AlertsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly credits: CreditsService,
     @Inject(ENV) private readonly env: ApiEnv,
     @Inject(URLS) private readonly urls: Urls,
   ) {}
@@ -34,6 +37,17 @@ export class AlertsService {
   publicKey(plan: Plan) {
     const isOn = hasFeature(plan, 'push') && this.notifications.has('PUSH');
     return (isOn && this.env.VAPID_PUBLIC_KEY) || null;
+  }
+
+  /** Will a customer of this queue who leaves a phone number get an SMS? */
+  sendsSms(queue: Queue & { business: Business }) {
+    const { business, smsAlmost, smsCalled } = queue;
+    return (
+      (smsAlmost || smsCalled) &&
+      business.smsCredits > 0 &&
+      hasFeature(effectivePlan(business), 'sms') &&
+      this.notifications.has('SMS')
+    );
   }
 
   async subscribe(
@@ -91,13 +105,14 @@ export class AlertsService {
     const { business } = ticket.queue;
     if (!hasFeature(effectivePlan(business), 'push')) return;
     const locale = ticket.locale as Locale;
-    const text = ALERT_TEXTS[locale][type]({
+    const details = {
       code: ticket.displayCode,
       business: business.name,
       counter: ticket.counter?.label ?? null,
-    });
+    };
+    const text = ALERT_TEXTS[locale][type](details);
     const url = this.urls.ticket(locale, ticket.publicToken);
-    await Promise.all(
+    const results = await Promise.all(
       ticket.pushSubscriptions.map(async ({ id, endpoint, keys }) => {
         const to = JSON.stringify({ endpoint, keys });
         const message = { to, ...text, url, ttlSeconds: TTL_SECONDS[type] };
@@ -106,7 +121,32 @@ export class AlertsService {
         await this.prisma.notificationLog.create({
           data: { ticketId, channel: 'PUSH', type, status },
         });
+        return status;
       }),
     );
+    // Push is free, so an SMS is only for people it can't reach
+    const isWanted = type === 'CALLED' ? ticket.queue.smsCalled : ticket.queue.smsAlmost;
+    if (!isWanted || !ticket.phone || results.includes('SENT')) return;
+    const body = fitSms(business.name, (name) =>
+      SMS_TEXTS[locale][type]({ ...details, business: name }),
+    );
+    await this.sms(ticket.queue, ticketId, type, { to: ticket.phone, body });
+  }
+
+  /** The credit is taken first and given back if the SMS doesn't leave. */
+  private async sms(
+    queue: Queue & { business: Business },
+    ticketId: string,
+    type: AlertType,
+    { to, body }: { to: string; body: string },
+  ) {
+    const { businessId } = queue;
+    if (!this.sendsSms(queue) || !(await this.credits.spend(businessId, ticketId))) return;
+    const message = { to, title: '', body, url: '', ttlSeconds: TTL_SECONDS[type] };
+    const status = await this.notifications.send('SMS', message);
+    if (status !== 'SENT') await this.credits.refund(businessId, ticketId);
+    await this.prisma.notificationLog.create({
+      data: { ticketId, channel: 'SMS', type, status },
+    });
   }
 }

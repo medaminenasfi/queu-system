@@ -25,6 +25,8 @@ export const PRO_FEATURES = [
   'statistics',
   'thanks',
   'colors',
+  'sms',
+  'priority',
 ] as const;
 export type ProFeature = (typeof PRO_FEATURES)[number];
 
@@ -68,6 +70,7 @@ export interface AdminBusiness {
   members: number;
   plan: Plan;
   planUntil: string | null;
+  smsCredits: number;
   createdAt: string;
 }
 export interface PlanChangeSummary {

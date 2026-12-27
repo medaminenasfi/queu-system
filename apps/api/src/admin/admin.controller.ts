@@ -1,5 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import {
+  addCreditsSchema,
   type AdminBusiness,
   changePlanSchema,
   effectivePlan,
@@ -10,6 +11,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { CurrentUser, SuperAdmin } from '../auth/auth.guard.js';
 import type { AuthUser } from '../auth/session.service.js';
 import { zod } from '../common/zod.pipe.js';
+import { CreditsService } from '../plans/credits.service.js';
 import { PlansService } from '../plans/plans.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -25,6 +27,7 @@ export class AdminController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly plans: PlansService,
+    private readonly credits: CreditsService,
     private readonly audit: AuditService,
   ) {}
 
@@ -57,6 +60,7 @@ export class AdminController {
       members: row._count.members,
       plan: effectivePlan(row),
       planUntil: row.planUntil?.toISOString() ?? null,
+      smsCredits: row.smsCredits,
       createdAt: row.createdAt.toISOString(),
     }));
     return { items, nextCursor: rows.length > PAGE ? items.at(-1)!.id : null };
@@ -77,6 +81,16 @@ export class AdminController {
       note: row.note,
       createdAt: row.createdAt.toISOString(),
     }));
+  }
+
+  @HttpCode(204)
+  @Post(':id/credits')
+  async addCredits(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body(zod(addCreditsSchema)) body: z.infer<typeof addCreditsSchema>,
+  ) {
+    await this.credits.add(user.id, id, body);
   }
 
   @HttpCode(204)

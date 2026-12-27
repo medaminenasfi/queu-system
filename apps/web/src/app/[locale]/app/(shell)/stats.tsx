@@ -45,7 +45,7 @@ export function Stats({ business }: { business: BusinessDetails }) {
               aria-pressed={range === value}
               onClick={() => setRange(value)}
               className={cn(
-                'min-h-11 rounded-md px-2 font-medium',
+                'min-h-11 rounded-md px-1 text-sm font-medium sm:text-base',
                 range === value ? 'bg-primary text-primary-foreground' : 'text-muted',
               )}
             >

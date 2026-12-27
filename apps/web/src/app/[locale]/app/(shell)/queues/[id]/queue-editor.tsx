@@ -216,6 +216,8 @@ function Settings({
       autoCallNext: queue.autoCallNext,
       maxSize: queue.maxSize,
       autoClose: queue.autoClose,
+      smsAlmost: queue.smsAlmost,
+      smsCalled: queue.smsCalled,
       question: queue.question ?? {},
       waitingMessage: queue.waitingMessage ?? {},
     },
@@ -282,6 +284,12 @@ function Settings({
             label={t('autoClose')}
             hint={t('autoCloseHint')}
           />
+          <div role="group" aria-label={t('smsTitle')}>
+            <p className="font-medium">{t('smsTitle')}</p>
+            <p className="text-muted mb-1 text-sm">{t('smsHint')}</p>
+            <CheckField form={form} name="smsAlmost" label={t('smsAlmost')} />
+            <CheckField form={form} name="smsCalled" label={t('smsCalled')} />
+          </div>
         </fieldset>
         <FormFooter form={form} saved={saved} savedText={common('saved')}>
           {common('save')}

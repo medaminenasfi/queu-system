@@ -17,7 +17,7 @@ import { toPublicBusiness } from '../entry-points/entry-points.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
 import { AlertsService } from './alerts.service.js';
-import { estimateLine } from './estimate.js';
+import { estimateLine, realMinutes } from './estimate.js';
 import { ACTIVE } from './queue-lock.js';
 
 type FullTicket = Ticket & { service: Service; queue: Queue };
@@ -101,6 +101,7 @@ export class LiveService {
       state: queue.state,
       now: new Date().toISOString(),
       canWriteNotes: hasFeature(effectivePlan(queue.business, now), 'notes'),
+      canReorder: hasFeature(effectivePlan(queue.business, now), 'priority'),
       ticketsToday,
       ticketLimit: PLAN_LIMITS[effectivePlan(queue.business, now)].ticketsPerDay,
       servedToday,
@@ -226,14 +227,32 @@ export class LiveService {
       orderBy: [...LINE_ORDER],
       include: FULL,
     });
-    const estimates = estimateLine(
-      waiting.map(({ service, preferredCounterId }) => ({
-        minutes: service.avgMinutes,
-        preferredCounterId,
-      })),
-      queue.counters.length,
+    const minutes = await this.serviceMinutes(waiting.map(({ service }) => service));
+    const line = waiting.map(({ serviceId, preferredCounterId }) => ({
+      minutes: minutes.get(serviceId)!,
+      preferredCounterId,
+    }));
+    return { queue, waiting, line, estimates: estimateLine(line, queue.counters.length) };
+  }
+
+  private async serviceMinutes(all: Service[]) {
+    const services = [...new Map(all.map((service) => [service.id, service])).values()];
+    if (services.length === 0) return new Map<string, number>();
+    const rows = await this.prisma.$queryRaw<{ id: string; minutes: number }[]>`
+      SELECT s.id, last.minutes FROM "Service" s CROSS JOIN LATERAL (
+        SELECT (extract(epoch FROM t."finishedAt" - coalesce(t."startedAt", t."calledAt")) / 60)::float8
+          AS minutes
+        FROM "Ticket" t
+        WHERE t."serviceId" = s.id AND t.status = 'SERVED' AND t."calledAt" IS NOT NULL
+        ORDER BY t."finishedAt" DESC NULLS LAST LIMIT 10
+      ) last
+      WHERE s.id = ANY(${services.map(({ id }) => id)}) AND last.minutes IS NOT NULL`;
+    return new Map(
+      services.map(({ id, avgMinutes }) => {
+        const recent = rows.filter((row) => row.id === id).map((row) => row.minutes);
+        return [id, realMinutes({ avgMinutes, recent })];
+      }),
     );
-    return { queue, waiting, estimates };
   }
 }
 
@@ -250,6 +269,7 @@ export function toStaffTicket(ticket: FullTicket): StaffTicket {
     answer: ticket.answer,
     note: ticket.note,
     preferredCounterId: ticket.preferredCounterId,
+    isPriority: ticket.priority > 0,
     joinedAt: ticket.joinedAt.toISOString(),
     calledAt: ticket.calledAt?.toISOString() ?? null,
     comingAt: ticket.comingAt?.toISOString() ?? null,

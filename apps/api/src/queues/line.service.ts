@@ -7,6 +7,8 @@ import {
   type TicketInput,
   type TicketSource,
 } from '@dowr/shared';
+import { AuditService } from '../audit/audit.service.js';
+import type { CurrentMembership } from '../auth/auth.guard.js';
 import { AppError } from '../common/app-error.js';
 import { randomToken } from '../common/tokens.js';
 import type { Business, Prisma, Queue, Ticket } from '../generated/prisma/client.js';
@@ -44,6 +46,7 @@ export class LineService {
     private readonly plans: PlansService,
     private readonly live: LiveService,
     private readonly alerts: AlertsService,
+    private readonly audit: AuditService,
   ) {}
 
   async join(queueId: string, input: TicketInput, options: JoinOptions): Promise<Ticket> {
@@ -216,6 +219,57 @@ export class LineService {
       const target = Math.min(index + DELAY_PLACES, line.length - 1);
       if (target === index) throw new AppError(409, 'LAST_IN_LINE', 'Nobody is behind');
       await this.placeAfter(db, ticketId, line[target]!, line[target + 1]);
+    });
+    await this.publish(queueId, []);
+  }
+
+  /** Goes before everyone without priority. Recorded, because the others will ask why. */
+  setPriority(member: CurrentMembership, ticketId: string, isPriority: boolean) {
+    const action = isPriority ? 'ticket.priority' : 'ticket.priority-removed';
+    return this.reorder(member, ticketId, action, async (db) => {
+      const priority = isPriority ? 1 : 0;
+      await db.ticket.update({ where: { id: ticketId }, data: { priority } });
+    });
+  }
+
+  /** Puts a ticket just after another one, or first. */
+  move(member: CurrentMembership, ticketId: string, afterId: string | null) {
+    return this.reorder(member, ticketId, 'ticket.moved', async (db, line) => {
+      const others = line.filter(({ id }) => id !== ticketId);
+      const index = others.findIndex(({ id }) => id === afterId);
+      // The person was called while the finger was still moving
+      if (afterId !== null && index < 0) throw new AppError(409, 'BAD_STATUS', 'The line changed');
+      const [before, after] = [others[index], others[index + 1]];
+      if (before) return this.placeAfter(db, ticketId, before, after);
+      if (!after) return;
+      const { priority, sortKey } = after;
+      const data = { priority, sortKey: sortKey.minus(1) };
+      await db.ticket.update({ where: { id: ticketId }, data });
+    });
+  }
+
+  private async reorder(
+    member: CurrentMembership,
+    ticketId: string,
+    action: string,
+    work: (db: Db, line: Ticket[]) => Promise<void>,
+  ) {
+    const { queueId } = await this.find(ticketId);
+    await transaction(this.prisma, async (db) => {
+      const queue = await this.lock(db, queueId);
+      if (!hasFeature(effectivePlan(queue.business), 'priority')) {
+        const details = { feature: 'priority' };
+        throw new AppError(403, 'PLAN_FEATURE', 'Not included in this plan', details);
+      }
+      const current = await db.ticket.findUniqueOrThrow({ where: { id: ticketId } });
+      if (current.status !== 'WAITING') throw badStatus(current);
+      const line = await db.ticket.findMany({
+        where: { queueId, status: 'WAITING', serviceDate: current.serviceDate },
+        orderBy: [...LINE_ORDER],
+      });
+      await work(db, line);
+      const { businessId, id: memberId } = member;
+      await this.audit.log({ action, businessId, targetId: ticketId, data: { memberId } }, db);
     });
     await this.publish(queueId, []);
   }

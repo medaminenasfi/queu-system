@@ -7,7 +7,27 @@ interface Details {
   counter: string | null;
 }
 
-/** Short: phones cut long notifications. Also used for SMS. */
+/** The number comes first and the name last, because a long name may be cut. */
+export const SMS_TEXTS: Record<Locale, Record<AlertType, (details: Details) => string>> = {
+  fr: {
+    ALMOST: ({ code, business }) => `Votre tour approche, numéro ${code}. ${business}`,
+    CALLED: ({ code, business, counter }) =>
+      `C'est votre tour ! Numéro ${[code, short(counter)].filter(Boolean).join(', ')}. ${business}`,
+  },
+  ar: {
+    ALMOST: ({ code, business }) => `اقترب دورك، الرقم ${code}. ${business}`,
+    CALLED: ({ code, business, counter }) =>
+      `حان دورك! الرقم ${[code, short(counter)].filter(Boolean).join('، ')}. ${business}`,
+  },
+  en: {
+    ALMOST: ({ code, business }) => `Your turn is close, number ${code}. ${business}`,
+    CALLED: ({ code, business, counter }) =>
+      `It's your turn! Number ${[code, short(counter)].filter(Boolean).join(', ')}. ${business}`,
+  },
+};
+const short = (counter: string | null) => counter?.slice(0, 20);
+
+/** Short: phones cut long notifications. */
 export const ALERT_TEXTS: Record<
   Locale,
   Record<AlertType, (details: Details) => { title: string; body: string }>

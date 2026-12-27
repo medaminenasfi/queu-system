@@ -10,11 +10,11 @@
 | 2 | Customer experience | 🟨 | `feat/queue-phase-2` | 2026-12-27 | — |
 | 3 | Staff console, entry points & push | 🟨 | `feat/queue-phase-3` | 2026-12-27 | — |
 | 4 | Display, statistics & 🚀 launch | 🟨 | `feat/queue-phase-4` | 2026-12-27 | — |
-| 5 | SMS & smarter queues | ⬜ | — | — | — |
+| 5 | SMS & smarter queues | 🟨 | `feat/queue-phase-5` | 2026-12-27 | — |
 | 6 | Advanced features | ⬜ | — | — | — |
 
-**Current phase:** 5
-**Next task:** SMS adapter and credits
+**Current phase:** 6
+**Next task:** transfer, remote join
 
 ---
 
@@ -24,6 +24,13 @@ _(Written before coding a phase: steps, files, models, endpoints, tests, risks.)
 ---
 
 ## Log
+### 2026-12-27 · Phase 5 built (no SMS provider yet)
+- ✅ Done: SMS credits with history and refunds, SMS alerts, low-credit warning, wait shown as a range, priority, drag to reorder (mouse, touch, keyboard)
+- 🧪 How to test: `pnpm dev`, add credits in the admin area, turn SMS on in a queue; messages arrive in Mailpit (http://localhost:8035). Automatic: `apps/api/test/sms.test.ts`, `apps/web/e2e/sms-order.spec.ts`
+- 📋 Evidence: simultaneous sends never take the balance below zero; a refused SMS gives its credit back and the call goes through
+- ⏭️ Next: Phase 6
+- ⚠️ Not done: no real SMS was ever sent. It needs a provider (Q5), then its request format in `sms.channel.ts` and its delivery reports
+
 ### 2026-12-27 · Phase 4 built (not launched)
 - ✅ Done: TV screen, statistics, thanks page with review and private feedback, colours, subscription page, landing, pricing, privacy policy, terms, 30-day erasing
 - 🧪 How to test: `pnpm dev`, then activate Pro Ultimate in the admin area. Automatic: `apps/web/e2e/launch.spec.ts`, `apps/api/test/{display,stats}.test.ts`

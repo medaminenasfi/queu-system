@@ -1,5 +1,12 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
-import { callNextSchema, noteSchema, recallSchema, walkInSchema } from '@dowr/shared';
+import {
+  callNextSchema,
+  moveSchema,
+  noteSchema,
+  prioritySchema,
+  recallSchema,
+  walkInSchema,
+} from '@dowr/shared';
 import type { z } from 'zod';
 import { type CurrentMembership, Member, Roles } from '../auth/auth.guard.js';
 import { zod } from '../common/zod.pipe.js';
@@ -65,6 +72,26 @@ export class ConsoleController {
     @Body(zod(noteSchema)) { note }: z.infer<typeof noteSchema>,
   ) {
     await this.line.note(id, note);
+  }
+
+  @HttpCode(204)
+  @Post('tickets/:ticketId/priority')
+  async priority(
+    @Member() member: CurrentMembership,
+    @Param('ticketId') id: string,
+    @Body(zod(prioritySchema)) { isPriority }: z.infer<typeof prioritySchema>,
+  ) {
+    await this.line.setPriority(member, id, isPriority);
+  }
+
+  @HttpCode(204)
+  @Post('tickets/:ticketId/move')
+  async move(
+    @Member() member: CurrentMembership,
+    @Param('ticketId') id: string,
+    @Body(zod(moveSchema)) { afterId }: z.infer<typeof moveSchema>,
+  ) {
+    await this.line.move(member, id, afterId);
   }
 
   @HttpCode(200)

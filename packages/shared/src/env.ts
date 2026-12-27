@@ -26,6 +26,10 @@ export const apiEnvSchema = urlEnvSchema.extend({
   /** Without these two, web push is off. */
   VAPID_PUBLIC_KEY: z.string().min(80).optional(),
   VAPID_PRIVATE_KEY: z.string().min(40).optional(),
+  /** Without this address, SMS is off (in development they arrive in the local inbox). */
+  SMS_GATEWAY_URL: z.url().optional(),
+  SMS_GATEWAY_TOKEN: z.string().min(1).optional(),
+  SMS_SENDER: z.string().max(11).default('Dowr'),
   SENTRY_DSN: z.url().optional(),
 });
 

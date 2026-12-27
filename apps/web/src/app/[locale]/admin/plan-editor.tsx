@@ -1,6 +1,12 @@
 'use client';
 
-import { type AdminBusiness, changePlanSchema, type PlanChangeSummary, PLANS } from '@dowr/shared';
+import {
+  addCreditsSchema,
+  type AdminBusiness,
+  changePlanSchema,
+  type PlanChangeSummary,
+  PLANS,
+} from '@dowr/shared';
 import { useFormatter, useTranslations } from 'next-intl';
 import { z } from 'zod';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
@@ -57,7 +63,8 @@ export function PlanEditor(props: { business: AdminBusiness; onChange: () => voi
         </FormFooter>
       </form>
       <div>
-        <h2 className="mb-2 font-semibold">{t('history')}</h2>
+        <CreditForm {...props} path={path} />
+        <h2 className="mt-8 mb-2 font-semibold">{t('history')}</h2>
         {history?.length === 0 && <p className="text-muted">{t('noHistory')}</p>}
         <ul className="divide-border divide-y text-sm">
           {history?.map((item) => (
@@ -71,5 +78,45 @@ export function PlanEditor(props: { business: AdminBusiness; onChange: () => voi
         </ul>
       </div>
     </div>
+  );
+}
+
+const creditSchema = z.object({
+  credits: addCreditsSchema.shape.credits,
+  amountTnd: schema.shape.amountTnd,
+  note: schema.shape.note,
+});
+
+function CreditForm({
+  business,
+  path,
+  onChange,
+}: {
+  business: AdminBusiness;
+  path: string;
+  onChange: () => void;
+}) {
+  const t = useTranslations('admin');
+  const defaults = { credits: '', amountTnd: '', note: '' };
+  const { form, submit, saved } = useAppForm(creditSchema, defaults, async (body) => {
+    await api(`${path}/credits`, { method: 'POST', body });
+    form.reset();
+    onChange();
+  });
+  return (
+    <form method="post" onSubmit={submit} noValidate className="space-y-4">
+      <Field
+        form={form}
+        name="credits"
+        label={t('credits')}
+        hint={t('creditsHint', { count: business.smsCredits })}
+        inputMode="numeric"
+        dir="ltr"
+      />
+      <Field form={form} name="amountTnd" label={t('creditsPrice')} inputMode="decimal" dir="ltr" />
+      <FormFooter form={form} saved={saved} savedText={t('creditsAdded')}>
+        {t('addCredits')}
+      </FormFooter>
+    </form>
   );
 }

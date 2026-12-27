@@ -86,7 +86,7 @@ export function JoinForm({ queue }: { queue: PublicQueue }) {
         form={form}
         name="phone"
         label={t(queue.phoneRequired ? 'phoneRequired' : 'phone')}
-        hint={t('phoneHint')}
+        hint={t(queue.smsAlerts ? 'phoneSms' : 'phoneHint')}
         type="tel"
         autoComplete="tel"
         dir="ltr"

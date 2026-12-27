@@ -19,6 +19,8 @@ import { JobsService } from './jobs/jobs.service.js';
 import { MailService } from './mail/mail.service.js';
 import { NotificationsService } from './notifications/notifications.service.js';
 import { PushChannel } from './notifications/push.channel.js';
+import { SmsChannel } from './notifications/sms.channel.js';
+import { CreditsService } from './plans/credits.service.js';
 import { PlansService } from './plans/plans.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AlertsService } from './queues/alerts.service.js';
@@ -68,6 +70,7 @@ import { StorageService } from './uploads/storage.service.js';
     AuditService,
     AuthService,
     BusinessesService,
+    CreditsService,
     DisplayService,
     EntryPointsService,
     JobsService,
@@ -86,6 +89,7 @@ import { StorageService } from './uploads/storage.service.js';
     RealtimeGateway,
     RealtimeService,
     SessionService,
+    SmsChannel,
     StatsService,
     StorageService,
     TargetRegistry,

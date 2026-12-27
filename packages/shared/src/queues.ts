@@ -76,6 +76,8 @@ const settings = {
   noShowAfterMin: z.coerce.number('minutes').int('minutes').min(1, 'minutes').max(30, 'minutes'),
   autoCallNext: z.boolean(),
   autoClose: z.boolean(),
+  smsAlmost: z.boolean(),
+  smsCalled: z.boolean(),
 };
 
 export const createQueueSchema = z.object({
@@ -144,6 +146,9 @@ export const noteSchema = z.object({
     .max(300, 'tooLong')
     .transform((value) => value || null),
 });
+export const prioritySchema = z.object({ isPriority: z.boolean() });
+/** Empty: first in line. */
+export const moveSchema = z.object({ afterId: id.nullable() });
 /** Browsers only use these push services. The API sends requests to this address, so no others. */
 const PUSH_HOSTS =
   /^([\w-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
@@ -171,6 +176,8 @@ export interface QueueSettings {
   noShowAfterMin: number;
   autoCallNext: boolean;
   autoClose: boolean;
+  smsAlmost: boolean;
+  smsCalled: boolean;
   /** A TV link exists. The link itself is only shown when it is created. */
   hasDisplay: boolean;
   services: ServiceSettings[];
@@ -206,6 +213,7 @@ export interface StaffTicket {
   answer: string | null;
   note: string | null;
   preferredCounterId: string | null;
+  isPriority: boolean;
   joinedAt: string;
   calledAt: string | null;
   comingAt: string | null;
@@ -220,6 +228,7 @@ export interface LiveQueue {
   /** The server's clock: a tablet's own clock may be wrong. */
   now: string;
   canWriteNotes: boolean;
+  canReorder: boolean;
   /** Today's tickets of the whole business, and the plan's limit. */
   ticketsToday: number;
   ticketLimit: number | null;
@@ -256,6 +265,8 @@ export interface PublicQueue extends PublicQueueSummary {
   /** People the customer may ask for. Empty when the plan doesn't include it. */
   persons: { id: string; label: string }[];
   phoneRequired: boolean;
+  /** Leaving a phone number means getting an SMS. */
+  smsAlerts: boolean;
   question: LocalizedText | null;
   /** False: the visitor must scan the code first. */
   canJoin: boolean;
@@ -271,6 +282,8 @@ export interface TicketDetails {
   canDelay: boolean;
   /** Public key for web push. Null when this ticket can't use it. */
   pushKey: string | null;
+  /** This customer will also get an SMS. */
+  smsAlerts: boolean;
   /** After the visit. Null when the plan doesn't include it. */
   thanks: { reviewUrl: string | null; feedbackSent: boolean } | null;
   realtimeUrl: string;

@@ -3,6 +3,25 @@ interface Waiting {
   preferredCounterId: string | null;
 }
 
+export interface ServiceTimes {
+  avgMinutes: number;
+  /** Real minutes of the last served customers, newest first. */
+  recent: number[];
+}
+const SAMPLE = 10;
+
+/**
+ * How long a service really takes: the last 10 customers. While there are fewer, the owner's own
+ * figure fills the gap, so one unusual customer doesn't change every estimate. A counter left
+ * running over lunch counts as three times the normal duration at most.
+ */
+export function realMinutes({ avgMinutes, recent }: ServiceTimes): number {
+  const known = recent.slice(0, SAMPLE).map((value) => clamp(value, 1, avgMinutes * 3));
+  const total = known.reduce((sum, value) => sum + value, 0);
+  return (total + (SAMPLE - known.length) * avgMinutes) / SAMPLE;
+}
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
 /**
  * People ahead and estimated wait of every ticket, in line order: service durations of the
  * people ahead ÷ active counters. Someone who chose a person waits for that person: everyone else

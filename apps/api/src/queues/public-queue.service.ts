@@ -92,6 +92,7 @@ export class PublicQueueService {
       })),
       persons: persons.map(({ id, label }) => ({ id, label })),
       phoneRequired: queue.phoneRequired,
+      smsAlerts: this.alerts.sendsSms(queue),
       question: hasFeature(plan, 'question') ? (queue.question as LocalizedText | null) : null,
       canJoin: session?.businessId === queue.businessId,
       myTicket: mine?.publicToken ?? null,
@@ -142,6 +143,7 @@ export class PublicQueueService {
         : null,
       canDelay: hasFeature(plan, 'delay'),
       pushKey: this.alerts.publicKey(plan),
+      smsAlerts: ticket.phone !== null && this.alerts.sendsSms(queue),
       thanks: hasFeature(plan, 'thanks')
         ? {
             reviewUrl: queue.business.googleReviewUrl,
@@ -188,7 +190,7 @@ export class PublicQueueService {
   }
 
   private async summary(queueId: string) {
-    const { queue, waiting } = await this.live.line(queueId);
+    const { queue, waiting, line } = await this.live.line(queueId);
     const { business } = queue;
     const plan = effectivePlan(business);
     const usedToday = await this.prisma.ticket.count({
@@ -204,10 +206,6 @@ export class PublicQueueService {
     ) {
       blocked = 'FULL';
     }
-    const line = waiting.map(({ service, preferredCounterId }) => ({
-      minutes: service.avgMinutes,
-      preferredCounterId,
-    }));
     const next = estimateLine(
       [...line, { minutes: 0, preferredCounterId: null }],
       queue.counters.length,

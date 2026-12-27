@@ -53,6 +53,12 @@ export class BusinessesController {
   }
 
   @Roles('OWNER')
+  @Get(':businessId/credits')
+  credits(@Param('businessId') businessId: string) {
+    return this.businesses.credits(businessId);
+  }
+
+  @Roles('OWNER')
   @Get(':businessId/members')
   members(@Param('businessId') businessId: string) {
     return this.businesses.listMembers(businessId);

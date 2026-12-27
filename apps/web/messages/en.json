@@ -172,7 +172,8 @@
     "number": "Enter a whole number from 1 to 1000.",
     "prefix": "One or two letters from A to Z.",
     "colorLight": "This colour is too light for white text.",
-    "googleUrl": "Paste a Google link, like https://g.page/r/…"
+    "googleUrl": "Paste a Google link, like https://g.page/r/…",
+    "credits": "Enter a whole number other than zero."
   },
   "errors": {
     "INTERNAL": "Something went wrong on our side. Try again in a moment.",
@@ -205,7 +206,8 @@
     "NO_COUNTER": "Add or turn on a counter before opening the queue.",
     "BAD_TARGET": "This queue no longer exists.",
     "DISPLAY_REVOKED": "This screen link no longer works.",
-    "ALREADY_SENT": "You already sent feedback for this visit."
+    "ALREADY_SENT": "You already sent feedback for this visit.",
+    "NOT_ENOUGH_CREDITS": "The balance cannot go below zero."
   },
   "plan": {
     "title": "Your plan",
@@ -265,7 +267,12 @@
     "history": "History",
     "noHistory": "No changes.",
     "denied": "This account is not a Dowr administrator.",
-    "logout": "Log out"
+    "logout": "Log out",
+    "credits": "SMS credits to add",
+    "creditsHint": "Balance: {count}. A negative number corrects a mistake.",
+    "addCredits": "Add the credits",
+    "creditsAdded": "Credits updated.",
+    "creditsPrice": "Price of the pack (TND)"
   },
   "join": {
     "waiting": "{count, plural, =0 {Nobody is waiting} one {# person waiting} other {# people waiting}}",
@@ -293,12 +300,15 @@
     "DAY_FULLText": "All of today's numbers were given out. Please ask at the desk.",
     "tryAgain": "Check again",
     "hours": "Opening hours",
-    "privacyLink": "Learn more"
+    "privacyLink": "Learn more",
+    "phoneSms": "You will get an SMS when your turn is close."
   },
   "wait": {
     "soon": "any moment now",
-    "minutes": "about {minutes} min",
-    "hours": "about {hours} h{minutes, plural, =0 {} other { # min}}"
+    "under": "less than {high} min",
+    "range": "{low}–{high} min",
+    "long": "{low} to {high}",
+    "duration": "{hours, plural, =0 {} other {# h}}{minutes, plural, =0 {} other { # min}}"
   },
   "ticket": {
     "yourNumber": "Your number",
@@ -376,7 +386,12 @@
     "service": "Service",
     "giveNumber": "Give a number",
     "added": "Number {code} given. Write it down for the customer.",
-    "close": "Close"
+    "close": "Close",
+    "priority": "Priority",
+    "givePriority": "Give priority",
+    "removePriority": "Remove priority",
+    "drag": "Move number {code}",
+    "dragHelp": "Press Space, move with the arrow keys, then press Space again."
   },
   "queues": {
     "title": "Queues",
@@ -420,7 +435,11 @@
     "waitingMessage": "Message while waiting",
     "waitingMessageHint": "For example: \"Free coffee at the desk\".",
     "autoClose": "Close automatically at closing time",
-    "autoCloseHint": "Uses your business opening hours."
+    "autoCloseHint": "Uses your business opening hours.",
+    "smsTitle": "SMS alerts",
+    "smsHint": "One SMS costs one credit. It is only sent when the customer left a phone number and got no free notification.",
+    "smsAlmost": "SMS when 2 people are left ahead",
+    "smsCalled": "SMS when it is their turn"
   },
   "counters": {
     "title": "Counters",
@@ -447,7 +466,8 @@
     "iphoneTitle": "Get alerts on iPhone with the page closed",
     "iphone1": "In Safari, tap Share, then \"Add to Home Screen\".",
     "iphone2": "Open Dowr from the Home Screen.",
-    "iphone3": "Tap \"Alert me even if the page is closed\"."
+    "iphone3": "Tap \"Alert me even if the page is closed\".",
+    "sms": "You will also get an SMS."
   },
   "footer": {
     "by": "Powered by Dowr",
@@ -483,7 +503,9 @@
     "choose": "Customers choose their person and can ask for more time",
     "colors": "Your colours, your questions, your messages",
     "control": "Maximum size, automatic closing, notes",
-    "noStop": "When Pro Ultimate ends, you go back to the Free plan. Nothing is deleted."
+    "noStop": "When Pro Ultimate ends, you go back to the Free plan. Nothing is deleted.",
+    "order": "Priority customers and a line you can reorder",
+    "sms": "SMS alerts, with credits"
   },
   "subscription": {
     "current": "Your plan",
@@ -577,5 +599,19 @@
     "reconnecting": "Reconnecting…",
     "openAgain": "Open the link created in the queue settings again.",
     "upgrade": "This screen needs Pro Ultimate."
+  },
+  "credits": {
+    "title": "SMS credits",
+    "balance": "{count, plural, =0 {No credits} one {# credit} other {# credits}}",
+    "text": "One credit sends one SMS. Turn SMS on in the settings of each queue.",
+    "unavailable": "SMS are not available yet.",
+    "low": "You have few SMS credits left ({count}). Without credits, your customers stop getting SMS.",
+    "seeCredits": "See credits",
+    "history": "History",
+    "PACK": "Pack bought",
+    "CORRECTION": "Correction",
+    "SMS": "SMS sent",
+    "REFUND": "Given back: SMS not sent",
+    "askSms": "Hello, I would like an SMS pack for {business}."
   }
 }

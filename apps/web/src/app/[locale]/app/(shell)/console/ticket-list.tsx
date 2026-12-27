@@ -1,9 +1,29 @@
 'use client';
 
+import {
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { type CounterSettings, localize, noteSchema, type StaffTicket } from '@dowr/shared';
+import { GripVertical } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
+import { cn } from '@/lib/cn';
 import type { Run } from './counter-card';
 
 interface Props {
@@ -14,20 +34,71 @@ interface Props {
   canWriteNotes: boolean;
   busy: boolean;
   run: Run;
+  /** People can be dragged to another place. */
+  canReorder?: boolean;
   /** Shows "Call again", for people who missed their turn. */
   recallTo?: string;
 }
 
-export function TicketList({ title, empty, tickets, ...props }: Props) {
+/** The library only speaks English: the list itself is read out instead. */
+const nothing = () => undefined;
+const SILENT = {
+  onDragStart: nothing,
+  onDragOver: nothing,
+  onDragEnd: nothing,
+  onDragCancel: nothing,
+};
+
+export function TicketList({ title, empty, tickets: line, ...props }: Props) {
+  const t = useTranslations('console');
+  const { canReorder = false, run } = props;
+  // Shows the new order at once, until the server answers with the true one
+  const [moved, setMoved] = useState<{ from: StaffTicket[]; ids: string[] } | null>(null);
+  const tickets =
+    moved?.from === line
+      ? moved.ids.flatMap((id) => line.find((ticket) => ticket.id === id) ?? [])
+      : line;
+  const ids = tickets.map(({ id }) => id);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const drop = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const next = arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id)));
+    const afterId = next[next.indexOf(String(active.id)) - 1] ?? null;
+    setMoved({ from: line, ids: next });
+    // Refused: back to the true order
+    void run(`/tickets/${active.id}/move`, { afterId }).then(() => setMoved(null));
+  };
+
   return (
     <section>
       <h2 className="mb-2 text-lg font-semibold">{title}</h2>
       {tickets.length === 0 && <p className="text-muted">{empty}</p>}
-      <ul className="border-border bg-surface divide-border divide-y rounded-xl border empty:hidden">
-        {tickets.map((ticket) => (
-          <TicketRow key={ticket.id} ticket={ticket} {...props} />
-        ))}
-      </ul>
+      <DndContext
+        id={props.recallTo ? 'missed' : 'waiting'}
+        accessibility={{
+          screenReaderInstructions: { draggable: t('dragHelp') },
+          announcements: SILENT,
+        }}
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={drop}
+      >
+        <SortableContext items={ids} strategy={verticalListSortingStrategy} disabled={!canReorder}>
+          <ul className="border-border bg-surface divide-border divide-y overflow-hidden rounded-xl border empty:hidden">
+            {tickets.map((ticket) => (
+              <TicketRow
+                key={ticket.id}
+                ticket={ticket}
+                dragLabel={t('drag', { code: ticket.code })}
+                {...props}
+              />
+            ))}
+          </ul>
+        </SortableContext>
+      </DndContext>
     </section>
   );
 }
@@ -39,7 +110,9 @@ function TicketRow({
   busy,
   run,
   recallTo,
-}: { ticket: StaffTicket } & Omit<Props, 'title' | 'empty' | 'tickets'>) {
+  canReorder,
+  dragLabel,
+}: { ticket: StaffTicket; dragLabel: string } & Omit<Props, 'title' | 'empty' | 'tickets'>) {
   const t = useTranslations('console');
   const locale = useLocale();
   const format = useFormatter();
@@ -56,14 +129,45 @@ function TicketRow({
     }),
   ].filter(Boolean);
 
+  const {
+    setNodeRef,
+    setActivatorNodeRef,
+    listeners,
+    attributes,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: ticket.id });
+
   return (
-    <li className="px-4 py-3">
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn('bg-surface px-4 py-3', isDragging && 'relative z-10 shadow-lg')}
+    >
       <div className="flex items-center gap-3">
+        {canReorder && (
+          <button
+            ref={setActivatorNodeRef}
+            type="button"
+            {...attributes}
+            {...listeners}
+            aria-label={dragLabel}
+            className="text-muted -ms-3 flex size-11 shrink-0 cursor-grab touch-none items-center justify-center"
+          >
+            <GripVertical aria-hidden className="size-5" />
+          </button>
+        )}
         <span className="min-w-14 text-2xl font-bold tabular-nums">
           <bdi>{ticket.code}</bdi>
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{ticket.customerName ?? t('noName')}</p>
+          <p className="truncate font-medium">
+            {ticket.isPriority && (
+              <span className="bg-accent me-2 rounded px-1.5 py-0.5 text-sm">{t('priority')}</span>
+            )}
+            {ticket.customerName ?? t('noName')}
+          </p>
           <p className="text-muted text-sm">
             {details.map((detail, index) => (
               <span key={index}>
@@ -83,7 +187,7 @@ function TicketRow({
           </Button>
         )}
       </div>
-      {(ticket.phone || ticket.answer || ticket.note || canWriteNotes) && (
+      {(ticket.phone || ticket.answer || ticket.note || canWriteNotes || canReorder) && (
         <details className="mt-1">
           <summary className="text-primary min-h-9 cursor-pointer py-1.5 text-sm">
             {ticket.note ?? t('details')}
@@ -94,6 +198,18 @@ function TicketRow({
               <a href={`tel:${ticket.phone}`} className="text-primary block py-1 underline">
                 <bdi dir="ltr">{ticket.phone}</bdi>
               </a>
+            )}
+            {canReorder && (
+              <Button
+                variant="outline"
+                disabled={busy}
+                className="w-full sm:w-auto"
+                onClick={() =>
+                  run(`/tickets/${ticket.id}/priority`, { isPriority: !ticket.isPriority })
+                }
+              >
+                {t(ticket.isPriority ? 'removePriority' : 'givePriority')}
+              </Button>
             )}
             {canWriteNotes && <NoteForm ticket={ticket} run={run} />}
           </div>

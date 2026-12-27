@@ -181,6 +181,7 @@ function QueueConsole({
         tickets={data.waiting}
         counters={counters}
         canWriteNotes={data.canWriteNotes}
+        canReorder={data.canReorder}
         busy={busy}
         run={run}
       />

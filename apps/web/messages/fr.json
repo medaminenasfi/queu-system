@@ -172,7 +172,8 @@
     "number": "Entrez un nombre entier entre 1 et 1000.",
     "prefix": "Une ou deux lettres de A à Z.",
     "colorLight": "Cette couleur est trop claire pour un texte blanc.",
-    "googleUrl": "Collez un lien Google, comme https://g.page/r/…"
+    "googleUrl": "Collez un lien Google, comme https://g.page/r/…",
+    "credits": "Entrez un nombre entier, différent de zéro."
   },
   "errors": {
     "INTERNAL": "Une erreur est survenue de notre côté. Réessayez dans un instant.",
@@ -205,7 +206,8 @@
     "NO_COUNTER": "Ajoutez ou activez un poste avant d'ouvrir la file.",
     "BAD_TARGET": "Cette file n'existe plus.",
     "DISPLAY_REVOKED": "Ce lien d'écran ne fonctionne plus.",
-    "ALREADY_SENT": "Vous avez déjà envoyé un avis pour cette visite."
+    "ALREADY_SENT": "Vous avez déjà envoyé un avis pour cette visite.",
+    "NOT_ENOUGH_CREDITS": "Le solde ne peut pas devenir négatif."
   },
   "plan": {
     "title": "Votre plan",
@@ -265,7 +267,12 @@
     "history": "Historique",
     "noHistory": "Aucun changement.",
     "denied": "Ce compte n'est pas administrateur de Dowr.",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "credits": "Crédits SMS à ajouter",
+    "creditsHint": "Solde : {count}. Un nombre négatif corrige une erreur.",
+    "addCredits": "Ajouter les crédits",
+    "creditsAdded": "Crédits mis à jour.",
+    "creditsPrice": "Prix du pack (TND)"
   },
   "join": {
     "waiting": "{count, plural, =0 {Personne n''attend} one {# personne attend} other {# personnes attendent}}",
@@ -293,12 +300,15 @@
     "DAY_FULLText": "Tous les numéros du jour ont été distribués. Adressez-vous à l'accueil.",
     "tryAgain": "Vérifier à nouveau",
     "hours": "Horaires d'ouverture",
-    "privacyLink": "En savoir plus"
+    "privacyLink": "En savoir plus",
+    "phoneSms": "Vous recevrez un SMS quand votre tour approche."
   },
   "wait": {
     "soon": "d'un instant à l'autre",
-    "minutes": "environ {minutes} min",
-    "hours": "environ {hours} h{minutes, plural, =0 {} other { # min}}"
+    "under": "moins de {high} min",
+    "range": "{low} à {high} min",
+    "long": "{low} à {high}",
+    "duration": "{hours, plural, =0 {} other {# h}}{minutes, plural, =0 {} other { # min}}"
   },
   "ticket": {
     "yourNumber": "Votre numéro",
@@ -376,7 +386,12 @@
     "service": "Service",
     "giveNumber": "Donner un numéro",
     "added": "Numéro {code} donné. Notez-le pour le client.",
-    "close": "Fermer"
+    "close": "Fermer",
+    "priority": "Prioritaire",
+    "givePriority": "Donner la priorité",
+    "removePriority": "Retirer la priorité",
+    "drag": "Déplacer le numéro {code}",
+    "dragHelp": "Appuyez sur Espace, déplacez avec les flèches, puis appuyez à nouveau sur Espace."
   },
   "queues": {
     "title": "Files d'attente",
@@ -420,7 +435,11 @@
     "waitingMessage": "Message pendant l'attente",
     "waitingMessageHint": "Par exemple : « Café offert à l'accueil ».",
     "autoClose": "Fermer automatiquement à l'heure de fermeture",
-    "autoCloseHint": "Selon les horaires de votre établissement."
+    "autoCloseHint": "Selon les horaires de votre établissement.",
+    "smsTitle": "Alertes SMS",
+    "smsHint": "Un SMS coûte un crédit. Il part uniquement si le client a laissé son téléphone et n'a pas reçu de notification gratuite.",
+    "smsAlmost": "SMS quand il reste 2 personnes avant",
+    "smsCalled": "SMS quand c'est son tour"
   },
   "counters": {
     "title": "Postes",
@@ -447,7 +466,8 @@
     "iphoneTitle": "Être alerté sur iPhone, page fermée",
     "iphone1": "Dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».",
     "iphone2": "Ouvrez Dowr depuis l'écran d'accueil.",
-    "iphone3": "Touchez « M'alerter même si la page est fermée »."
+    "iphone3": "Touchez « M'alerter même si la page est fermée ».",
+    "sms": "Vous recevrez aussi un SMS."
   },
   "footer": {
     "by": "Propulsé par Dowr",
@@ -483,7 +503,9 @@
     "choose": "Le client choisit sa personne et peut demander plus de temps",
     "colors": "Vos couleurs, vos questions, vos messages",
     "control": "Taille maximale, fermeture automatique, notes",
-    "noStop": "Quand Pro Ultimate se termine, vous repassez à la formule Gratuite. Rien n'est supprimé."
+    "noStop": "Quand Pro Ultimate se termine, vous repassez à la formule Gratuite. Rien n'est supprimé.",
+    "order": "Clients prioritaires et ordre de la file modifiable",
+    "sms": "Alertes SMS, avec des crédits"
   },
   "subscription": {
     "current": "Votre formule",
@@ -577,5 +599,19 @@
     "reconnecting": "Reconnexion…",
     "openAgain": "Ouvrez à nouveau le lien créé dans les réglages de la file.",
     "upgrade": "Cet écran nécessite Pro Ultimate."
+  },
+  "credits": {
+    "title": "Crédits SMS",
+    "balance": "{count, plural, =0 {Aucun crédit} one {# crédit} other {# crédits}}",
+    "text": "Un crédit envoie un SMS. Activez les SMS dans les réglages de chaque file.",
+    "unavailable": "Les SMS ne sont pas encore disponibles.",
+    "low": "Il vous reste peu de crédits SMS ({count}). Sans crédit, vos clients ne reçoivent plus de SMS.",
+    "seeCredits": "Voir les crédits",
+    "history": "Historique",
+    "PACK": "Pack acheté",
+    "CORRECTION": "Correction",
+    "SMS": "SMS envoyé",
+    "REFUND": "Remboursé : SMS non envoyé",
+    "askSms": "Bonjour, je souhaite un pack SMS pour {business}."
   }
 }

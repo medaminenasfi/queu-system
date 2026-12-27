@@ -70,11 +70,12 @@ model Business {
   googleReviewUrl String?
   plan            Plan      @default(FREE)
   planUntil       DateTime? // in the past: treated as FREE
-  smsCredits      Int       @default(0)
+  smsCredits      Int       @default(0) // always equal to the sum of its CreditEntry rows
   createdAt       DateTime  @default(now())
   members         Member[]
   entryPoints     EntryPoint[]
   planChanges     PlanChange[]
+  creditEntries   CreditEntry[]
   queues          Queue[]
   counters        Counter[]
 }
@@ -117,6 +118,23 @@ model PlanChange {
   byUserId   String
   createdAt  DateTime  @default(now())
   business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+}
+
+/// Every credit bought, used or given back. Never edited.
+model CreditEntry {
+  id         String   @id @default(cuid())
+  businessId String
+  delta      Int
+  balance    Int // after this entry
+  reason     String // PACK | CORRECTION | SMS | REFUND
+  ticketId   String?
+  amountTnd  Decimal? @db.Decimal(10, 3)
+  note       String?
+  byUserId   String?
+  createdAt  DateTime @default(now())
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@index([businessId, createdAt])
 }
@@ -174,6 +192,8 @@ model Queue {
   noShowAfterMin Int        @default(3)
   autoCallNext   Boolean    @default(true)
   autoClose      Boolean    @default(false)
+  smsAlmost      Boolean    @default(false)
+  smsCalled      Boolean    @default(false)
   dailyCounter   Int        @default(0)
   counterDate    DateTime?  @db.Date
   displayKeyHash String?    @unique
@@ -260,6 +280,7 @@ model Ticket {
   @@index([queueId, status, priority, sortKey])
   @@index([status, serviceDate])
   @@index([counterId, status])
+  @@index([serviceId, finishedAt])
 }
 
 model PushSubscription {

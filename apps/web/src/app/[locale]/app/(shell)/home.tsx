@@ -1,6 +1,12 @@
 'use client';
 
-import type { BusinessDetails, EntryPointSummary, QueueSetup } from '@dowr/shared';
+import {
+  type BusinessDetails,
+  type CreditDetails,
+  type EntryPointSummary,
+  LOW_CREDITS,
+  type QueueSetup,
+} from '@dowr/shared';
 import { Circle, CircleCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useSession } from '@/components/session-provider';
@@ -26,18 +32,33 @@ export function Home() {
         </Link>
       </Section>
       {current.role === 'OWNER' && <Checklist businessId={current.business.id} />}
-      {current.role !== 'STAFF' && <Activity />}
+      {current.role !== 'STAFF' && <Activity isOwner={current.role === 'OWNER'} />}
     </>
   );
 }
 
-function Activity() {
+function Activity({ isOwner }: { isOwner: boolean }) {
   const { data } = useBusiness();
   if (!data) return null;
   return (
-    <div className="mt-6">
+    <div className="mt-6 space-y-6">
+      {isOwner && data.plan === 'PRO' && <LowCredits businessId={data.id} />}
       <Stats key={data.id} business={data} />
     </div>
+  );
+}
+
+function LowCredits({ businessId }: { businessId: string }) {
+  const t = useTranslations('credits');
+  const { data } = useApi<CreditDetails>(`/businesses/${businessId}/credits`);
+  if (!data?.available || !data.inUse || data.balance >= LOW_CREDITS) return null;
+  return (
+    <p className="border-accent bg-accent/15 rounded-lg border px-4 py-3">
+      {t('low', { count: data.balance })}{' '}
+      <Link href="/subscription" className="text-primary font-medium underline">
+        {t('seeCredits')}
+      </Link>
+    </p>
   );
 }
 

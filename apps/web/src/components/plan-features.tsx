@@ -28,6 +28,8 @@ export function PlanFeatures({ plan }: { plan: Plan }) {
           t('choose'),
           t('colors'),
           t('control'),
+          t('order'),
+          t('sms'),
         ];
   return (
     <ul className="space-y-2.5">

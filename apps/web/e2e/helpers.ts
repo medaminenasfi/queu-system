@@ -25,6 +25,11 @@ export async function expectNoOverflow(page: Page) {
 
 /** Reads the newest email sent to this address and returns its link. */
 export async function linkFromEmail(email: string): Promise<string> {
+  return (await textOfEmail(email)).match(/https?:\/\/\S+/)![0];
+}
+
+/** In development, an SMS is an email to <number>@sms.localhost. */
+export async function textOfEmail(email: string): Promise<string> {
   const inbox = process.env.MAIL_INBOX_URL!;
   let id = '';
   await expect
@@ -37,7 +42,7 @@ export async function linkFromEmail(email: string): Promise<string> {
     })
     .not.toBe('');
   const message = (await (await fetch(`${inbox}/api/v1/message/${id}`)).json()) as { Text: string };
-  return message.Text.match(/https?:\/\/\S+/)![0];
+  return message.Text;
 }
 
 export async function signUp(page: Page, email: string, business: string) {

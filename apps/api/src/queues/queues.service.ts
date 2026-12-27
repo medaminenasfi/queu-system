@@ -97,10 +97,17 @@ export class QueuesService {
       await lockQueues(db, [id]);
       const where = { id, businessId: member.businessId };
       const current = await db.queue.findUniqueOrThrow({ where, include: { business: true } });
-      const paid: ProFeature[] = ['maxSize', 'question', 'waitingMessage', 'autoClose'];
-      for (const feature of paid) {
-        const value = input[feature as keyof typeof input];
-        const isNew = JSON.stringify(value) !== JSON.stringify(current[feature as keyof Queue]);
+      const paid = {
+        maxSize: 'maxSize',
+        question: 'question',
+        waitingMessage: 'waitingMessage',
+        autoClose: 'autoClose',
+        smsAlmost: 'sms',
+        smsCalled: 'sms',
+      } as const;
+      for (const [key, feature] of Object.entries(paid) as [keyof typeof paid, ProFeature][]) {
+        const value = input[key];
+        const isNew = JSON.stringify(value) !== JSON.stringify(current[key]);
         if (value && isNew && !hasFeature(effectivePlan(current.business), feature)) {
           throw new AppError(403, 'PLAN_FEATURE', 'Not included in this plan', { feature });
         }
@@ -301,6 +308,8 @@ function toQueue(
     noShowAfterMin: queue.noShowAfterMin,
     autoCallNext: queue.autoCallNext,
     autoClose: queue.autoClose,
+    smsAlmost: queue.smsAlmost,
+    smsCalled: queue.smsCalled,
     hasDisplay: queue.displayKeyHash !== null,
     services: queue.services.map(toService),
     counterIds: queue.counters.map((counter) => counter.id),

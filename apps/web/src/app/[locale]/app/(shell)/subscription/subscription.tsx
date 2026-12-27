@@ -1,16 +1,16 @@
 'use client';
 
 import { type BusinessDetails, PLAN_LIMITS, type PlanUsage } from '@dowr/shared';
-import { Mail, MessageCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { PlanFeatures, ProPrice } from '@/components/plan-features';
-import { buttonVariants } from '@/components/ui/button';
 import { Alert, useErrorText } from '@/components/ui/form';
 import { PageTitle, Section } from '@/components/ui/section';
 import type { SiteConfig } from '@/lib/site-config';
 import { useApi } from '@/lib/use-api';
 import { useBusiness } from '@/lib/use-business';
 import { PlanSummary } from '../business/plan-summary';
+import { ContactButtons } from './contact-buttons';
+import { Credits } from './credits';
 
 const LIMITS = ['queues', 'services', 'counters', 'members', 'ticketsPerDay'] as const;
 
@@ -49,6 +49,7 @@ export function Subscription({ config }: { config: SiteConfig }) {
             </Section>
           )}
           <Offer business={business} config={config} />
+          {business.plan === 'PRO' && <Credits business={business} config={config} />}
         </div>
       )}
     </>
@@ -57,7 +58,6 @@ export function Subscription({ config }: { config: SiteConfig }) {
 
 function Offer({ business, config }: { business: BusinessDetails; config: SiteConfig }) {
   const t = useTranslations('subscription');
-  const text = encodeURIComponent(t('message', { business: business.name }));
   const renews = business.plan === 'PRO';
   // Without an end date there is nothing to extend
   if (renews && !business.planUntil) return null;
@@ -67,28 +67,7 @@ function Offer({ business, config }: { business: BusinessDetails; config: SiteCo
         <ProPrice price={config.proPrice} />
         {!renews && <PlanFeatures plan="PRO" />}
         <p className="text-muted max-w-prose">{t('how')}</p>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          {config.whatsapp && (
-            <a
-              href={`https://wa.me/${config.whatsapp}?text=${text}`}
-              target="_blank"
-              rel="noreferrer"
-              className={buttonVariants()}
-            >
-              <MessageCircle aria-hidden className="size-5" />
-              {t('whatsapp')}
-            </a>
-          )}
-          {config.email && (
-            <a
-              href={`mailto:${config.email}?subject=Pro%20Ultimate&body=${text}`}
-              className={buttonVariants({ variant: config.whatsapp ? 'outline' : 'primary' })}
-            >
-              <Mail aria-hidden className="size-5" />
-              {t('email')}
-            </a>
-          )}
-        </div>
+        <ContactButtons config={config} text={t('message', { business: business.name })} />
       </div>
     </Section>
   );

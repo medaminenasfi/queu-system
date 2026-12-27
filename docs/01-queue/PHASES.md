@@ -91,16 +91,16 @@
 ## Phase 5: SMS and Smarter Queues
 **Goal:** customers are reached even with a locked phone.
 ### Tasks
-- [ ] SMS adapter + delivery status
-- [ ] Credit ledger, packs activated by the super admin, low-credit warning
-- [ ] SMS for "2 before you" and "your turn"
-- [ ] Estimates from the last 10 served tickets, shown as a range
-- [ ] Priority tickets and drag to reorder, with a log
+- [ ] SMS adapter + delivery status (adapter and "accepted / failed" log done; the provider's delivery reports wait for Q5)
+- [x] Credit ledger, packs activated by the super admin, low-credit warning
+- [x] SMS for "2 before you" and "your turn"
+- [x] Estimates from the last 10 served tickets, shown as a range
+- [x] Priority tickets and drag to reorder, with a log
 ### Acceptance criteria
-- [ ] SMS received on the three Tunisian mobile networks
-- [ ] Credits never go negative with simultaneous sends (test)
-- [ ] A failed SMS never blocks a call and is refunded (test)
-- [ ] The new estimate is closer to reality than the old one on pilot data
+- [ ] SMS received on the three Tunisian mobile networks (needs a provider: Q5)
+- [x] Credits never go negative with simultaneous sends (test)
+- [x] A failed SMS never blocks a call and is refunded (test)
+- [ ] The new estimate is closer to reality than the old one on pilot data (needs the pilot businesses)
 
 ---
 
