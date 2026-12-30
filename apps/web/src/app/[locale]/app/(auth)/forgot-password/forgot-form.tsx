@@ -2,8 +2,8 @@
 
 import { forgotPasswordSchema } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
+import { AuthTitle } from '@/components/auth-frame';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
-import { PageTitle } from '@/components/ui/section';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
@@ -15,8 +15,7 @@ export function ForgotForm() {
 
   return (
     <>
-      <PageTitle>{t('forgot')}</PageTitle>
-      <p className="text-muted mb-6">{t('forgotText')}</p>
+      <AuthTitle text={t('forgotText')}>{t('forgot')}</AuthTitle>
       <form method="post" onSubmit={submit} noValidate className="space-y-5">
         <Field
           form={form}
@@ -26,11 +25,11 @@ export function ForgotForm() {
           autoComplete="email"
           dir="ltr"
         />
-        <FormFooter form={form} saved={saved} savedText={t('forgotSent')}>
+        <FormFooter form={form} saved={saved} savedText={t('forgotSent')} className="w-full">
           {t('sendLink')}
         </FormFooter>
       </form>
-      <Link href="/login" className="text-primary mt-6 inline-block py-2 underline">
+      <Link href="/login" className="link mt-5 inline-block py-2">
         {t('backToLogin')}
       </Link>
     </>

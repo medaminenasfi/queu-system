@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE, type Locale, LOCALES } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { LOCALE_NAMES } from './locale-switcher';
-import { Field } from './ui/form';
+import { Field, FieldError } from './ui/form';
 
 /** One text, written in each language the business offers. */
 export function LocalizedFields<In extends FieldValues, Out>({
@@ -44,9 +44,9 @@ export function LocalizedFields<In extends FieldValues, Out>({
         />
       ))}
       {message && (
-        <p role="alert" className="text-danger text-sm">
+        <FieldError role="alert">
           {t.has(message as 'required') ? t(message as 'required') : t('invalid')}
-        </p>
+        </FieldError>
       )}
     </div>
   );

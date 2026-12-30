@@ -40,7 +40,7 @@ export function PlanEditor(props: { business: AdminBusiness; onChange: () => voi
   const day = (value: string) => format.dateTime(new Date(value), { dateStyle: 'medium' });
 
   return (
-    <div className="border-border mt-4 grid gap-8 border-t pt-4 sm:grid-cols-2">
+    <div className="border-border-subtle mt-4 grid gap-8 border-t pt-5 sm:grid-cols-2">
       <form method="post" onSubmit={submit} noValidate className="space-y-4">
         <Field form={form} name="plan" label={t('plan')}>
           {PLANS.map((item) => (
@@ -64,9 +64,9 @@ export function PlanEditor(props: { business: AdminBusiness; onChange: () => voi
       </form>
       <div>
         <CreditForm {...props} path={path} />
-        <h2 className="mt-8 mb-2 font-semibold">{t('history')}</h2>
+        <h2 className="text-subheading mt-8 mb-2 font-sans">{t('history')}</h2>
         {history?.length === 0 && <p className="text-muted">{t('noHistory')}</p>}
-        <ul className="divide-border divide-y text-sm">
+        <ul className="divide-border-subtle divide-y text-sm">
           {history?.map((item) => (
             <li key={item.id} className="py-2">
               {day(item.createdAt)} · {plan(item.plan)}

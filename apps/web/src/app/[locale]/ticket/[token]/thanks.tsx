@@ -5,7 +5,8 @@ import { Star } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Alert, controlClass, useErrorText } from '@/components/ui/form';
+import { Alert } from '@/components/ui/feedback';
+import { useErrorText } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 
@@ -25,15 +26,15 @@ export function Thanks({
   const [sent, setSent] = useState(thanks.feedbackSent);
 
   return (
-    <section className="mt-8">
-      <h2 className="mb-4 text-xl font-semibold">{t('title')}</h2>
+    <section>
+      <h2 className="text-heading mb-4">{t('title')}</h2>
       <div className="flex flex-col gap-3">
         {thanks.reviewUrl && (
           <a
             href={thanks.reviewUrl}
             target="_blank"
             rel="noreferrer"
-            className={buttonVariants({ variant: 'outline' })}
+            className={buttonVariants({ variant: 'outline', size: 'lg' })}
           >
             {t('google')}
           </a>
@@ -43,7 +44,7 @@ export function Thanks({
         ) : open ? (
           <FeedbackForm token={token} onSent={() => setSent(true)} />
         ) : (
-          <Button variant="outline" onClick={() => setOpen(true)}>
+          <Button variant="outline" size="lg" onClick={() => setOpen(true)}>
             {t('private')}
           </Button>
         )}
@@ -79,14 +80,17 @@ function FeedbackForm({ token, onSent }: { token: string; onSent: () => void }) 
   };
 
   return (
-    <form onSubmit={send} className="border-border bg-surface space-y-4 rounded-xl border p-4">
+    <form
+      onSubmit={send}
+      className="border-border bg-surface animate-rise space-y-5 rounded-xl border p-5"
+    >
       <fieldset>
-        <legend className="mb-1 font-medium">{t('rating')}</legend>
-        <div className="-ms-2 flex">
+        <legend className="mb-1 font-semibold">{t('rating')}</legend>
+        <div className="-ms-1.5 flex">
           {[1, 2, 3, 4, 5].map((value) => (
             <label
               key={value}
-              className="has-focus-visible:outline-accent cursor-pointer rounded-lg p-2 has-focus-visible:outline-3"
+              className="has-focus-visible:outline-focus cursor-pointer rounded-lg p-1.5 has-focus-visible:outline-3 sm:p-2"
             >
               <input
                 type="radio"
@@ -100,8 +104,10 @@ function FeedbackForm({ token, onSent }: { token: string; onSent: () => void }) 
               <Star
                 aria-hidden
                 className={cn(
-                  'size-8',
-                  rating !== null && value <= rating ? 'fill-accent text-accent' : 'text-muted',
+                  'size-9 transition-colors',
+                  rating !== null && value <= rating
+                    ? 'fill-accent text-warning-foreground'
+                    : 'text-border-strong',
                 )}
               />
             </label>
@@ -109,7 +115,7 @@ function FeedbackForm({ token, onSent }: { token: string; onSent: () => void }) 
         </div>
       </fieldset>
       <div>
-        <label htmlFor={id} className="mb-1.5 block font-medium">
+        <label htmlFor={id} className="mb-1.5 block font-semibold">
           {t('comment')}
         </label>
         <textarea
@@ -119,14 +125,14 @@ function FeedbackForm({ token, onSent }: { token: string; onSent: () => void }) 
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           aria-describedby={`${id}-help`}
-          className={cn(controlClass, 'py-2.5')}
+          className="control"
         />
         <p id={`${id}-help`} className="text-muted mt-1.5 text-sm">
           {t('commentHint')}
         </p>
       </div>
       {error && <Alert kind="error">{error}</Alert>}
-      <Button type="submit" disabled={busy} className="w-full">
+      <Button type="submit" loading={busy} className="w-full">
         {t('send')}
       </Button>
     </form>

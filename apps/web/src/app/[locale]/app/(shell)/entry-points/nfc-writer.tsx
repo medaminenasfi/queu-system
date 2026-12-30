@@ -4,7 +4,7 @@ import { Nfc } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Alert } from '@/components/ui/form';
+import { Alert } from '@/components/ui/feedback';
 
 /** Not in the TypeScript library yet: https://w3c.github.io/web-nfc */
 interface TagWriter {
@@ -41,7 +41,7 @@ export function NfcWriter({ url }: { url: string }) {
   if (state === 'waiting') {
     return (
       <div className="space-y-2">
-        <p role="status" className="font-medium">
+        <p role="status" className="font-semibold">
           {t('nfcHold')}
         </p>
         <Button variant="outline" onClick={() => abort.current?.abort()}>

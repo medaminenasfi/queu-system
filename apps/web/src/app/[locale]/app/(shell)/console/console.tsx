@@ -1,78 +1,98 @@
 'use client';
 
 import { type LiveQueue, localize, type QueueSettings, type QueueSetup } from '@dowr/shared';
-import { UserPlus, WifiOff } from 'lucide-react';
+import { CircleCheck, ListOrdered, UserPlus, WifiOff } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useSession } from '@/components/session-provider';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Alert, controlClass, useErrorText } from '@/components/ui/form';
-import { PageTitle } from '@/components/ui/section';
+import { Alert, EmptyState, Loading, Notice } from '@/components/ui/feedback';
+import { useErrorText } from '@/components/ui/form';
+import { PageHeader, Panel } from '@/components/ui/section';
+import { Segmented } from '@/components/ui/segmented';
 import { UpgradeNote } from '@/components/upgrade-note';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
-import { cn } from '@/lib/cn';
 import { useApi } from '@/lib/use-api';
 import { useLive } from '@/lib/use-live';
 import { useStored } from '@/lib/use-stored';
 import { CounterCard } from './counter-card';
+import { QUEUE_CHOICE } from './queue-choice';
 import { TicketList } from './ticket-list';
 import { WalkInForm } from './walk-in-form';
 
 export function Console() {
   const t = useTranslations('console');
-  const common = useTranslations('common');
   const errorText = useErrorText();
   const locale = useLocale();
   const { current } = useSession();
   const businessId = current?.business.id;
   const { data, error } = useApi<QueueSetup>(`/businesses/${businessId}/queues`);
-  const [stored, choose] = useStored('dowr.queue');
+  const [stored, choose] = useStored(QUEUE_CHOICE);
 
   if (error) return <Alert kind="error">{errorText(error)}</Alert>;
-  if (!data) return <p className="text-muted">{common('loading')}</p>;
+  if (!data) return <Loading />;
   const queue = data.queues.find(({ id }) => id === stored) ?? data.queues[0];
   if (!queue) {
     return (
       <>
-        <PageTitle>{t('title')}</PageTitle>
-        <p className="mb-5">{t('noQueue')}</p>
-        {current?.role !== 'STAFF' && (
-          <Link href="/queues" className={buttonVariants()}>
-            {t('createQueue')}
-          </Link>
-        )}
+        <PageHeader title={t('title')} />
+        <Panel>
+          <EmptyState icon={ListOrdered} title={t('noQueue')}>
+            {current?.role !== 'STAFF' && (
+              <Link href="/queues" className={buttonVariants()}>
+                {t('createQueue')}
+              </Link>
+            )}
+          </EmptyState>
+        </Panel>
       </>
     );
   }
   return (
     <>
       <h1 className="sr-only">{t('title')}</h1>
-      {data.queues.length > 1 && (
-        <select
-          aria-label={t('queue')}
-          value={queue.id}
-          onChange={(event) => choose(event.target.value)}
-          className={cn(controlClass, 'mb-3')}
-        >
-          {data.queues.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {localize(name, locale)}
-            </option>
-          ))}
-        </select>
-      )}
-      <QueueConsole key={queue.id} queue={queue} setup={data} />
+      <QueueConsole
+        key={queue.id}
+        queue={queue}
+        setup={data}
+        name={
+          data.queues.length > 1 ? (
+            <select
+              aria-label={t('queue')}
+              value={queue.id}
+              onChange={(event) => choose(event.target.value)}
+              className="control text-lg font-semibold sm:max-w-xs"
+            >
+              {data.queues.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {localize(name, locale)}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <h2 className="text-title min-w-0">{localize(queue.name, locale)}</h2>
+          )
+        }
+      />
     </>
   );
 }
 
 const apply = (_: LiveQueue | undefined, __: string, state: unknown) => state as LiveQueue;
 
-function QueueConsole({ queue, setup }: { queue: QueueSettings; setup: QueueSetup }) {
+function QueueConsole({
+  queue,
+  setup,
+  name,
+}: {
+  queue: QueueSettings;
+  setup: QueueSetup;
+  /** The name of the queue, or a list to change it. */
+  name: ReactNode;
+}) {
   const { counters } = setup;
   const t = useTranslations('console');
-  const common = useTranslations('common');
   const errorText = useErrorText();
   const { data, error, online, refresh } = useLive<LiveQueue>({
     path: `/queues/${queue.id}/live`,
@@ -89,7 +109,7 @@ function QueueConsole({ queue, setup }: { queue: QueueSettings; setup: QueueSetu
 
   if (!data) {
     if (error) return <Alert kind="error">{errorText(error)}</Alert>;
-    return <p className="text-muted">{common('loading')}</p>;
+    return <Loading shape="panel" />;
   }
 
   /** Every button: one action at a time, then the true state from the server. */
@@ -110,134 +130,116 @@ function QueueConsole({ queue, setup }: { queue: QueueSettings; setup: QueueSetu
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {name}
+        <Segmented
+          label={t('state')}
+          value={data.state}
+          disabled={busy}
+          onChange={(state) => run(`/queues/${queue.id}/${ACTIONS[state]}`)}
+          segments={STATES.map((item) => ({ ...item, label: t(item.value) }))}
+          className="sm:w-88"
+        />
+      </div>
       {!online && (
-        <p role="status" className="text-muted flex items-center gap-2 text-sm">
-          <WifiOff aria-hidden className="size-4 shrink-0" />
-          {t('reconnecting')}
-        </p>
+        <Notice tone="warning" role="status">
+          <span className="flex items-center gap-2 font-semibold">
+            <WifiOff aria-hidden className="size-4 shrink-0" />
+            {t('reconnecting')}
+          </span>
+        </Notice>
       )}
-      <StateSwitch
-        state={data.state}
-        busy={busy}
-        onChange={(to) => run(`/queues/${queue.id}/${to}`)}
-      />
       {problem !== null && <Alert kind="error">{errorText(problem)}</Alert>}
       {ticketLimit !== null && ticketsToday >= ticketLimit * 0.8 && (
-        <div className="border-accent bg-accent/15 rounded-lg border px-4 py-3">
-          <UpgradeNote className="text-foreground">
+        <Notice tone="warning">
+          <UpgradeNote className="text-inherit">
             {t(ticketsToday >= ticketLimit ? 'limitReached' : 'limitNear', {
               count: ticketsToday,
               limit: ticketLimit,
             })}
           </UpgradeNote>
+        </Notice>
+      )}
+
+      {/* Wide screens: the person here on one side, the line on the other, both always in view */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] xl:gap-8">
+        <div className="space-y-4 lg:sticky lg:top-8">
+          {counter ? (
+            <CounterCard
+              queueId={queue.id}
+              counter={counter}
+              counters={data.counters}
+              next={data.waiting.find(
+                ({ preferredCounterId }) =>
+                  !preferredCounterId || preferredCounterId === counter.id,
+              )}
+              waiting={data.waiting.length}
+              clockOffset={clockOffset}
+              setup={data.canTransfer ? setup : null}
+              busy={busy}
+              run={run}
+              onChoose={chooseCounter}
+            />
+          ) : (
+            <Alert kind="error">{t('noCounter')}</Alert>
+          )}
+
+          {adding ? (
+            <WalkInForm
+              queue={queue}
+              counters={counters}
+              onAdded={refresh}
+              onClose={() => setAdding(false)}
+            />
+          ) : (
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={data.state === 'CLOSED'}
+              onClick={() => setAdding(true)}
+            >
+              <UserPlus aria-hidden className="size-5" />
+              {t('add')}
+            </Button>
+          )}
         </div>
-      )}
 
-      {counter ? (
-        <CounterCard
-          queueId={queue.id}
-          counter={counter}
-          counters={data.counters}
-          next={data.waiting.find(
-            ({ preferredCounterId }) => !preferredCounterId || preferredCounterId === counter.id,
+        <div className="min-w-0 space-y-8">
+          <TicketList
+            title={t('waiting', { count: data.waiting.length })}
+            empty={t('nobody')}
+            tickets={data.waiting}
+            setup={setup}
+            canTransfer={data.canTransfer}
+            canWriteNotes={data.canWriteNotes}
+            canReorder={data.canReorder}
+            busy={busy}
+            run={run}
+          />
+          {data.noShows.length > 0 && (
+            <TicketList
+              title={t('noShows')}
+              tickets={data.noShows}
+              setup={setup}
+              canWriteNotes={data.canWriteNotes}
+              busy={busy}
+              run={run}
+              recallTo={counter?.id}
+            />
           )}
-          waiting={data.waiting.length}
-          clockOffset={clockOffset}
-          setup={data.canTransfer ? setup : null}
-          busy={busy}
-          run={run}
-          onChoose={chooseCounter}
-        />
-      ) : (
-        <Alert kind="error">{t('noCounter')}</Alert>
-      )}
-
-      {adding ? (
-        <WalkInForm
-          queue={queue}
-          counters={counters}
-          onAdded={refresh}
-          onClose={() => setAdding(false)}
-        />
-      ) : (
-        <Button
-          variant="outline"
-          className="w-full"
-          disabled={data.state === 'CLOSED'}
-          onClick={() => setAdding(true)}
-        >
-          <UserPlus aria-hidden className="size-5" />
-          {t('add')}
-        </Button>
-      )}
-
-      <TicketList
-        title={t('waiting', { count: data.waiting.length })}
-        empty={t('nobody')}
-        tickets={data.waiting}
-        setup={setup}
-        canTransfer={data.canTransfer}
-        canWriteNotes={data.canWriteNotes}
-        canReorder={data.canReorder}
-        busy={busy}
-        run={run}
-      />
-      {data.noShows.length > 0 && (
-        <TicketList
-          title={t('noShows')}
-          tickets={data.noShows}
-          setup={setup}
-          canWriteNotes={data.canWriteNotes}
-          busy={busy}
-          run={run}
-          recallTo={counter?.id}
-        />
-      )}
-      <p className="text-muted text-sm">{t('servedToday', { count: data.servedToday })}</p>
+          <p className="text-muted flex items-center gap-2">
+            <CircleCheck aria-hidden className="text-success size-5 shrink-0" />
+            {t('servedToday', { count: data.servedToday })}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
 
+const ACTIONS = { OPEN: 'open', PAUSED: 'pause', CLOSED: 'close' } as const;
 const STATES = [
-  { state: 'OPEN', action: 'open' },
-  { state: 'PAUSED', action: 'pause' },
-  { state: 'CLOSED', action: 'close' },
+  { value: 'OPEN', className: 'bg-success text-white' },
+  { value: 'PAUSED', className: 'bg-accent text-accent-foreground' },
+  { value: 'CLOSED', className: 'bg-foreground text-white' },
 ] as const;
-
-function StateSwitch({
-  state,
-  busy,
-  onChange,
-}: {
-  state: LiveQueue['state'];
-  busy: boolean;
-  onChange: (action: string) => void;
-}) {
-  const t = useTranslations('console');
-  return (
-    <div
-      role="group"
-      aria-label={t('state')}
-      className="border-border bg-surface grid grid-cols-3 rounded-lg border p-1"
-    >
-      {STATES.map((item) => (
-        <button
-          key={item.state}
-          type="button"
-          aria-pressed={state === item.state}
-          disabled={busy || state === item.state}
-          onClick={() => onChange(item.action)}
-          className={cn(
-            'min-h-11 rounded-md font-medium',
-            state !== item.state && 'text-muted',
-            state === item.state && item.state === 'OPEN' && 'bg-primary text-white',
-            state === item.state && item.state === 'PAUSED' && 'bg-accent',
-            state === item.state && item.state === 'CLOSED' && 'bg-foreground text-white',
-          )}
-        >
-          {t(item.state)}
-        </button>
-      ))}
-    </div>
-  );
-}

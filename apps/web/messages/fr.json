@@ -5,7 +5,8 @@
     "retry": "Réessayer",
     "save": "Enregistrer",
     "saved": "Modifications enregistrées.",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "menu": "Menu"
   },
   "home": {
     "title": "Scannez, prenez votre numéro, attendez où vous voulez.",
@@ -23,7 +24,10 @@
     "forTitle": "Pour les commerces où l'on attend",
     "forText": "Coiffeurs, cabinets sans rendez-vous, laboratoires, réparation de téléphones, pharmacies.",
     "noPhone": "Un client sans smartphone ? Vous l'ajoutez en deux touches et il garde sa place comme les autres.",
-    "start": "Commencer gratuitement"
+    "start": "Commencer gratuitement",
+    "tvTitle": "Sur l'écran, les numéros. Jamais les noms.",
+    "tvText": "Avec Pro Ultimate, une télé affiche les numéros appelés et les suivants, les annonce à voix haute et fait défiler vos images.",
+    "counter": "Poste {number}"
   },
   "titles": {
     "login": "Connexion",

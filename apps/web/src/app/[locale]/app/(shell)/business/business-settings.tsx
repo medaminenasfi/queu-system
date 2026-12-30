@@ -12,8 +12,16 @@ import { useState } from 'react';
 import { LOCALE_NAMES } from '@/components/locale-switcher';
 import { useSession } from '@/components/session-provider';
 import { Button } from '@/components/ui/button';
-import { Alert, Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
-import { PageTitle, Section } from '@/components/ui/section';
+import { Alert, Loading } from '@/components/ui/feedback';
+import {
+  CheckLine,
+  Field,
+  FieldError,
+  FormFooter,
+  useAppForm,
+  useErrorText,
+} from '@/components/ui/form';
+import { PageHeader, Section } from '@/components/ui/section';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 import { HoursEditor } from './hours-editor';
@@ -23,18 +31,18 @@ import { SlidesForm } from './slides-form';
 
 export function BusinessSettings() {
   const t = useTranslations('business');
-  const common = useTranslations('common');
+  const nav = useTranslations('nav');
   const errorText = useErrorText();
   const { current } = useSession();
   const { data, error } = useApi<BusinessDetails>(`/businesses/${current?.business.id}`);
 
   return (
     <>
-      <PageTitle>{t('title')}</PageTitle>
+      <PageHeader title={t('title')} back={{ href: '/settings', label: nav('settings') }} />
       {error && <Alert kind="error">{errorText(error)}</Alert>}
-      {!data && !error && <p className="text-muted">{common('loading')}</p>}
+      {!data && !error && <Loading shape="panel" />}
       {data && (
-        <div key={data.id} className="space-y-6">
+        <div key={data.id} className="space-y-10">
           <ProfileForm business={data} />
           <LogoForm business={data} />
           <LookForm business={data} />
@@ -66,30 +74,31 @@ function ProfileForm({ business }: { business: BusinessDetails }) {
   const languagesError = form.formState.errors.languages;
 
   return (
-    <Section title={t('profile')}>
-      <form method="post" onSubmit={submit} noValidate className="max-w-md space-y-5">
+    <Section title={t('profile')} split>
+      <form
+        method="post"
+        onSubmit={submit}
+        noValidate
+        className="grid gap-x-6 gap-y-5 md:grid-cols-2"
+      >
         <Field form={form} name="name" label={t('name')} autoComplete="organization" />
         <Field form={form} name="address" label={t('address')} autoComplete="street-address" />
-        <fieldset>
-          <legend className="mb-1.5 font-medium">{t('languages')}</legend>
+        <fieldset className="col-span-full">
+          <legend className="mb-0.5 font-semibold">{t('languages')}</legend>
           <div className="flex flex-wrap gap-x-6">
             {LOCALES.map((locale: Locale) => (
-              <label key={locale} className="flex min-h-11 items-center gap-2">
-                <input
-                  type="checkbox"
-                  value={locale}
-                  {...form.register('languages')}
-                  className="accent-primary size-5"
-                />
+              <CheckLine key={locale} value={locale} {...form.register('languages')}>
                 {LOCALE_NAMES[locale]}
-              </label>
+              </CheckLine>
             ))}
           </div>
-          {languagesError && <p className="text-danger text-sm">{t('languagesRequired')}</p>}
+          {languagesError && <FieldError>{t('languagesRequired')}</FieldError>}
         </fieldset>
-        <FormFooter form={form} saved={saved} savedText={common('saved')}>
-          {common('save')}
-        </FormFooter>
+        <div className="col-span-full space-y-4">
+          <FormFooter form={form} saved={saved} savedText={common('saved')}>
+            {common('save')}
+          </FormFooter>
+        </div>
       </form>
     </Section>
   );
@@ -114,7 +123,7 @@ function HoursForm({ business }: { business: BusinessDetails }) {
   }
 
   return (
-    <Section title={t('hours')}>
+    <Section title={t('hours')} split>
       <HoursEditor
         value={hours}
         onChange={(next) => {
@@ -125,7 +134,7 @@ function HoursForm({ business }: { business: BusinessDetails }) {
       <div className="mt-5 space-y-4">
         {typeof state === 'object' && <Alert kind="error">{errorText(state.error)}</Alert>}
         {state === 'saved' && <Alert kind="success">{common('saved')}</Alert>}
-        <Button onClick={save} disabled={state === 'saving'} className="w-full sm:w-auto">
+        <Button onClick={save} loading={state === 'saving'} className="w-full sm:w-auto">
           {t('saveHours')}
         </Button>
       </div>

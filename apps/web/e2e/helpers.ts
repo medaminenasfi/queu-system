@@ -138,6 +138,6 @@ export async function openSetting(
   text: typeof en,
   item: 'business' | 'team' | 'profile' | 'subscription' | 'feedback' | 'branches',
 ) {
-  await page.getByRole('link', { name: text.nav.settings }).click();
+  await page.getByRole('navigation').getByRole('link', { name: text.nav.settings }).click();
   await page.getByRole('link', { name: text.settings[item] }).click();
 }

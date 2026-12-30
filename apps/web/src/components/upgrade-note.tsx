@@ -14,7 +14,7 @@ export function UpgradeNote({ children, className }: { children: ReactNode; clas
     <p className={cn('text-muted max-w-prose', className)}>
       {children}{' '}
       {current?.role === 'OWNER' && (
-        <Link href="/subscription" className="text-primary font-medium underline">
+        <Link href="/subscription" className="link">
           {t('see')}
         </Link>
       )}

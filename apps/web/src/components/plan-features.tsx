@@ -1,10 +1,20 @@
 import { PLAN_LIMITS, type Plan, YEAR_IN_MONTHS_PAID } from '@dowr/shared';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/cn';
 import type { SiteConfig } from '@/lib/site-config';
 
 /** The numbers come from the limits the API enforces. Only list what is built. */
-export function PlanFeatures({ plan, config }: { plan: Plan; config: SiteConfig }) {
+export function PlanFeatures({
+  plan,
+  config,
+  columns = false,
+}: {
+  plan: Plan;
+  config: SiteConfig;
+  /** Two columns where there is room. */
+  columns?: boolean;
+}) {
   const t = useTranslations('plans');
   const { FREE } = PLAN_LIMITS;
   const items =
@@ -38,10 +48,10 @@ export function PlanFeatures({ plan, config }: { plan: Plan; config: SiteConfig 
           ...(config.whatsappAlerts ? [t('whatsapp')] : []),
         ];
   return (
-    <ul className="space-y-2.5">
+    <ul className={cn('grid gap-x-8 gap-y-3', columns && 'sm:grid-cols-2')}>
       {items.map((item) => (
         <li key={item} className="flex gap-3">
-          <Check aria-hidden className="text-primary mt-0.5 size-5 shrink-0" />
+          <Check aria-hidden className="text-success mt-0.5 size-5 shrink-0" />
           {item}
         </li>
       ))}
@@ -51,11 +61,11 @@ export function PlanFeatures({ plan, config }: { plan: Plan; config: SiteConfig 
 
 export function ProPrice({ price }: { price: number | null }) {
   const t = useTranslations('plans');
-  if (price === null) return <p className="text-lg font-medium">{t('ask')}</p>;
+  if (price === null) return <p className="text-lg font-semibold">{t('ask')}</p>;
   return (
     <div>
-      <p className="text-2xl font-semibold">{t('month', { price })}</p>
-      <p className="text-muted">{t('year', { price: price * YEAR_IN_MONTHS_PAID })}</p>
+      <p className="font-display text-4xl leading-tight font-semibold">{t('month', { price })}</p>
+      <p className="mt-1 opacity-90">{t('year', { price: price * YEAR_IN_MONTHS_PAID })}</p>
     </div>
   );
 }

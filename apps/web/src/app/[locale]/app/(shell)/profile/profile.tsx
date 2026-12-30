@@ -1,19 +1,22 @@
 'use client';
 
 import { changePasswordSchema, LOCALES, updateProfileSchema } from '@dowr/shared';
+import { LogOut } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { LOCALE_NAMES } from '@/components/locale-switcher';
 import { PhoneCodeForm } from '@/components/phone-code-form';
 import { useSession } from '@/components/session-provider';
 import { Button } from '@/components/ui/button';
-import { Alert, Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
-import { PageTitle, Section } from '@/components/ui/section';
+import { Alert } from '@/components/ui/feedback';
+import { Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
+import { PageHeader, Section } from '@/components/ui/section';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
 export function Profile({ canAddPhone }: { canAddPhone: boolean }) {
   const t = useTranslations('profile');
+  const nav = useTranslations('nav');
   const router = useRouter();
   const { me } = useSession();
 
@@ -24,14 +27,20 @@ export function Profile({ canAddPhone }: { canAddPhone: boolean }) {
 
   return (
     <>
-      <PageTitle>{t('title')}</PageTitle>
-      <div className="space-y-6">
+      <PageHeader
+        title={t('title')}
+        back={{ href: '/settings', label: nav('settings') }}
+        actions={
+          <Button variant="outline" onClick={logout}>
+            <LogOut aria-hidden className="size-5 rtl:rotate-180" />
+            {t('logout')}
+          </Button>
+        }
+      />
+      <div className="space-y-10">
         <DetailsForm />
         {(canAddPhone || me.phone) && <PhoneSection />}
         {me.hasPassword ? <PasswordForm /> : <NoPassword />}
-        <Button variant="outline" onClick={logout} className="w-full sm:w-auto">
-          {t('logout')}
-        </Button>
       </div>
     </>
   );
@@ -52,8 +61,13 @@ function DetailsForm() {
   });
 
   return (
-    <Section title={t('details')}>
-      <form method="post" onSubmit={submit} noValidate className="max-w-md space-y-5">
+    <Section title={t('details')} split>
+      <form
+        method="post"
+        onSubmit={submit}
+        noValidate
+        className="grid gap-x-6 gap-y-5 md:grid-cols-2"
+      >
         <Field form={form} name="name" label={t('name')} autoComplete="name" />
         <Field form={form} name="locale" label={common('language')}>
           {LOCALES.map((locale) => (
@@ -62,9 +76,11 @@ function DetailsForm() {
             </option>
           ))}
         </Field>
-        <FormFooter form={form} saved={saved} savedText={common('saved')}>
-          {common('save')}
-        </FormFooter>
+        <div className="col-span-full space-y-4">
+          <FormFooter form={form} saved={saved} savedText={common('saved')}>
+            {common('save')}
+          </FormFooter>
+        </div>
       </form>
     </Section>
   );
@@ -83,10 +99,10 @@ function PhoneSection() {
   }
 
   return (
-    <Section title={t('title')}>
+    <Section title={t('title')} split>
       {me.phone ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <bdi dir="ltr" className="font-medium">
+          <bdi dir="ltr" className="font-semibold">
             {me.phone}
           </bdi>
           <Button variant="outline" onClick={remove}>
@@ -132,7 +148,7 @@ function NoPassword() {
   }
 
   return (
-    <Section title={t('password')}>
+    <Section title={t('password')} split>
       <div className="space-y-4">
         <p className="text-muted max-w-prose">{t('noPassword')}</p>
         {isSent && <Alert kind="success">{t('linkSent')}</Alert>}
@@ -157,8 +173,13 @@ function PasswordForm() {
   });
 
   return (
-    <Section title={t('password')}>
-      <form method="post" onSubmit={submit} noValidate className="max-w-md space-y-5">
+    <Section title={t('password')} split>
+      <form
+        method="post"
+        onSubmit={submit}
+        noValidate
+        className="grid gap-x-6 gap-y-5 md:grid-cols-2"
+      >
         <Field
           form={form}
           name="currentPassword"
@@ -176,9 +197,11 @@ function PasswordForm() {
           autoComplete="new-password"
           dir="ltr"
         />
-        <FormFooter form={form} saved={saved} savedText={t('passwordSaved')}>
-          {auth('savePassword')}
-        </FormFooter>
+        <div className="col-span-full space-y-4">
+          <FormFooter form={form} saved={saved} savedText={t('passwordSaved')}>
+            {auth('savePassword')}
+          </FormFooter>
+        </div>
       </form>
     </Section>
   );

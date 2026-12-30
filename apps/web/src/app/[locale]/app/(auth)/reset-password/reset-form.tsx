@@ -2,8 +2,8 @@
 
 import { type Me, resetPasswordSchema } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
+import { AuthTitle } from '@/components/auth-frame';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
-import { PageTitle } from '@/components/ui/section';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api, ApiError } from '@/lib/api';
 
@@ -22,7 +22,7 @@ export function ResetForm() {
 
   return (
     <>
-      <PageTitle>{t('reset')}</PageTitle>
+      <AuthTitle>{t('reset')}</AuthTitle>
       <form method="post" onSubmit={submit} noValidate className="space-y-5">
         <Field
           form={form}
@@ -33,9 +33,11 @@ export function ResetForm() {
           autoComplete="new-password"
           dir="ltr"
         />
-        <FormFooter form={form}>{t('savePassword')}</FormFooter>
+        <FormFooter form={form} className="w-full">
+          {t('savePassword')}
+        </FormFooter>
       </form>
-      <Link href="/forgot-password" className="text-primary mt-6 inline-block py-2 underline">
+      <Link href="/forgot-password" className="link mt-5 inline-block py-2">
         {t('newLink')}
       </Link>
     </>

@@ -14,7 +14,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSession } from '@/components/session-provider';
 import { Button } from '@/components/ui/button';
-import { Alert, Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
+import { Alert } from '@/components/ui/feedback';
+import { CheckLine, Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
+import { AddButton, Row, Rows, RowsFooter } from '@/components/ui/rows';
 import { Section } from '@/components/ui/section';
 import { UpgradeNote } from '@/components/upgrade-note';
 import { api } from '@/lib/api';
@@ -36,36 +38,35 @@ export function Counters({ business, setup, onChange }: Props) {
   };
 
   return (
-    <Section title={t('title')}>
-      <p className="text-muted mb-4 max-w-prose">{t('intro')}</p>
-      <ul className="divide-border divide-y">
+    <Section title={t('title')} description={t('intro')} flush>
+      <Rows>
         {setup.counters.map((counter) => (
-          <li key={counter.id} className="py-3">
+          <Row key={counter.id}>
             {open === counter.id ? (
               <CounterForm business={business} setup={setup} counter={counter} onDone={done} />
             ) : (
               <div className="flex items-center justify-between gap-3">
-                <span className={counter.isActive ? 'font-medium' : 'text-muted'}>
+                <span className={counter.isActive ? 'font-semibold' : 'text-muted'}>
                   {counter.label}
                   {!counter.isActive && ` · ${t('off')}`}
                 </span>
-                <Button variant="outline" onClick={() => setOpen(counter.id)}>
+                <Button variant="outline" size="sm" onClick={() => setOpen(counter.id)}>
                   {t('edit')}
                 </Button>
               </div>
             )}
-          </li>
+          </Row>
         ))}
-      </ul>
-      {open === 'new' ? (
-        <CounterForm business={business} setup={setup} onDone={done} />
-      ) : hasRoom(business.plan, 'counters', active) ? (
-        <Button variant="outline" className="mt-3" onClick={() => setOpen('new')}>
-          {t('add')}
-        </Button>
-      ) : (
-        <UpgradeNote className="mt-3">{t('upgrade')}</UpgradeNote>
-      )}
+      </Rows>
+      <RowsFooter>
+        {open === 'new' ? (
+          <CounterForm business={business} setup={setup} onDone={done} />
+        ) : hasRoom(business.plan, 'counters', active) ? (
+          <AddButton onClick={() => setOpen('new')}>{t('add')}</AddButton>
+        ) : (
+          <UpgradeNote>{t('upgrade')}</UpgradeNote>
+        )}
+      </RowsFooter>
     </Section>
   );
 }
@@ -107,7 +108,12 @@ function CounterForm({
       .catch(setError);
 
   return (
-    <form method="post" noValidate onSubmit={submit} className="max-w-md space-y-4 py-2">
+    <form
+      method="post"
+      noValidate
+      onSubmit={submit}
+      className="grid gap-x-6 gap-y-5 py-2 md:grid-cols-2"
+    >
       <Field form={form} name="label" label={t('label')} hint={t('labelHint')} />
       {isOwner && business.plan === 'PRO' && (
         <Field form={form} name="memberId" label={t('person')} hint={t('personHint')}>
@@ -121,29 +127,23 @@ function CounterForm({
       )}
       {setup.queues.length > 1 && (
         <fieldset>
-          <legend className="mb-1 font-medium">{t('queues')}</legend>
+          <legend className="mb-1 font-semibold">{t('queues')}</legend>
           {setup.queues.map((queue) => (
-            <label key={queue.id} className="flex min-h-11 items-center gap-3">
-              <input
-                type="checkbox"
-                value={queue.id}
-                {...form.register('queueIds')}
-                className="accent-primary size-5"
-              />
+            <CheckLine key={queue.id} value={queue.id} {...form.register('queueIds')}>
               {localize(queue.name, locale)}
-            </label>
+            </CheckLine>
           ))}
         </fieldset>
       )}
-      {error !== null && <Alert kind="error">{errorText(error)}</Alert>}
-      <div className="flex flex-wrap gap-2">
+      <div className="col-span-full flex flex-wrap gap-2">
+        {error !== null && <Alert kind="error">{errorText(error)}</Alert>}
         <FormFooter form={form}>{common('save')}</FormFooter>
         {counter && (
           <Button variant="outline" onClick={toggle} className="w-full sm:w-auto">
             {t(counter.isActive ? 'turnOff' : 'turnOn')}
           </Button>
         )}
-        <Button variant="outline" onClick={onDone} className="w-full sm:w-auto">
+        <Button variant="ghost" onClick={onDone} className="w-full sm:w-auto">
           {common('cancel')}
         </Button>
       </div>

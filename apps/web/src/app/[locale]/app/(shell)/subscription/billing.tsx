@@ -1,10 +1,12 @@
 'use client';
 
-import { type BillingDetails, type BusinessDetails } from '@dowr/shared';
+import type { BillingDetails, BusinessDetails } from '@dowr/shared';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Alert, useErrorText } from '@/components/ui/form';
+import { Alert } from '@/components/ui/feedback';
+import { useErrorText } from '@/components/ui/form';
+import { Row, Rows } from '@/components/ui/rows';
 import { Section } from '@/components/ui/section';
 import { api } from '@/lib/api';
 
@@ -41,7 +43,7 @@ export function PayButtons({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Button disabled={isLeaving} onClick={() => pay(1)}>
           {t('payMonth', { price: shortAmount(prices.month) })}
         </Button>
@@ -110,10 +112,10 @@ export function PlanHistory({
     format.dateTime(new Date(date), { dateStyle: 'medium', timeZone: business.timezone });
   if (changes.length === 0) return null;
   return (
-    <Section title={t('history')}>
-      <ul className="divide-border divide-y">
+    <Section title={t('history')} flush>
+      <Rows>
         {changes.map(({ id, plan, validUntil, amountTnd, createdAt }) => (
-          <li key={id} className="flex items-baseline justify-between gap-4 py-2.5">
+          <Row key={id} className="flex items-baseline justify-between gap-4">
             <span>
               <bdi className="text-muted block text-sm">{day(createdAt)}</bdi>
               {plans(plan)}
@@ -124,13 +126,13 @@ export function PlanHistory({
               )}
             </span>
             {amountTnd && (
-              <span className="shrink-0 font-medium tabular-nums">
+              <span className="shrink-0 font-semibold tabular-nums">
                 {t('amount', { price: shortAmount(amountTnd) })}
               </span>
             )}
-          </li>
+          </Row>
         ))}
-      </ul>
+      </Rows>
     </Section>
   );
 }

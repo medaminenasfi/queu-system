@@ -1,17 +1,14 @@
 import type { PublicBusiness } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
+import { brandStyle } from '@/lib/brand';
+import { cn } from '@/lib/cn';
 import { LocaleSwitcher } from './locale-switcher';
 
-/** The business's colour replaces Dowr's green. The API only accepts readable ones. */
-export function brandStyle({ color }: PublicBusiness): CSSProperties | undefined {
-  if (!color) return undefined;
-  const hover = `color-mix(in srgb, ${color} 82%, black)`;
-  return { '--primary': color, '--primary-hover': hover } as CSSProperties;
-}
+const COLUMN = 'mx-auto w-full max-w-lg px-5';
 
-/** Every page a customer sees at a business. */
+/** Every page a customer sees at a business: its name and its colour, then a band and a body. */
 export function PublicShell({
   business,
   children,
@@ -21,31 +18,51 @@ export function PublicShell({
 }) {
   const t = useTranslations('footer');
   return (
-    <main
-      style={brandStyle(business)}
-      className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pt-4 pb-6"
-    >
-      <header className="mb-6 flex min-h-11 items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          {/* Resized by the API already */}
-          {business.logoUrl && (
-            <img src={business.logoUrl} alt="" className="max-h-11 max-w-24 rounded-md" />
-          )}
-          <p className="truncate text-lg font-semibold">{business.name}</p>
+    <div data-brand style={brandStyle(business)} className="flex min-h-dvh flex-col">
+      <header data-inverse className="bg-primary text-white">
+        <div className={cn(COLUMN, 'flex min-h-18 items-center justify-between gap-3 py-3')}>
+          <div className="flex min-w-0 items-center gap-3">
+            {/* Resized by the API already */}
+            {business.logoUrl && (
+              <img
+                src={business.logoUrl}
+                alt=""
+                className="max-h-11 max-w-24 rounded-md bg-white p-1"
+              />
+            )}
+            <p className="truncate text-lg font-semibold">{business.name}</p>
+          </div>
+          <LocaleSwitcher locales={business.languages} inverse />
         </div>
-        <LocaleSwitcher locales={business.languages} />
       </header>
-      <div className="flex flex-1 flex-col">{children}</div>
-      <footer className="text-muted mt-8 flex justify-center gap-6 text-sm">
+      <main className="flex flex-1 flex-col">{children}</main>
+      <footer
+        className={cn(COLUMN, 'text-muted flex flex-wrap justify-center gap-x-6 pt-4 pb-6 text-sm')}
+      >
         {business.branding && (
-          <Link href="/" prefetch={false} className="py-2">
+          <Link href="/" prefetch={false} className={FOOTER_LINK}>
             {t('by')}
           </Link>
         )}
-        <Link href="/privacy" prefetch={false} className="py-2">
+        <Link href="/privacy" prefetch={false} className={FOOTER_LINK}>
           {t('privacy')}
         </Link>
       </footer>
-    </main>
+    </div>
   );
+}
+
+const FOOTER_LINK = 'flex min-h-11 items-center underline-offset-4 hover:underline';
+
+/** Continues the coloured header: the one thing this page says. */
+export function PublicBand({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div data-inverse className="bg-primary text-white">
+      <div className={cn(COLUMN, 'pt-3 pb-8', className)}>{children}</div>
+    </div>
+  );
+}
+
+export function PublicBody({ children }: { children: ReactNode }) {
+  return <div className={cn(COLUMN, 'flex flex-1 flex-col py-6')}>{children}</div>;
 }

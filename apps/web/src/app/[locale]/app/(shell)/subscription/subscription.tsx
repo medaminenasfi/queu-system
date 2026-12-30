@@ -9,8 +9,10 @@ import {
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { PlanFeatures, ProPrice } from '@/components/plan-features';
-import { Alert, useErrorText } from '@/components/ui/form';
-import { PageTitle, Section } from '@/components/ui/section';
+import { Alert, Loading } from '@/components/ui/feedback';
+import { useErrorText } from '@/components/ui/form';
+import { Meter } from '@/components/ui/meter';
+import { PageHeader, Section } from '@/components/ui/section';
 import type { SiteConfig } from '@/lib/site-config';
 import { useApi } from '@/lib/use-api';
 import { useBusiness } from '@/lib/use-business';
@@ -24,7 +26,6 @@ const LIMITS = ['queues', 'services', 'counters', 'members', 'branches', 'ticket
 export function Subscription({ config }: { config: SiteConfig }) {
   const nav = useTranslations('nav');
   const t = useTranslations('subscription');
-  const common = useTranslations('common');
   const errorText = useErrorText();
   const { data: business, error, reload } = useBusiness();
   const { data: usage } = useApi<PlanUsage>(business ? `/businesses/${business.id}/usage` : null);
@@ -38,36 +39,51 @@ export function Subscription({ config }: { config: SiteConfig }) {
 
   return (
     <>
-      <PageTitle>{nav('subscription')}</PageTitle>
+      <PageHeader
+        title={nav('subscription')}
+        back={{ href: '/settings', label: nav('settings') }}
+      />
       {error && <Alert kind="error">{errorText(error)}</Alert>}
-      {!business && !error && <p className="text-muted">{common('loading')}</p>}
+      {!business && !error && <Loading shape="panel" />}
       {business && (
-        <div className="space-y-6">
-          <PlanSummary business={business} />
-          {billing?.pending && (
-            <PendingPayment business={business} pending={billing.pending} onChange={refresh} />
-          )}
-          {usage && (
-            <Section title={t('usage')}>
-              <dl className="divide-border divide-y">
-                {LIMITS.map((key) => {
-                  const limit = PLAN_LIMITS[business.plan][key];
-                  const used = usage[key];
-                  return (
-                    <div key={key} className="flex items-center justify-between gap-4 py-2.5">
-                      <dt>{t(key)}</dt>
-                      <dd className="font-medium">
-                        {limit === null ? t('noLimit', { used }) : t('of', { used, limit })}
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            </Section>
-          )}
-          <Offer business={business} config={config} prices={billing?.prices ?? null} />
-          {business.plan === 'PRO' && <Credits business={business} config={config} />}
-          {billing && <PlanHistory business={business} changes={billing.changes} />}
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-start xl:gap-10">
+          <div className="space-y-8">
+            <PlanSummary business={business} />
+            {billing?.pending && (
+              <PendingPayment business={business} pending={billing.pending} onChange={refresh} />
+            )}
+            {usage && (
+              <Section title={t('usage')}>
+                <dl className="space-y-4">
+                  {LIMITS.map((key) => {
+                    const limit = PLAN_LIMITS[business.plan][key];
+                    const used = usage[key];
+                    return (
+                      <div
+                        key={key}
+                        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5"
+                      >
+                        <dt>{t(key)}</dt>
+                        <dd className="font-semibold tabular-nums">
+                          {limit === null ? t('noLimit', { used }) : t('of', { used, limit })}
+                        </dd>
+                        {limit !== null && (
+                          <dd aria-hidden className="w-full">
+                            <Meter value={used / limit} />
+                          </dd>
+                        )}
+                      </div>
+                    );
+                  })}
+                </dl>
+              </Section>
+            )}
+          </div>
+          <div className="space-y-8">
+            <Offer business={business} config={config} prices={billing?.prices ?? null} />
+            {business.plan === 'PRO' && <Credits business={business} config={config} />}
+            {billing && <PlanHistory business={business} changes={billing.changes} />}
+          </div>
         </div>
       )}
     </>
@@ -94,7 +110,11 @@ function Offer({
         {!renews && <PlanFeatures plan="PRO" config={config} />}
         {prices && <PayButtons business={business} prices={prices} />}
         <p className="text-muted max-w-prose">{t(prices ? 'orContact' : 'how')}</p>
-        <ContactButtons config={config} text={t('message', { business: business.name })} />
+        <ContactButtons
+          quiet={prices !== null}
+          config={config}
+          text={t('message', { business: business.name })}
+        />
       </div>
     </Section>
   );

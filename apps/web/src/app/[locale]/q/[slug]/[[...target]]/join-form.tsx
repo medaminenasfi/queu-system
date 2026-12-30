@@ -3,7 +3,8 @@
 import { joinSchema, localize, type PublicQueue } from '@dowr/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { LegalLink } from '@/components/legal-link';
-import { Field, FormFooter, useAppForm } from '@/components/ui/form';
+import { Notice } from '@/components/ui/feedback';
+import { Field, FieldError, FormFooter, useAppForm } from '@/components/ui/form';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { unlockSound } from '@/lib/chime';
@@ -40,7 +41,7 @@ export function JoinForm({ queue }: { queue: PublicQueue }) {
     <form
       method="post"
       noValidate
-      className="space-y-5"
+      className="space-y-6"
       onSubmit={(event) => {
         // This tap is what allows the ticket page to ring later
         void unlockSound();
@@ -49,28 +50,24 @@ export function JoinForm({ queue }: { queue: PublicQueue }) {
     >
       {services.length > 1 && (
         <fieldset aria-invalid={Boolean(serviceError)}>
-          <legend className="mb-2 font-medium">{t('service')}</legend>
+          <legend className="mb-2 font-semibold">{t('service')}</legend>
           <div className="space-y-2">
             {services.map((service) => (
               <label
                 key={service.id}
-                className="border-border bg-surface has-checked:border-primary has-checked:bg-primary/5 flex min-h-13 cursor-pointer items-center gap-3 rounded-lg border px-4"
+                className="border-border-strong bg-surface hover:border-primary has-checked:border-primary has-checked:bg-primary-soft has-checked:ring-primary flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 transition-colors has-checked:font-semibold has-checked:ring-1"
               >
                 <input
                   type="radio"
                   value={service.id}
                   {...form.register('serviceId')}
-                  className="accent-primary size-5"
+                  className="size-5 shrink-0"
                 />
                 <span className="flex-1">{localize(service.name, locale)}</span>
               </label>
             ))}
           </div>
-          {serviceError && (
-            <p role="alert" className="text-danger mt-1.5 text-sm">
-              {validation('required')}
-            </p>
-          )}
+          {serviceError && <FieldError role="alert">{validation('required')}</FieldError>}
         </fieldset>
       )}
       {persons.length > 0 && (
@@ -107,8 +104,10 @@ export function JoinForm({ queue }: { queue: PublicQueue }) {
           hint={t('answer')}
         />
       )}
-      {queue.needsLocation && <p className="text-muted text-sm">{t('location')}</p>}
-      <FormFooter form={form}>{t('submit')}</FormFooter>
+      {queue.needsLocation && <Notice tone="info">{t('location')}</Notice>}
+      <FormFooter form={form} className="min-h-14 w-full text-lg">
+        {t('submit')}
+      </FormFooter>
       <p className="text-muted text-sm">
         {t('privacy')} <LegalLink href="/privacy">{t('privacyLink')}</LegalLink>
       </p>

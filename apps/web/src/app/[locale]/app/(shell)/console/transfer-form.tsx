@@ -26,11 +26,9 @@ export function TransferForm({
     ({ isActive, queueIds }) => isActive && target && queueIds.includes(target.id),
   );
   return (
-    <details>
-      <summary className="text-primary min-h-11 cursor-pointer py-2.5 font-medium">
-        {t('transfer')}
-      </summary>
-      <form method="post" noValidate onSubmit={submit} className="space-y-3 pb-2 text-start">
+    <details className="disclosure">
+      <summary>{t('transfer')}</summary>
+      <form method="post" noValidate onSubmit={submit} className="space-y-4 pt-1 pb-2 text-start">
         <Field form={form} name="serviceId" label={t('transferTo')} hint={t('transferHint')}>
           <option value="" />
           {setup.queues.map((queue) => (

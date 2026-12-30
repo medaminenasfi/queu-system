@@ -49,7 +49,7 @@ function CodeForm({
   return (
     <form method="post" onSubmit={submit} noValidate className="max-w-md space-y-5">
       <p>{sentText}</p>
-      <bdi dir="ltr" className="block font-medium">
+      <bdi dir="ltr" className="block text-lg font-semibold">
         {phone}
       </bdi>
       <Field

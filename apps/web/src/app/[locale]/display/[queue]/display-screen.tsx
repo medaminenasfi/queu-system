@@ -3,10 +3,11 @@
 import { type DisplayDetails, type DisplayState, localize } from '@dowr/shared';
 import { Volume2, WifiOff } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { LOCALE_NAMES } from '@/components/locale-switcher';
 import { useErrorText } from '@/components/ui/form';
 import type { ApiError } from '@/lib/api';
+import { brandStyle } from '@/lib/brand';
 import { chime, isSoundOn, unlockSound } from '@/lib/chime';
 import { cn } from '@/lib/cn';
 import { announce, missingVoices } from '@/lib/speak';
@@ -85,46 +86,64 @@ function LiveDisplay({
     counters.length === 4 ? 2 : Math.min(Math.max(counters.length, 1), counters.length > 9 ? 4 : 3);
   const rows = Math.max(1, Math.ceil(counters.length / columns));
   const longest = Math.max(2, ...counters.map(({ code }) => code?.length ?? 0));
-  // As large as the screen allows, whatever the number of counters
+  // As large as the screen allows, whatever the number of counters. Pictures take a share of it.
+  // An upright screen swaps rows and columns
   const share = slides.length > 0 ? 0.55 : 1;
-  const codeSize = `min(${36 / rows}vh, ${(110 * share) / columns / longest}vw)`;
-  const labelSize = `min(${9 / rows + 1}vh, ${(9 * share) / columns + 1}vw)`;
+  const sizes = {
+    '--columns': columns,
+    '--rows': rows,
+    '--code': `min(${36 / rows}vh, ${(110 * share) / columns / longest}vw)`,
+    '--label': `min(${9 / rows + 1}vh, ${(9 * share) / columns + 1}vw)`,
+    '--code-upright': `min(${(36 * share) / columns}vh, ${110 / rows / longest}vw)`,
+    '--label-upright': `min(${(9 * share) / columns + 1}vh, ${9 / rows + 1}vw)`,
+  } as CSSProperties;
 
   return (
-    <main className="bg-foreground flex h-dvh flex-col gap-[2vh] overflow-hidden p-[2.5vh] text-white">
+    <main
+      data-brand
+      data-inverse
+      style={brandStyle(business)}
+      className="bg-board flex h-dvh flex-col gap-[2vh] overflow-hidden p-[2.5vh] text-white"
+    >
       <header className="flex items-center justify-between gap-6 text-[min(4vh,5vw)]">
         <div className="flex min-w-0 items-center gap-4">
           {business.logoUrl && (
-            <img src={business.logoUrl} alt="" className="max-h-[7vh] rounded-md bg-white" />
+            <img
+              src={business.logoUrl}
+              alt=""
+              className="max-h-[7vh] rounded-md bg-white p-[0.5vh]"
+            />
           )}
           <p className="truncate font-semibold">
             <bdi>{business.name}</bdi>
           </p>
         </div>
-        <h1 className="truncate">{localize(display.name, locale)}</h1>
+        <h1 className="text-board-muted truncate">{localize(display.name, locale)}</h1>
       </header>
 
-      <div className="flex min-h-0 flex-1 gap-[2vh]">
+      <div className="flex min-h-0 flex-1 gap-[2vh] portrait:flex-col">
         <ul
           aria-live="polite"
-          className="grid min-h-0 flex-1 gap-[2vh]"
-          style={{
-            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-          }}
+          style={sizes}
+          className="grid min-h-0 flex-1 grid-cols-[repeat(var(--columns),minmax(0,1fr))] grid-rows-[repeat(var(--rows),minmax(0,1fr))] gap-[2vh] portrait:grid-cols-[repeat(var(--rows),minmax(0,1fr))] portrait:grid-rows-[repeat(var(--columns),minmax(0,1fr))]"
         >
           {counters.map(({ id, label, code }) => (
             <li
               key={id}
               className={cn(
-                'flex flex-col items-center justify-center overflow-hidden rounded-2xl text-center transition-colors duration-500',
-                fresh.has(id) ? 'bg-accent text-foreground' : 'bg-white/10',
+                'relative flex flex-col items-center justify-center overflow-hidden rounded-[2vh] text-center transition-colors duration-500',
+                'after:pointer-events-none after:absolute after:inset-[1vh] after:rounded-[1.3vh] after:border-[max(2px,0.35vh)] after:border-current',
+                fresh.has(id)
+                  ? 'bg-accent text-accent-foreground'
+                  : code
+                    ? 'bg-primary'
+                    : 'bg-board-raised text-board-muted after:opacity-30',
               )}
             >
-              <span className="max-w-full truncate px-4" style={{ fontSize: labelSize }}>
+              <span className="max-w-full truncate px-[2vw] text-(length:--label) font-semibold portrait:text-(length:--label-upright)">
                 <bdi>{label}</bdi>
               </span>
-              <span className="leading-none font-bold tabular-nums" style={{ fontSize: codeSize }}>
+              <span className="font-display text-(length:--code) leading-none font-semibold tabular-nums portrait:text-(length:--code-upright)">
                 <bdi>{code ?? '–'}</bdi>
               </span>
             </li>
@@ -133,20 +152,20 @@ function LiveDisplay({
         {slides.length > 0 && <Slides urls={slides} />}
       </div>
 
-      <footer className="flex items-center justify-between gap-6 text-[min(4.5vh,5vw)]">
+      <footer className="flex items-center justify-between gap-x-6 gap-y-2 max-md:flex-wrap text-[min(4.5vh,5vw)]">
         {next.length > 0 ? (
           <p className="flex min-w-0 items-baseline gap-[1.5vw] overflow-hidden">
-            <span className="text-white/70">{t('next')}</span>
+            <span className="text-board-muted">{t('next')}</span>
             {next.map((code) => (
-              <bdi key={code} className="font-semibold tabular-nums">
+              <bdi key={code} className="font-display font-semibold tabular-nums">
                 {code}
               </bdi>
             ))}
           </p>
         ) : (
-          <p className="text-white/70">{t('waiting', { count: display.waiting })}</p>
+          <p className="text-board-muted">{t('waiting', { count: display.waiting })}</p>
         )}
-        <p className="flex shrink-0 items-center gap-4 text-white/70">
+        <p className="flex shrink-0 items-center gap-4 text-board-muted">
           {state !== 'OPEN' && <span className="text-accent font-semibold">{t(state)}</span>}
           {!online && (
             <span role="status" className="flex items-center gap-2">
@@ -171,7 +190,10 @@ function Slides({ urls }: { urls: string[] }) {
   }, []);
   const shown = index % urls.length;
   return (
-    <div aria-hidden className="relative w-[43%] overflow-hidden rounded-2xl bg-white/10">
+    <div
+      aria-hidden
+      className="relative w-[43%] overflow-hidden portrait:h-[38%] portrait:w-full rounded-[2vh] bg-board-raised"
+    >
       {urls.map((url, position) => (
         <img
           key={url}
@@ -232,7 +254,7 @@ function Sound({ display }: { display: DisplayState }) {
       type="button"
       autoFocus
       onClick={start}
-      className="bg-accent text-foreground flex items-center gap-2 rounded-lg px-4 py-1 font-semibold"
+      className="bg-accent text-accent-foreground flex items-center gap-2 rounded-lg px-4 py-1 font-semibold"
     >
       <Volume2 aria-hidden className="size-[1em]" />
       {t('soundOn')}

@@ -4,8 +4,9 @@ import { type CounterSettings, localize, type QueueSettings, walkInSchema } from
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Alert, Field, FormFooter, useAppForm } from '@/components/ui/form';
-import { Section } from '@/components/ui/section';
+import { Alert } from '@/components/ui/feedback';
+import { Field, FormFooter, useAppForm } from '@/components/ui/form';
+import { Panel } from '@/components/ui/section';
 import { api } from '@/lib/api';
 import { useBusiness } from '@/lib/use-business';
 
@@ -54,7 +55,8 @@ export function WalkInForm({
   );
 
   return (
-    <Section title={t('add')}>
+    <Panel className="animate-rise sm:p-5">
+      <h2 className="text-heading mb-4">{t('add')}</h2>
       <form method="post" noValidate onSubmit={submit} className="space-y-4">
         <Field form={form} name="customerName" label={join('name')} />
         {services.length > 1 && (
@@ -85,6 +87,6 @@ export function WalkInForm({
           </Button>
         </div>
       </form>
-    </Section>
+    </Panel>
   );
 }

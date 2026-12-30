@@ -4,6 +4,7 @@ import {
   type BusinessDetails,
   createServiceSchema,
   hasRoom,
+  LOCALES,
   localize,
   type QueueSettings,
   type QueueSetup,
@@ -11,32 +12,36 @@ import {
   updateQueueSchema,
   updateServiceSchema,
 } from '@dowr/shared';
-import { LOCALES } from '@dowr/shared';
+import { Megaphone, QrCode } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { CopyButton } from '@/components/copy-button';
 import { LOCALE_NAMES } from '@/components/locale-switcher';
 import { LocalizedFields } from '@/components/localized-fields';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Alert, Loading, Notice } from '@/components/ui/feedback';
 import {
-  Alert,
   CheckField,
+  CheckLine,
   Field,
   FormFooter,
   useAppForm,
   useErrorText,
 } from '@/components/ui/form';
-import { PageTitle, Section } from '@/components/ui/section';
+import { AddButton, Row, Rows, RowsFooter } from '@/components/ui/rows';
+import { PageHeader, Section } from '@/components/ui/section';
+import { StateBadge } from '@/components/ui/state-badge';
 import { UpgradeNote } from '@/components/upgrade-note';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { useApi } from '@/lib/use-api';
 import { useBusiness } from '@/lib/use-business';
+import { rememberQueue } from '../../console/queue-choice';
 import { TvLink } from './tv-link';
 
 export function QueueEditor({ id }: { id: string }) {
   const t = useTranslations('queues');
-  const common = useTranslations('common');
   const errorText = useErrorText();
   const locale = useLocale();
   const { data: business, error: businessError } = useBusiness();
@@ -45,26 +50,31 @@ export function QueueEditor({ id }: { id: string }) {
   );
   const problem = businessError ?? error;
   if (problem) return <Alert kind="error">{errorText(problem)}</Alert>;
-  if (!business || !data) return <p className="text-muted">{common('loading')}</p>;
+  if (!business || !data) return <Loading />;
   const queue = data.queues.find((item) => item.id === id);
   if (!queue) return <Alert kind="error">{t('missing')}</Alert>;
   const services = data.queues.flatMap((item) => item.services).filter((item) => item.isActive);
 
   return (
     <>
-      <Link href="/queues" className="text-primary mb-2 inline-block py-2 underline">
-        {t('back')}
-      </Link>
-      <PageTitle>{localize(queue.name, locale)}</PageTitle>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
-        <Link href="/console" className={buttonVariants()}>
-          {t('goConsole')}
-        </Link>
-        <Link href="/entry-points" className={buttonVariants({ variant: 'outline' })}>
-          {t('goCodes')}
-        </Link>
-      </div>
-      <div className="space-y-6">
+      <PageHeader
+        title={localize(queue.name, locale)}
+        back={{ href: '/queues', label: t('back') }}
+        badge={<StateBadge state={queue.state} />}
+        actions={
+          <>
+            <Link href="/entry-points" className={buttonVariants({ variant: 'outline' })}>
+              <QrCode aria-hidden className="size-5" />
+              {t('goCodes')}
+            </Link>
+            <Link href="/console" onClick={() => rememberQueue(id)} className={buttonVariants()}>
+              <Megaphone aria-hidden className="size-5" />
+              {t('goConsole')}
+            </Link>
+          </>
+        }
+      />
+      <div className="space-y-8">
         <Services
           business={business}
           queue={queue}
@@ -97,37 +107,37 @@ function Services({
     onChange();
   };
   return (
-    <Section title={t('services')}>
-      <ul className="divide-border divide-y">
+    <Section title={t('services')} flush>
+      <Rows>
         {queue.services.map((service) => (
-          <li key={service.id} className="py-3">
+          <Row key={service.id}>
             {open === service.id ? (
               <ServiceForm business={business} queueId={queue.id} service={service} onDone={done} />
             ) : (
               <div className="flex items-center justify-between gap-3">
                 <span className={service.isActive ? '' : 'text-muted'}>
-                  <span className="font-medium">{localize(service.name, locale)}</span>
+                  <span className="font-semibold">{localize(service.name, locale)}</span>
                   {' · '}
                   {t('minutesShort', { count: service.avgMinutes })}
                   {!service.isActive && ` · ${t('off')}`}
                 </span>
-                <Button variant="outline" onClick={() => setOpen(service.id)}>
+                <Button variant="outline" size="sm" onClick={() => setOpen(service.id)}>
                   {t('edit')}
                 </Button>
               </div>
             )}
-          </li>
+          </Row>
         ))}
-      </ul>
-      {open === 'new' ? (
-        <ServiceForm business={business} queueId={queue.id} onDone={done} />
-      ) : hasRoom ? (
-        <Button variant="outline" className="mt-3" onClick={() => setOpen('new')}>
-          {t('addService')}
-        </Button>
-      ) : (
-        <UpgradeNote className="mt-3">{t('upgradeServices')}</UpgradeNote>
-      )}
+      </Rows>
+      <RowsFooter>
+        {open === 'new' ? (
+          <ServiceForm business={business} queueId={queue.id} onDone={done} />
+        ) : hasRoom ? (
+          <AddButton onClick={() => setOpen('new')}>{t('addService')}</AddButton>
+        ) : (
+          <UpgradeNote>{t('upgradeServices')}</UpgradeNote>
+        )}
+      </RowsFooter>
     </Section>
   );
 }
@@ -163,7 +173,12 @@ function ServiceForm({
       .catch(setError);
 
   return (
-    <form method="post" noValidate onSubmit={submit} className="max-w-md space-y-4 py-2">
+    <form
+      method="post"
+      noValidate
+      onSubmit={submit}
+      className="grid gap-x-6 gap-y-5 py-2 md:grid-cols-2"
+    >
       <LocalizedFields
         form={form}
         name="name"
@@ -179,15 +194,15 @@ function ServiceForm({
         min={1}
         max={480}
       />
-      {error !== null && <Alert kind="error">{errorText(error)}</Alert>}
-      <div className="flex flex-wrap gap-2">
+      <div className="col-span-full flex flex-wrap gap-2">
+        {error !== null && <Alert kind="error">{errorText(error)}</Alert>}
         <FormFooter form={form}>{common('save')}</FormFooter>
         {service && (
           <Button variant="outline" onClick={toggle} className="w-full sm:w-auto">
             {t(service.isActive ? 'turnOff' : 'turnOn')}
           </Button>
         )}
-        <Button variant="outline" onClick={onDone} className="w-full sm:w-auto">
+        <Button variant="ghost" onClick={onDone} className="w-full sm:w-auto">
           {common('cancel')}
         </Button>
       </div>
@@ -241,75 +256,99 @@ function Settings({
   );
   return (
     <Section title={t('settings')}>
-      <form method="post" noValidate onSubmit={submit} className="max-w-md space-y-5">
-        <LocalizedFields form={form} name="name" label={t('name')} languages={business.languages} />
-        <Field form={form} name="prefix" label={t('prefix')} hint={t('prefixHint')} dir="ltr" />
-        <Field
-          form={form}
-          name="noShowAfterMin"
-          label={t('noShowAfter')}
-          hint={t('noShowHint')}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={30}
-        />
-        <CheckField
-          form={form}
-          name="autoCallNext"
-          label={t('autoCall')}
-          hint={t('autoCallHint')}
-        />
-        <CheckField form={form} name="phoneRequired" label={t('phoneRequired')} />
-        {branches.length > 1 && (
-          <Field form={form} name="branchId" label={t('branch')}>
-            {branches.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </Field>
-        )}
-
-        <fieldset className="border-border space-y-5 border-t pt-5">
-          <legend className="pe-3 font-semibold">Pro Ultimate</legend>
-          {isFree && <UpgradeNote>{t('upgradeSettings')}</UpgradeNote>}
+      <form
+        method="post"
+        noValidate
+        onSubmit={submit}
+        // Fields must not hide behind the bar with the button
+        className="space-y-7 [&_:is(a,button,input,select,textarea)]:scroll-mb-28"
+      >
+        <div className={GRID}>
+          <LocalizedFields
+            form={form}
+            name="name"
+            label={t('name')}
+            languages={business.languages}
+          />
+          <Field form={form} name="prefix" label={t('prefix')} hint={t('prefixHint')} dir="ltr" />
           <Field
             form={form}
-            name="maxSize"
-            label={t('maxSize')}
-            hint={t('maxSizeHint')}
+            name="noShowAfterMin"
+            label={t('noShowAfter')}
+            hint={t('noShowHint')}
             type="number"
             inputMode="numeric"
             min={1}
-            readOnly={isFree}
-            options={{ setValueAs: toNumber }}
+            max={30}
           />
-          <LocalizedFields
-            form={form}
-            name="question"
-            label={t('question')}
-            hint={t('questionHint')}
-            languages={business.languages}
-          />
-          <LocalizedFields
-            form={form}
-            name="waitingMessage"
-            label={t('waitingMessage')}
-            hint={t('waitingMessageHint')}
-            languages={business.languages}
-            multiline
-          />
-          <CheckField
-            form={form}
-            name="autoClose"
-            label={t('autoClose')}
-            hint={t('autoCloseHint')}
-          />
+          {branches.length > 1 && (
+            <Field form={form} name="branchId" label={t('branch')}>
+              {branches.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </Field>
+          )}
+          <div className="col-span-full">
+            <CheckField
+              form={form}
+              name="autoCallNext"
+              label={t('autoCall')}
+              hint={t('autoCallHint')}
+            />
+            <CheckField form={form} name="phoneRequired" label={t('phoneRequired')} />
+          </div>
+        </div>
+
+        <div role="group" aria-labelledby="pro-settings" className="space-y-7">
+          <div className="border-border border-t pt-7">
+            <h3 id="pro-settings" className="text-heading font-display">
+              Pro Ultimate
+            </h3>
+            {isFree && (
+              <Notice tone="info" className="mt-3">
+                <UpgradeNote className="text-inherit">{t('upgradeSettings')}</UpgradeNote>
+              </Notice>
+            )}
+          </div>
+          <div className={GRID}>
+            <LocalizedFields
+              form={form}
+              name="question"
+              label={t('question')}
+              hint={t('questionHint')}
+              languages={business.languages}
+            />
+            <LocalizedFields
+              form={form}
+              name="waitingMessage"
+              label={t('waitingMessage')}
+              hint={t('waitingMessageHint')}
+              languages={business.languages}
+              multiline
+            />
+            <Field
+              form={form}
+              name="maxSize"
+              label={t('maxSize')}
+              hint={t('maxSizeHint')}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              readOnly={isFree}
+              options={{ setValueAs: toNumber }}
+            />
+            <CheckField
+              form={form}
+              name="autoClose"
+              label={t('autoClose')}
+              hint={t('autoCloseHint')}
+            />
+          </div>
+
           {(channels.sms || channels.whatsapp) && (
-            <div role="group" aria-label={t('smsTitle')}>
-              <p className="font-medium">{t('smsTitle')}</p>
-              <p className="text-muted mb-1 text-sm">{t('smsHint')}</p>
+            <Group title={t('smsTitle')} hint={t('smsHint')}>
               <CheckField form={form} name="smsAlmost" label={t('smsAlmost')} />
               <CheckField form={form} name="smsCalled" label={t('smsCalled')} />
               {channels.whatsapp && (
@@ -320,10 +359,10 @@ function Settings({
                   hint={t('useWhatsappHint')}
                 />
               )}
-            </div>
+            </Group>
           )}
-          <div role="group" aria-label={t('remoteTitle')} className="space-y-3">
-            <p className="font-medium">{t('remoteTitle')}</p>
+
+          <Group title={t('remoteTitle')}>
             <CheckField
               form={form}
               name="allowRemote"
@@ -331,66 +370,92 @@ function Settings({
               hint={t('allowRemoteHint')}
             />
             {queue.allowRemote && !isFree && (
-              <div className="space-y-2">
+              <div className="bg-background my-3 space-y-3 rounded-lg p-4">
                 <p dir="ltr" className="text-sm break-all">
                   {link}
                 </p>
                 <CopyButton text={link} />
               </div>
             )}
-            <Field
-              form={form}
-              name="checkInMin"
-              label={t('checkInMin')}
-              hint={t('checkInHint')}
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={60}
-              readOnly={isFree}
-            />
-          </div>
-          <div>
-            <Field
-              form={form}
-              name="maxDistance"
-              label={t('maxDistance')}
-              hint={t('maxDistanceHint')}
-              type="number"
-              inputMode="numeric"
-              min={50}
-              max={5000}
-              readOnly={isFree}
-              options={{ setValueAs: toNumber }}
-            />
-            {!isFree && (
-              <Link href="/branches" className="text-primary inline-block py-2 underline">
-                {t('setLocation')}
-              </Link>
-            )}
-          </div>
-          <fieldset>
-            <legend className="font-medium">{t('voices')}</legend>
-            <p className="text-muted text-sm">{t('voicesHint')}</p>
-            <div className="flex flex-wrap gap-x-6">
+            <div className={cn(GRID, 'mt-4')}>
+              <Field
+                form={form}
+                name="checkInMin"
+                label={t('checkInMin')}
+                hint={t('checkInHint')}
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={60}
+                readOnly={isFree}
+              />
+              <div>
+                <Field
+                  form={form}
+                  name="maxDistance"
+                  label={t('maxDistance')}
+                  hint={t('maxDistanceHint')}
+                  type="number"
+                  inputMode="numeric"
+                  min={50}
+                  max={5000}
+                  readOnly={isFree}
+                  options={{ setValueAs: toNumber }}
+                />
+                {!isFree && (
+                  <Link href="/branches" className="link inline-block py-2">
+                    {t('setLocation')}
+                  </Link>
+                )}
+              </div>
+            </div>
+          </Group>
+
+          <Group title={t('voices')} hint={t('voicesHint')}>
+            <div className="flex flex-wrap gap-x-7">
               {LOCALES.map((locale) => (
-                <label key={locale} className="flex min-h-11 items-center gap-2">
-                  <input
-                    type="checkbox"
-                    value={locale}
-                    {...form.register('voices')}
-                    className="accent-primary size-5"
-                  />
+                <CheckLine key={locale} value={locale} {...form.register('voices')}>
                   {LOCALE_NAMES[locale]}
-                </label>
+                </CheckLine>
               ))}
             </div>
-          </fieldset>
-        </fieldset>
-        <FormFooter form={form} saved={saved} savedText={common('saved')}>
-          {common('save')}
-        </FormFooter>
+          </Group>
+        </div>
+
+        {/* A long form: the button stays in view, above the menu of phones */}
+        <div className="border-border bg-surface sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] -mx-5 -mb-5 flex flex-col gap-3 rounded-b-xl border-t px-5 py-4 sm:-mx-6 sm:-mb-6 sm:px-6 md:bottom-0">
+          <FormFooter
+            form={form}
+            saved={saved}
+            savedText={common('saved')}
+            className="w-full sm:w-fit"
+          >
+            {common('save')}
+          </FormFooter>
+        </div>
       </form>
     </Section>
+  );
+}
+
+const GRID = 'grid items-start gap-x-6 gap-y-5 md:grid-cols-2';
+
+/** Settings that belong together: their name on the left where there is room. */
+function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div
+      role="group"
+      aria-labelledby={id}
+      className="border-border-subtle grid gap-x-8 gap-y-2 border-t pt-6 xl:grid-cols-[16rem_minmax(0,1fr)]"
+    >
+      <div className="xl:pt-2">
+        <h4 id={id} className="font-semibold">
+          {title}
+        </h4>
+        {hint && <p className="text-muted mt-0.5 text-sm">{hint}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </div>
   );
 }

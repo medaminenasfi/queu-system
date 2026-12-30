@@ -6,7 +6,8 @@ import { createContext, type ReactNode, use, useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { useApi } from '@/lib/use-api';
 import { Button } from './ui/button';
-import { Alert, useErrorText } from './ui/form';
+import { Alert, Loading } from './ui/feedback';
+import { useErrorText } from './ui/form';
 
 export type Membership = Me['memberships'][number];
 interface Session {
@@ -41,9 +42,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }
   if (!me) {
     return (
-      <p role="status" className="text-muted p-10 text-center">
-        {t('loading')}
-      </p>
+      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        <Loading />
+      </main>
     );
   }
 

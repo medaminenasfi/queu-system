@@ -5,7 +5,8 @@
     "retry": "Try again",
     "save": "Save",
     "saved": "Changes saved.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "menu": "Menu"
   },
   "home": {
     "title": "Scan, get your number, wait wherever you want.",
@@ -23,7 +24,10 @@
     "forTitle": "For places where people wait",
     "forText": "Barbers, walk-in clinics, medical labs, phone repair shops, pharmacies.",
     "noPhone": "A customer without a smartphone? Add them in two taps and they keep their place like everyone else.",
-    "start": "Start for free"
+    "start": "Start for free",
+    "tvTitle": "Numbers on the screen. Never names.",
+    "tvText": "With Pro Ultimate, a TV shows the numbers being called and the next ones, reads them out loud and rotates your pictures.",
+    "counter": "Counter {number}"
   },
   "titles": {
     "login": "Log in",

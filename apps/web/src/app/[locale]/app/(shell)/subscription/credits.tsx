@@ -2,7 +2,8 @@
 
 import type { BusinessDetails, CreditDetails } from '@dowr/shared';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Alert, useErrorText } from '@/components/ui/form';
+import { Alert } from '@/components/ui/feedback';
+import { useErrorText } from '@/components/ui/form';
 import { Section } from '@/components/ui/section';
 import type { SiteConfig } from '@/lib/site-config';
 import { useApi } from '@/lib/use-api';
@@ -18,17 +19,17 @@ export function Credits({ business, config }: { business: BusinessDetails; confi
       {error && <Alert kind="error">{errorText(error)}</Alert>}
       {data && (
         <div className="space-y-4">
-          <p className="text-lg font-medium">{t('balance', { count: data.balance })}</p>
+          <p className="font-display text-3xl leading-tight font-semibold">
+            {t('balance', { count: data.balance })}
+          </p>
           <p className="text-muted max-w-prose">{t(data.available ? 'text' : 'unavailable')}</p>
           {data.available && (
-            <ContactButtons config={config} text={t('askSms', { business: business.name })} />
+            <ContactButtons quiet config={config} text={t('askSms', { business: business.name })} />
           )}
           {data.entries.length > 0 && (
-            <details>
-              <summary className="text-primary min-h-11 cursor-pointer py-2.5 font-medium">
-                {t('history')}
-              </summary>
-              <ul className="divide-border divide-y text-sm">
+            <details className="disclosure">
+              <summary>{t('history')}</summary>
+              <ul className="divide-border-subtle divide-y text-sm">
                 {data.entries.map(({ id, delta, reason, balance, createdAt }) => (
                   <li key={id} className="flex items-baseline justify-between gap-4 py-2">
                     <span>
@@ -41,7 +42,7 @@ export function Credits({ business, config }: { business: BusinessDetails; confi
                         })}
                       </bdi>
                     </span>
-                    <span dir="ltr" className="shrink-0 font-medium tabular-nums">
+                    <span dir="ltr" className="shrink-0 font-semibold tabular-nums">
                       {format.number(delta, { signDisplay: 'always' })} → {balance}
                     </span>
                   </li>

@@ -1,3 +1,4 @@
+import { ImagePlus, LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { buttonVariants } from './button';
 
@@ -11,14 +12,16 @@ export function FileButton({
   onFile: (file: File) => void;
   children: React.ReactNode;
 }) {
+  const Icon = busy ? LoaderCircle : ImagePlus;
   return (
     <label
       className={cn(
         buttonVariants({ variant: 'outline' }),
-        'focus-within:outline-accent cursor-pointer focus-within:outline-3',
-        busy && 'pointer-events-none opacity-55',
+        'has-focus-visible:outline-focus cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2',
+        busy && 'pointer-events-none opacity-50',
       )}
     >
+      <Icon aria-hidden className={cn('size-5', busy && 'animate-spin')} />
       {children}
       <input
         type="file"

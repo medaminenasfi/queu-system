@@ -1,3 +1,5 @@
+import { BRAND } from '@dowr/shared';
+
 /**
  * Lets an iPhone add this ticket to the Home Screen: the only way to get notifications there.
  * It must open the same ticket again.
@@ -16,8 +18,8 @@ export async function GET(
       start_url: url,
       scope: '/',
       display: 'standalone',
-      background_color: '#f6f8f7',
-      theme_color: '#0b6b57',
+      background_color: BRAND.background,
+      theme_color: BRAND.primary,
       icons: [192, 512].map((size) => ({
         src: `/icon-${size}.png`,
         sizes: `${size}x${size}`,

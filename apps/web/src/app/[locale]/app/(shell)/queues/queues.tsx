@@ -8,15 +8,16 @@ import {
   type QueueSettings,
   type QueueSetup,
 } from '@dowr/shared';
-import { ChevronRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { LocalizedFields } from '@/components/localized-fields';
-import { Button } from '@/components/ui/button';
-import { Alert, Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
-import { PageTitle, Section } from '@/components/ui/section';
+import { Alert, Loading } from '@/components/ui/feedback';
+import { Field, FormFooter, useAppForm, useErrorText } from '@/components/ui/form';
+import { AddButton, LinkRow, Rows, RowsFooter } from '@/components/ui/rows';
+import { PageHeader, Panel, Section } from '@/components/ui/section';
+import { StateBadge } from '@/components/ui/state-badge';
 import { UpgradeNote } from '@/components/upgrade-note';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 import { useBusiness } from '@/lib/use-business';
@@ -24,8 +25,6 @@ import { Counters } from './counters';
 
 export function Queues() {
   const t = useTranslations('queues');
-  const common = useTranslations('common');
-  const console = useTranslations('console');
   const errorText = useErrorText();
   const locale = useLocale();
   const { data: business, error: businessError } = useBusiness();
@@ -35,45 +34,42 @@ export function Queues() {
 
   const problem = businessError ?? error;
   if (problem) return <Alert kind="error">{errorText(problem)}</Alert>;
-  if (!business || !data) return <p className="text-muted">{common('loading')}</p>;
+  if (!business || !data) return <Loading />;
   const isFirst = data.queues.length === 0;
 
   return (
     <>
-      <PageTitle>{t('title')}</PageTitle>
-      <div className="space-y-6">
-        {!isFirst && (
-          <ul className="border-border bg-surface divide-border divide-y rounded-xl border">
-            {data.queues.map((queue) => (
-              <li key={queue.id}>
-                <Link
-                  href={`/queues/${queue.id}`}
-                  className="flex min-h-16 items-center gap-4 px-5 py-3"
-                >
-                  <span className="flex-1">
-                    <span className="block font-medium">{localize(queue.name, locale)}</span>
-                    <span className="text-muted text-sm">
-                      {console(queue.state)} ·{' '}
-                      {t('serviceCount', {
-                        count: queue.services.filter((service) => service.isActive).length,
-                      })}
-                    </span>
-                  </span>
-                  <ChevronRight aria-hidden className="text-muted size-5 rtl:rotate-180" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        {isFirst || adding ? (
+      <PageHeader title={t('title')} />
+      <div className="space-y-8">
+        {isFirst ? (
           <CreateQueue business={business} path={path} setup={data} />
-        ) : hasRoom(business.plan, 'queues', data.queues.length) ? (
-          <Button variant="outline" onClick={() => setAdding(true)}>
-            {t('add')}
-          </Button>
         ) : (
-          <UpgradeNote>{t('upgrade')}</UpgradeNote>
+          <Panel className="overflow-hidden p-0 sm:p-0">
+            <Rows>
+              {data.queues.map((queue) => (
+                <LinkRow
+                  key={queue.id}
+                  href={`/queues/${queue.id}`}
+                  title={localize(queue.name, locale)}
+                  text={t('serviceCount', {
+                    count: queue.services.filter((service) => service.isActive).length,
+                  })}
+                  end={<StateBadge state={queue.state} />}
+                />
+              ))}
+            </Rows>
+            {!adding && (
+              <RowsFooter>
+                {hasRoom(business.plan, 'queues', data.queues.length) ? (
+                  <AddButton onClick={() => setAdding(true)}>{t('add')}</AddButton>
+                ) : (
+                  <UpgradeNote>{t('upgrade')}</UpgradeNote>
+                )}
+              </RowsFooter>
+            )}
+          </Panel>
         )}
+        {!isFirst && adding && <CreateQueue business={business} path={path} setup={data} />}
         {!isFirst && <Counters business={business} setup={data} onChange={reload} />}
       </div>
     </>
@@ -106,7 +102,12 @@ function CreateQueue({
   );
   return (
     <Section title={t(queues.length === 0 ? 'createFirst' : 'add')}>
-      <form method="post" noValidate onSubmit={submit} className="max-w-md space-y-5">
+      <form
+        method="post"
+        noValidate
+        onSubmit={submit}
+        className="grid gap-x-6 gap-y-5 md:grid-cols-2"
+      >
         <LocalizedFields
           form={form}
           name="name"
@@ -139,7 +140,9 @@ function CreateQueue({
             ))}
           </Field>
         )}
-        <FormFooter form={form}>{t('create')}</FormFooter>
+        <div className="col-span-full space-y-4">
+          <FormFooter form={form}>{t('create')}</FormFooter>
+        </div>
       </form>
     </Section>
   );

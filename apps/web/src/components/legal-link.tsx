@@ -10,7 +10,7 @@ export function LegalLink({
   children: ReactNode;
 }) {
   return (
-    <Link href={href} prefetch={false} target="_blank" className="underline">
+    <Link href={href} prefetch={false} target="_blank" className="link font-normal">
       {children}
     </Link>
   );

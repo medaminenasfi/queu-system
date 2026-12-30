@@ -3,6 +3,7 @@
 import { type Day, DAYS, type OpeningHours } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { CheckLine } from '@/components/ui/form';
 
 type Period = { open: string; close: string };
 const FIRST: Period = { open: '08:00', close: '18:00' };
@@ -19,7 +20,7 @@ export function HoursEditor({
   const set = (day: Day, periods: Period[]) => onChange({ ...value, [day]: periods });
 
   return (
-    <ul className="divide-border divide-y">
+    <ul className="divide-border-subtle -my-3 divide-y">
       {DAYS.map((day) => {
         const periods = value[day] ?? [];
         const edit = (index: number, change: Partial<Period>) =>
@@ -29,19 +30,17 @@ export function HoursEditor({
           );
         return (
           <li key={day} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:gap-6">
-            <label className="flex min-h-11 items-center gap-3 font-medium sm:w-40">
-              <input
-                type="checkbox"
-                checked={periods.length > 0}
-                onChange={(event) => set(day, event.target.checked ? [FIRST] : [])}
-                className="accent-primary size-5"
-              />
+            <CheckLine
+              checked={periods.length > 0}
+              onChange={(event) => set(day, event.target.checked ? [FIRST] : [])}
+              className="shrink-0 font-semibold sm:w-36"
+            >
               {t(day)}
-            </label>
+            </CheckLine>
             {periods.length === 0 ? (
-              <span className="text-muted sm:py-2.5">{t('closed')}</span>
+              <span className="text-muted max-sm:-mt-2 max-sm:ps-8 sm:py-2.5">{t('closed')}</span>
             ) : (
-              <div className="space-y-2">
+              <div className="flex flex-1 flex-col items-start gap-2 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5">
                 {periods.map((period, index) => (
                   <div key={index} className="flex flex-wrap items-center gap-2">
                     <TimeInput
@@ -61,8 +60,9 @@ export function HoursEditor({
                   </div>
                 ))}
                 <Button
-                  variant="outline"
-                  className="px-3 text-sm"
+                  variant="ghost"
+                  size="sm"
+                  className="text-primary max-lg:-ms-3.5 hover:text-primary"
                   onClick={() =>
                     set(
                       day,
@@ -91,7 +91,7 @@ function TimeInput(props: { label: string; value: string; onChange: (value: stri
       aria-label={props.label}
       value={props.value}
       onChange={(event) => props.onChange(event.target.value)}
-      className="border-border h-11 rounded-lg border px-2"
+      className="control w-36 px-3 tabular-nums"
     />
   );
 }

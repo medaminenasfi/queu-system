@@ -45,7 +45,7 @@ test('staff drag people in the line and give priority', async ({ browser }) => {
   await expect.poll(() => codes(owner)).toEqual(['4', '1', '2', '3']);
 
   const last = owner.getByRole('listitem').filter({ hasText: 'Chiraz' });
-  await last.getByText(en.console.details).click();
+  await last.getByRole('button', { name: en.console.details }).click();
   await last.getByRole('button', { name: en.console.givePriority }).click();
   await expect.poll(() => codes(owner)).toEqual(['3', '4', '1', '2']);
   await expect(owner.getByRole('button', { name: 'Call 3' })).toBeEnabled();

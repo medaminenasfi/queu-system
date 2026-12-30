@@ -1,8 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { AuthTitle } from '@/components/auth-frame';
 import { PhoneCodeForm } from '@/components/phone-code-form';
-import { PageTitle } from '@/components/ui/section';
 import { Link, useRouter } from '@/i18n/navigation';
 
 export function PhoneLogin() {
@@ -11,8 +11,7 @@ export function PhoneLogin() {
   const router = useRouter();
   return (
     <>
-      <PageTitle>{t('login')}</PageTitle>
-      <p className="text-muted mb-5">{t('loginText')}</p>
+      <AuthTitle text={t('loginText')}>{t('login')}</AuthTitle>
       <PhoneCodeForm
         sendTo="/auth/phone/code"
         confirmAt="/auth/phone/login"
@@ -20,7 +19,7 @@ export function PhoneLogin() {
         action={auth('login')}
         onDone={(me) => router.replace('/', { locale: me.locale })}
       />
-      <Link href="/login" className="text-primary mt-6 inline-block py-2 underline">
+      <Link href="/login" className="link mt-5 inline-block py-2">
         {auth('backToLogin')}
       </Link>
     </>

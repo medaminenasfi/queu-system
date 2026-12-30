@@ -4,7 +4,7 @@ import { type BusinessDetails, createBusinessSchema } from '@dowr/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSession } from '@/components/session-provider';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
-import { PageTitle } from '@/components/ui/section';
+import { PageHeader, Panel } from '@/components/ui/section';
 import { useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
@@ -21,12 +21,16 @@ export function NewBusiness() {
   });
 
   return (
-    <div className="max-w-md">
-      <PageTitle>{t('createTitle')}</PageTitle>
-      <form method="post" onSubmit={submit} noValidate className="space-y-5">
-        <Field form={form} name="name" label={t('name')} autoComplete="organization" />
-        <FormFooter form={form}>{t('create')}</FormFooter>
-      </form>
+    <div className="mx-auto max-w-md md:pt-8">
+      <PageHeader title={t('createTitle')} />
+      <Panel>
+        <form method="post" onSubmit={submit} noValidate className="space-y-5">
+          <Field form={form} name="name" label={t('name')} autoComplete="organization" />
+          <FormFooter form={form} className="w-full">
+            {t('create')}
+          </FormFooter>
+        </form>
+      </Panel>
     </div>
   );
 }

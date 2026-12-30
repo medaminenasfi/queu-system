@@ -125,11 +125,11 @@ test('staff see who is coming, what they asked, and keep notes', async ({ browse
 
   await owner.goto(`${APP}/en/console`);
   await expect(owner.getByText('Écran · with Karim')).toBeVisible();
-  await owner.getByText(en.console.details).click();
+  await owner.getByRole('button', { name: en.console.details }).click();
   await expect(owner.getByText('iPhone 13')).toBeVisible();
   await owner.getByLabel(en.console.note).fill('Bring the box');
   await button(owner, en.common.save).click();
-  await expect(owner.locator('summary', { hasText: 'Bring the box' })).toBeVisible();
+  await expect(owner.getByText('Bring the box')).toBeVisible();
   // The first counter can't take someone who asked for Karim
   await expect(button(owner, en.console.nobody)).toBeDisabled();
   await owner.getByLabel(en.console.counter).selectOption({ label: 'Karim' });

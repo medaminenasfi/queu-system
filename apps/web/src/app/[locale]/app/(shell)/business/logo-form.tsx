@@ -1,12 +1,14 @@
 'use client';
 
 import type { BusinessDetails } from '@dowr/shared';
+import { ImageIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSession } from '@/components/session-provider';
 import { Button } from '@/components/ui/button';
 import { FileButton } from '@/components/ui/file-button';
-import { Alert, useErrorText } from '@/components/ui/form';
+import { Alert } from '@/components/ui/feedback';
+import { useErrorText } from '@/components/ui/form';
 import { Section } from '@/components/ui/section';
 import { api } from '@/lib/api';
 
@@ -39,13 +41,20 @@ export function LogoForm({ business }: { business: BusinessDetails }) {
   }
 
   return (
-    <Section title={t('title')}>
-      <div className="flex flex-col items-start gap-4">
-        {logoUrl && (
+    <Section title={t('title')} description={t('hint')} split>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        {logoUrl ? (
           // Already resized by the API; next/image would only add work
-          <img src={logoUrl} alt={business.name} className="max-h-24 max-w-48 rounded-lg" />
+          <img
+            src={logoUrl}
+            alt={business.name}
+            className="border-border h-24 w-fit max-w-48 rounded-lg border object-contain"
+          />
+        ) : (
+          <span className="border-border-strong text-muted grid size-24 shrink-0 place-items-center rounded-lg border border-dashed">
+            <ImageIcon aria-hidden className="size-7" />
+          </span>
         )}
-        <p className="text-muted">{t('hint')}</p>
         <div className="flex flex-wrap gap-3">
           <FileButton busy={busy} onFile={(file) => void run(() => upload(file))}>
             {t(busy ? 'uploading' : 'choose')}
@@ -60,8 +69,12 @@ export function LogoForm({ business }: { business: BusinessDetails }) {
             </Button>
           )}
         </div>
-        {error !== null && <Alert kind="error">{errorText(error)}</Alert>}
       </div>
+      {error !== null && (
+        <div className="mt-4">
+          <Alert kind="error">{errorText(error)}</Alert>
+        </div>
+      )}
     </Section>
   );
 }

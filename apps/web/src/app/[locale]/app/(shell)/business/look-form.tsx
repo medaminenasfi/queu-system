@@ -1,6 +1,6 @@
 'use client';
 
-import { type BusinessDetails, updateBusinessSchema } from '@dowr/shared';
+import { BRAND, type BusinessDetails, DEFAULT_COLOR, updateBusinessSchema } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
 import { CheckField, Field, FormFooter, useAppForm } from '@/components/ui/form';
 import { Section } from '@/components/ui/section';
@@ -17,15 +17,25 @@ export function LookForm({ business }: { business: BusinessDetails }) {
   const { themeColor, googleReviewUrl, hideBranding } = business;
   const { form, submit, saved } = useAppForm(
     schema,
-    { themeColor, googleReviewUrl: googleReviewUrl ?? '', hideBranding },
+    {
+      // Never chosen: what customers see today is the colour of Dowr
+      themeColor: themeColor === DEFAULT_COLOR ? BRAND.primary : themeColor,
+      googleReviewUrl: googleReviewUrl ?? '',
+      hideBranding,
+    },
     (body) => api(`/businesses/${business.id}`, { method: 'PATCH', body }),
   );
   return (
-    <Section title={t('title')}>
+    <Section title={t('title')} split>
       {business.plan === 'FREE' ? (
         <UpgradeNote>{t('upgrade')}</UpgradeNote>
       ) : (
-        <form method="post" onSubmit={submit} noValidate className="max-w-md space-y-5">
+        <form
+          method="post"
+          onSubmit={submit}
+          noValidate
+          className="grid gap-x-6 gap-y-5 md:grid-cols-2"
+        >
           <Field
             form={form}
             name="themeColor"
@@ -43,10 +53,12 @@ export function LookForm({ business }: { business: BusinessDetails }) {
             dir="ltr"
             placeholder="https://g.page/r/…"
           />
-          <CheckField form={form} name="hideBranding" label={t('hideBranding')} />
-          <FormFooter form={form} saved={saved} savedText={common('saved')}>
-            {common('save')}
-          </FormFooter>
+          <div className="col-span-full space-y-4">
+            <CheckField form={form} name="hideBranding" label={t('hideBranding')} />
+            <FormFooter form={form} saved={saved} savedText={common('saved')}>
+              {common('save')}
+            </FormFooter>
+          </div>
         </form>
       )}
     </Section>

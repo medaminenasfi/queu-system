@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FileButton } from '@/components/ui/file-button';
-import { Alert, useErrorText } from '@/components/ui/form';
+import { Alert } from '@/components/ui/feedback';
+import { useErrorText } from '@/components/ui/form';
 import { Section } from '@/components/ui/section';
 import { UpgradeNote } from '@/components/upgrade-note';
 import { api } from '@/lib/api';
@@ -36,13 +37,15 @@ export function SlidesForm({ business }: { business: BusinessDetails }) {
   };
 
   return (
-    <Section title={t('slides')}>
+    <Section title={t('slides')} description={t('slidesText')} split>
       <div className="space-y-4">
-        <p className="text-muted max-w-prose">{t('slidesText')}</p>
         {slides.length > 0 && (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {slides.map(({ id, url }, index) => (
-              <li key={id} className="border-border relative overflow-hidden rounded-lg border">
+              <li
+                key={id}
+                className="border-border bg-board relative overflow-hidden rounded-lg border"
+              >
                 <img
                   src={url}
                   alt={t('slide', { number: index + 1 })}
@@ -52,7 +55,8 @@ export function SlidesForm({ business }: { business: BusinessDetails }) {
                   variant="outline"
                   aria-label={t('removeSlide', { number: index + 1 })}
                   disabled={busy}
-                  className="absolute end-1 top-1 size-11 p-0"
+                  size="icon"
+                  className="absolute end-1 top-1"
                   onClick={() => run(() => api(`/slides/${id}`, { method: 'DELETE' }))}
                 >
                   <X aria-hidden className="size-5" />

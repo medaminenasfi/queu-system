@@ -8,7 +8,10 @@ export function Stars({ rating }: { rating: number }) {
       {[1, 2, 3, 4, 5].map((value) => (
         <Star
           key={value}
-          className={cn('size-5', value <= rating ? 'fill-accent text-accent' : 'text-border')}
+          className={cn(
+            'size-5',
+            value <= rating ? 'fill-accent text-accent' : 'text-border-strong',
+          )}
         />
       ))}
     </span>

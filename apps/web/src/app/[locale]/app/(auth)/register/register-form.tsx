@@ -2,10 +2,10 @@
 
 import { registerSchema } from '@dowr/shared';
 import { useLocale, useTranslations } from 'next-intl';
+import { AuthTitle } from '@/components/auth-frame';
 import { GoogleButton, Or } from '@/components/google-button';
 import { LegalLink } from '@/components/legal-link';
 import { Field, FormFooter, useAppForm } from '@/components/ui/form';
-import { PageTitle } from '@/components/ui/section';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
@@ -20,7 +20,7 @@ export function RegisterForm({ google }: { google: boolean }) {
 
   return (
     <>
-      <PageTitle>{t('register')}</PageTitle>
+      <AuthTitle>{t('register')}</AuthTitle>
       {google && (
         <>
           <GoogleButton />
@@ -52,9 +52,11 @@ export function RegisterForm({ google }: { google: boolean }) {
             privacy: (text) => <LegalLink href="/privacy">{text}</LegalLink>,
           })}
         </p>
-        <FormFooter form={form}>{t('register')}</FormFooter>
+        <FormFooter form={form} className="w-full">
+          {t('register')}
+        </FormFooter>
       </form>
-      <Link href="/login" className="text-primary mt-6 inline-block py-2 underline">
+      <Link href="/login" className="link mt-5 inline-block py-2">
         {t('loginLink')}
       </Link>
     </>

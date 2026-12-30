@@ -1,9 +1,10 @@
 'use client';
 
-import { BellRing } from 'lucide-react';
+import { BellRing, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { FieldError } from '@/components/ui/form';
 import { api } from '@/lib/api';
 
 type State = 'none' | 'ask' | 'on' | 'blocked' | 'failed' | 'iphone';
@@ -53,18 +54,21 @@ export function PushButton({ token, pushKey }: { token: string; pushKey: string 
 
   if (state === 'on') {
     return (
-      <p role="status" className="text-primary flex items-center gap-2 font-medium">
-        <BellRing aria-hidden className="size-5 shrink-0" />
+      <p role="status" className="flex items-start gap-3 font-semibold">
+        <BellRing aria-hidden className="text-success mt-0.5 size-5 shrink-0" />
         {t('on')}
       </p>
     );
   }
   return (
     <>
-      <p>{t('keepOpen')}</p>
+      <p className="flex items-start gap-3">
+        <Smartphone aria-hidden className="text-muted mt-0.5 size-5 shrink-0" />
+        {t('keepOpen')}
+      </p>
       {(state === 'ask' || state === 'failed') && (
         <Button
-          disabled={busy}
+          loading={busy}
           className="w-full"
           onClick={() =>
             void Notification.requestPermission().then((answer) =>
@@ -74,16 +78,16 @@ export function PushButton({ token, pushKey }: { token: string; pushKey: string 
             )
           }
         >
-          <BellRing aria-hidden className="size-5" />
+          {!busy && <BellRing aria-hidden className="size-5" />}
           {t('ask')}
         </Button>
       )}
-      {state === 'failed' && <p className="text-danger">{t('failed')}</p>}
-      {state === 'blocked' && <p className="text-muted text-sm">{t('blocked')}</p>}
+      {state === 'failed' && <FieldError>{t('failed')}</FieldError>}
+      {state === 'blocked' && <p className="text-muted ps-8 text-sm">{t('blocked')}</p>}
       {state === 'iphone' && (
-        <details className="border-border bg-surface rounded-lg border px-4 py-3">
-          <summary className="cursor-pointer font-medium">{t('iphoneTitle')}</summary>
-          <ol className="mt-3 list-decimal space-y-1.5 ps-5">
+        <details className="disclosure bg-background rounded-lg px-4">
+          <summary>{t('iphoneTitle')}</summary>
+          <ol className="list-decimal space-y-1.5 ps-5 pb-4">
             <li>{t('iphone1')}</li>
             <li>{t('iphone2')}</li>
             <li>{t('iphone3')}</li>

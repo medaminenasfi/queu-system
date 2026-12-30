@@ -2,9 +2,10 @@
 
 import { loginSchema, type Me } from '@dowr/shared';
 import { useTranslations } from 'next-intl';
+import { AuthTitle } from '@/components/auth-frame';
 import { GoogleButton, Or } from '@/components/google-button';
-import { Alert, Field, FormFooter, useAppForm } from '@/components/ui/form';
-import { PageTitle } from '@/components/ui/section';
+import { Alert } from '@/components/ui/feedback';
+import { Field, FormFooter, useAppForm } from '@/components/ui/form';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/lib/api';
 
@@ -26,7 +27,7 @@ export function LoginForm({ staffOnly = false, google, phone, googleFailed }: Pr
 
   return (
     <>
-      <PageTitle>{t('login')}</PageTitle>
+      <AuthTitle>{t('login')}</AuthTitle>
       {googleFailed && (
         <div className="mb-5">
           <Alert kind="error">{t('googleFailed')}</Alert>
@@ -55,19 +56,21 @@ export function LoginForm({ staffOnly = false, google, phone, googleFailed }: Pr
           autoComplete="current-password"
           dir="ltr"
         />
-        <FormFooter form={form}>{t('login')}</FormFooter>
+        <FormFooter form={form} className="w-full">
+          {t('login')}
+        </FormFooter>
       </form>
       {!staffOnly && (
-        <div className="mt-6 flex flex-col items-start gap-1">
+        <div className="mt-5 flex flex-col items-start gap-1">
           {phone && (
-            <Link href="/login/phone" className="text-primary py-2 underline">
+            <Link href="/login/phone" className="link py-2">
               {t('phoneLink')}
             </Link>
           )}
-          <Link href="/forgot-password" className="text-primary py-2 underline">
+          <Link href="/forgot-password" className="link py-2">
             {t('forgotLink')}
           </Link>
-          <Link href="/register" className="text-primary py-2 underline">
+          <Link href="/register" className="link py-2">
             {t('registerLink')}
           </Link>
         </div>

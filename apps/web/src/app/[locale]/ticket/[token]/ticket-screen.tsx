@@ -1,11 +1,16 @@
 'use client';
 
 import { localize, type TicketDetails, type TicketView } from '@dowr/shared';
-import { Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { CircleCheck, MessageSquareText, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { Line } from '@/components/line';
+import { PublicBand, PublicBody } from '@/components/public-shell';
 import { Button } from '@/components/ui/button';
-import { Alert, useErrorText } from '@/components/ui/form';
+import { Alert, Notice } from '@/components/ui/feedback';
+import { useErrorText } from '@/components/ui/form';
+import { Plate } from '@/components/ui/plate';
+import { Panel } from '@/components/ui/section';
 import { WaitTime } from '@/components/wait-time';
 import { api } from '@/lib/api';
 import { chime, isSoundOn, unlockSound, vibrate } from '@/lib/chime';
@@ -78,20 +83,19 @@ export function TicketScreen({ token, initial }: { token: string; initial: Ticke
     };
   }, [status, ahead, code, t]);
 
-  const notices = (
-    <>
+  const notices = (!online || error !== null) && (
+    <div className="mb-5 space-y-3">
       {!online && (
-        <p role="status" className="text-muted mb-4 flex items-center gap-2 text-sm">
+        <p
+          role="status"
+          className="bg-surface text-foreground flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold"
+        >
           <WifiOff aria-hidden className="size-4 shrink-0" />
           {t('reconnecting')}
         </p>
       )}
-      {error !== null && (
-        <div className="mb-4">
-          <Alert kind="error">{errorText(error)}</Alert>
-        </div>
-      )}
-    </>
+      {error !== null && <Alert kind="error">{errorText(error)}</Alert>}
+    </div>
   );
 
   if (status === 'CALLED') {
@@ -104,29 +108,45 @@ export function TicketScreen({ token, initial }: { token: string; initial: Ticke
   }
   return (
     <>
-      {notices}
-      <TicketCard code={code}>
-        <h1 className="text-2xl font-semibold">{t(status)}</h1>
-        <p className="text-muted mt-1">{t(`${status}Text`)}</p>
-      </TicketCard>
-      {status === 'SERVED' && details.thanks && <Thanks token={token} thanks={details.thanks} />}
+      <TicketBand code={code} notices={notices}>
+        <h1 className="text-title">{t(status)}</h1>
+        <p className="mt-1.5 text-lg text-white/90">{t(`${status}Text`)}</p>
+      </TicketBand>
+      {status === 'SERVED' && details.thanks && (
+        <PublicBody>
+          <Thanks token={token} thanks={details.thanks} />
+        </PublicBody>
+      )}
     </>
   );
 }
 
-/** Looks like the paper ticket people know: number on top, tear line, details below. */
-function TicketCard({ code, children }: { code: string; children: React.ReactNode }) {
+/** As large as the phone allows, whatever the length of the number. `margins`: left plus right. */
+const codeSize = (code: string, max: string, margins: string) => ({
+  // The plate is 0.9em wider than the text, and a character is about 0.56em wide
+  fontSize: `min(${max}, calc((100vw - ${margins}) / ${0.9 + 0.56 * code.length}))`,
+});
+
+/** The number on its plate, readable at arm's length: people also show it at the desk. */
+function TicketBand({
+  code,
+  notices,
+  children,
+}: {
+  code: string;
+  notices: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const t = useTranslations('ticket');
   return (
-    <div className="ticket-card bg-surface rounded-2xl text-center">
-      <div className="px-6 pt-7 pb-5">
-        <p className="text-muted">{t('yourNumber')}</p>
-        <p className="text-primary text-8xl leading-none font-bold tabular-nums">
-          <bdi>{code}</bdi>
-        </p>
-      </div>
-      <div className="px-6 pt-6 pb-7">{children}</div>
-    </div>
+    <PublicBand className="text-center">
+      {notices}
+      <p className="text-lg font-semibold">{t('yourNumber')}</p>
+      <Plate className="mt-3 mb-6" style={codeSize(code, '8.5rem', '2.5rem')}>
+        <bdi>{code}</bdi>
+      </Plate>
+      {children}
+    </PublicBand>
   );
 }
 
@@ -151,91 +171,90 @@ function Waiting({
 
   return (
     <>
-      {notices}
-      <TicketCard code={ticket.code}>
+      <TicketBand code={ticket.code} notices={notices}>
         <div aria-live="polite">
-          <h1 className="text-2xl font-semibold">{t('ahead', { count: ticket.ahead })}</h1>
-          <Line ahead={ticket.ahead} />
-          <p className="text-muted">
+          <h1 className="text-title">{t('ahead', { count: ticket.ahead })}</h1>
+          <Line ahead={ticket.ahead} code={ticket.code} className="my-4 justify-center" />
+          <p className="text-lg">
             {t('wait')}{' '}
-            <span className="text-foreground font-medium">
+            <span className="font-semibold">
               <WaitTime minutes={ticket.waitMinutes} />
             </span>
           </p>
         </div>
-        <p className="text-muted mt-3 text-sm">
+        <p className="mt-1 text-white/90">
           {localize(details.queueName, locale)} · {localize(details.service, locale)}
         </p>
-      </TicketCard>
+      </TicketBand>
 
-      {ticket.needsCheckIn && (
-        <div className="border-accent bg-accent/15 mt-5 rounded-lg border-s-4 px-4 py-3">
-          <p className="font-semibold">
-            {t(ticket.waitMinutes <= LEAVE_MINUTES || ticket.ahead <= 2 ? 'leaveNow' : 'notHere')}
-          </p>
-          <p>{t('notHereText')}</p>
+      <PublicBody>
+        <div className="space-y-4">
+          {ticket.needsCheckIn && (
+            <Notice tone="warning">
+              <p className="font-semibold">
+                {t(
+                  ticket.waitMinutes <= LEAVE_MINUTES || ticket.ahead <= 2 ? 'leaveNow' : 'notHere',
+                )}
+              </p>
+              <p>{t('notHereText')}</p>
+            </Notice>
+          )}
+          {waitingMessage && (
+            <Notice tone="info">
+              <p className="whitespace-pre-line">{localize(waitingMessage, locale)}</p>
+            </Notice>
+          )}
+          <Panel className="space-y-4">
+            <PushButton token={token} pushKey={details.pushKey} />
+            {details.messages && (
+              <p className="flex items-start gap-3">
+                <MessageSquareText aria-hidden className="text-muted mt-0.5 size-5 shrink-0" />
+                {push(details.messages === 'WHATSAPP' ? 'whatsapp' : 'sms')}
+              </p>
+            )}
+            <SoundButton />
+          </Panel>
         </div>
-      )}
-      <div className="mt-5 space-y-3">
-        <PushButton token={token} pushKey={details.pushKey} />
-        {details.messages && (
-          <p className="font-medium">
-            {push(details.messages === 'WHATSAPP' ? 'whatsapp' : 'sms')}
-          </p>
-        )}
-        <SoundButton />
-      </div>
-      {waitingMessage && (
-        <p className="border-primary bg-surface mt-5 rounded-lg border-s-4 px-4 py-3 whitespace-pre-line">
-          {localize(waitingMessage, locale)}
-        </p>
-      )}
 
-      <div className="mt-auto pt-8">
-        {asking ? (
-          <div className="border-border bg-surface rounded-xl border p-4">
-            <p className="mb-4 font-medium">{t(asking === 'delay' ? 'delayText' : 'leaveText')}</p>
+        <div className="mt-auto pt-8">
+          {asking ? (
+            <Panel className="animate-rise">
+              <p className="mb-4 text-lg font-semibold">
+                {t(asking === 'delay' ? 'delayText' : 'leaveText')}
+              </p>
+              <div className="flex flex-col gap-2">
+                <Button
+                  variant={asking === 'delay' ? 'primary' : 'destructive'}
+                  loading={busy}
+                  onClick={() => act(asking).then(() => setAsking(null))}
+                >
+                  {t(asking === 'delay' ? 'delayConfirm' : 'leaveConfirm')}
+                </Button>
+                <Button variant="outline" disabled={busy} onClick={() => setAsking(null)}>
+                  {t('keep')}
+                </Button>
+              </div>
+            </Panel>
+          ) : (
             <div className="flex flex-col gap-2">
+              {details.canDelay && (
+                <Button variant="outline" onClick={() => setAsking('delay')}>
+                  {t('delay')}
+                </Button>
+              )}
+              {/* Quiet on purpose: one tap away from losing one's place */}
               <Button
-                variant={asking === 'delay' ? 'primary' : 'danger'}
-                disabled={busy}
-                onClick={() => act(asking).then(() => setAsking(null))}
+                variant="ghost"
+                className="text-danger hover:bg-danger-soft hover:text-danger"
+                onClick={() => setAsking('cancel')}
               >
-                {t(asking === 'delay' ? 'delayConfirm' : 'leaveConfirm')}
-              </Button>
-              <Button variant="outline" disabled={busy} onClick={() => setAsking(null)}>
-                {t('keep')}
+                {t('leave')}
               </Button>
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {details.canDelay && (
-              <Button variant="outline" onClick={() => setAsking('delay')}>
-                {t('delay')}
-              </Button>
-            )}
-            <Button variant="danger" onClick={() => setAsking('cancel')}>
-              {t('leave')}
-            </Button>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </PublicBody>
     </>
-  );
-}
-
-/** The people ahead, then you. */
-function Line({ ahead }: { ahead: number }) {
-  const shown = Math.min(ahead, 9);
-  return (
-    <div aria-hidden className="my-4 flex items-center justify-center gap-2">
-      {ahead > shown && <span className="text-muted text-sm">+{ahead - shown}</span>}
-      {Array.from({ length: shown }, (_, index) => (
-        <span key={index} className="bg-border size-3 rounded-full" />
-      ))}
-      <span className="bg-accent size-5 rounded-full" />
-    </div>
   );
 }
 
@@ -246,15 +265,16 @@ function SoundButton() {
 
   if (on) {
     return (
-      <p className="text-primary flex items-center gap-2 font-medium">
-        <Volume2 aria-hidden className="size-5" />
+      <p className="flex items-start gap-3 font-semibold">
+        <Volume2 aria-hidden className="text-success mt-0.5 size-5 shrink-0" />
         {t('soundOn')}
       </p>
     );
   }
   return (
     <Button
-      variant="outline"
+      variant="secondary"
+      className="w-full"
       onClick={() =>
         void unlockSound().then((ready) => {
           setOn(ready);
@@ -299,33 +319,44 @@ function Called({
   return (
     <section
       role="alert"
-      className="bg-accent text-foreground fixed inset-0 z-20 flex flex-col overflow-y-auto px-6 py-10 text-center"
+      className="bg-accent text-accent-foreground fixed inset-0 z-20 flex flex-col overflow-y-auto p-3 text-center [--focus:var(--accent-foreground)]"
     >
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-5">
-        {notices}
-        <h1 className="text-4xl font-bold">{t('calledTitle')}</h1>
-        <p className="text-9xl leading-none font-bold tabular-nums">
-          <bdi>{code}</bdi>
-        </p>
-        {counter && <p className="text-2xl font-semibold">{t('goTo', { counter })}</p>}
-        {needsCheckIn && (
-          <p className="text-xl font-semibold">{t('scanSoon', { count: details.checkInMin })}</p>
-        )}
-      </div>
-      <div className="mx-auto w-full max-w-md">
-        {comingAt ? (
-          <p role="status" className="py-4 text-lg font-medium">
-            {t('comingSent')}
-          </p>
-        ) : (
-          <Button
-            disabled={busy}
-            onClick={onComing}
-            className="bg-foreground hover:bg-foreground/90 min-h-16 w-full text-xl text-white"
+      <div className="border-accent-foreground flex flex-1 flex-col rounded-2xl border-[3px] px-4 py-8">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-6">
+          {notices}
+          <h1 className="text-display">{t('calledTitle')}</h1>
+          <Plate
+            tone="called"
+            className={comingAt ? undefined : 'animate-called'}
+            style={codeSize(code, '11rem', '4rem')}
           >
-            {t('coming')}
-          </Button>
-        )}
+            <bdi>{code}</bdi>
+          </Plate>
+          {counter && <p className="text-title font-semibold">{t('goTo', { counter })}</p>}
+          {needsCheckIn && (
+            <p className="text-xl font-semibold">{t('scanSoon', { count: details.checkInMin })}</p>
+          )}
+        </div>
+        <div className="mx-auto w-full max-w-md pt-6">
+          {comingAt ? (
+            <p
+              role="status"
+              className="flex items-center justify-center gap-2 py-4 text-lg font-semibold"
+            >
+              <CircleCheck aria-hidden className="size-5 shrink-0" />
+              {t('comingSent')}
+            </p>
+          ) : (
+            <Button
+              size="xl"
+              loading={busy}
+              onClick={onComing}
+              className="bg-foreground hover:bg-foreground/90 active:bg-foreground text-white"
+            >
+              {t('coming')}
+            </Button>
+          )}
+        </div>
       </div>
     </section>
   );
