@@ -1,4 +1,5 @@
 export * from './accounts.js';
+export * from './brand.js';
 export * from './business-day.js';
 export * from './branches.js';
 export * from './credits.js';

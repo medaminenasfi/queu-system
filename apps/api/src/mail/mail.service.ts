@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import { type ApiEnv, DEFAULT_LOCALE, directionOf, isLocale } from '@dowr/shared';
+import { BRAND, type ApiEnv, DEFAULT_LOCALE, directionOf, isLocale } from '@dowr/shared';
 import { createTransport, type Transporter } from 'nodemailer';
 import { ENV } from '../config/config.tokens.js';
 import { MAIL_TEXTS, type MailKind } from './mail.texts.js';
@@ -35,10 +35,10 @@ export class MailService implements OnModuleDestroy {
         to: to.email,
         subject: text.subject.replace('{business}', business),
         text: `${body}\n\n${link}\n\n${text.footer}`,
-        html: `<div dir="${directionOf(locale)}" lang="${locale}" style="font:16px/1.6 sans-serif;color:#10231f;max-width:480px">
+        html: `<div dir="${directionOf(locale)}" lang="${locale}" style="font:16px/1.6 sans-serif;color:${BRAND.foreground};max-width:480px">
 <p>${escapeHtml(body)}</p>
-<p><a href="${url}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#0b6b57;color:#fff;text-decoration:none">${escapeHtml(text.action)}</a></p>
-<p style="color:#556863;font-size:14px">${escapeHtml(text.footer)}</p></div>`,
+<p><a href="${url}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:${BRAND.primary};color:#fff;text-decoration:none">${escapeHtml(text.action)}</a></p>
+<p style="color:${BRAND.muted};font-size:14px">${escapeHtml(text.footer)}</p></div>`,
       })
       .catch(({ code, responseCode }: { code?: string; responseCode?: number }) => {
         // Never the message: mail servers repeat the address in it

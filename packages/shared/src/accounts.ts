@@ -57,6 +57,7 @@ export function contrastWithWhite(hex: string): number {
   }) as [number, number, number];
   return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
 }
+/** Stored until a business picks a colour. Its pages then use Dowr's own colour, not this one. */
 export const DEFAULT_COLOR = '#0b6b57';
 /** Used for buttons with white text and for numbers on white: it must stay readable. */
 const themeColor = z

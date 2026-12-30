@@ -1,7 +1,7 @@
 import { buffer } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
 import { Inject, Injectable } from '@nestjs/common';
-import { type Locale, LOCALES, type Urls } from '@dowr/shared';
+import { BRAND, type Locale, LOCALES, type Urls } from '@dowr/shared';
 import { Document, Font, Image, Page, renderToBuffer, Text, View } from '@react-pdf/renderer';
 import QRCode from 'qrcode';
 import { createElement as h } from 'react';
@@ -23,7 +23,6 @@ const TEXTS: Record<Locale, { title: string; text: string }> = {
     text: 'Follow your turn on your phone. No app needed.',
   },
 };
-const GREEN = '#0b6b57';
 const FAMILY = ['Latin', 'Arabic'];
 
 const font = (script: string) =>
@@ -68,7 +67,7 @@ export class PosterService {
               alignItems: 'center',
               justifyContent: 'space-between',
               fontFamily: FAMILY,
-              color: '#10231f',
+              color: BRAND.foreground,
               textAlign: 'center',
             },
           },
@@ -80,7 +79,7 @@ export class PosterService {
           ),
           h(
             View,
-            { style: { padding: 22, border: `6pt solid ${GREEN}`, borderRadius: 24 } },
+            { style: { padding: 22, border: `6pt solid ${BRAND.primary}`, borderRadius: 24 } },
             h(Image, { src: qr, style: { width: 270, height: 270 } }),
           ),
           h(
@@ -97,14 +96,14 @@ export class PosterService {
                     direction: locale === 'ar' ? 'rtl' : 'ltr',
                   },
                 },
-                h(Text, { style: { fontSize: 25, color: GREEN } }, TEXTS[locale].title),
+                h(Text, { style: { fontSize: 25, color: BRAND.primary } }, TEXTS[locale].title),
                 h(Text, { style: { fontSize: 13, marginTop: 3 } }, TEXTS[locale].text),
               ),
             ),
           ),
           h(
             Text,
-            { style: { fontSize: 10, color: '#556863' } },
+            { style: { fontSize: 10, color: BRAND.muted } },
             [url.replace(/^https?:\/\//, ''), toPublicBusiness(business).branding && 'Dowr']
               .filter(Boolean)
               .join('   ·   '),
