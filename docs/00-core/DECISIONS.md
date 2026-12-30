@@ -167,6 +167,19 @@
 - **Consequences:** an owner who only reset their password may have to add their phone again, once
 - **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
 
+### ADR-021 · New look: the enamel number plate
+- **Date:** 2026-12-30
+- **Decision:**
+  1. The whole site follows one idea: the blue enamel number plate seen on streets. It is the logo, the ticket number, the counter number, the TV tile and the 404 page
+  2. Each colour has one meaning. Blue is for actions and numbers, marigold for "your turn" or "needs you", green for open or done, red for errors
+  3. All colours, sizes and shadows are tokens in `apps/web/src/app/globals.css`. Emails, the poster and the app manifest read theirs from `packages/shared/src/brand.ts`
+  4. Barlow Semi Condensed is used for titles and numbers, IBM Plex Sans Arabic for text in the three languages. They replace Readex Pro and are served from our own domain
+  5. Light theme only. The TV screen is the exception: it stays dark so it can be read from far away
+  6. The default colour in the database (`#0b6b57`) does not change. A business that still has it is shown in Dowr blue, because it never chose a colour
+- **Why:** one green was used for the brand, buttons, "open", success and charts, so "your turn" did not stand out. Pages had no visual identity and wasted most of a computer screen
+- **Consequences:** printed posters made before this change stay green and still work. A business that wants exactly the old green cannot choose it, but can choose a close one. Pages weigh a little more (see `PROGRESS.md`)
+- **Status:** 🟦 Proposed (applied; to be confirmed by the owner)
+
 <!-- Template
 ### ADR-XXX · Title
 - **Date:**

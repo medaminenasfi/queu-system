@@ -22,6 +22,18 @@ _None open. The Phase 1 plan is in the Git history (commit "docs: plan core phas
 ---
 
 ## Log
+### 2026-12-30 · New look for every page
+- ✅ Done: the owner asked for a full visual audit and redesign. Every page was redrawn (public, customer, TV, login, staff app, super admin), with a phone menu, a side menu on computers and shared components (ADR-021). No route, API or database change, and no new dependency
+- 🧪 How to test: `pnpm dev`, then http://localhost:3100 and http://app.localhost:3100. Automatic: `pnpm lint`, `pnpm typecheck`, `pnpm test`, then `pnpm build && pnpm test:e2e` with `pnpm dev` stopped
+- 📋 Evidence
+  - 165 API, 22 shared, 11 web and 36 browser tests pass
+  - 48 pages and states checked in three languages at 320, 375, 390, 430, 768, 1024, 1280, 1440 and 1920 px: nothing overflows
+  - The accessibility checker (axe, WCAG 2.2 AA) finds nothing on 192 pages, in French and Arabic, phone and computer
+  - On a simulated slow phone, main content appears in 0.87 to 0.96 s. It was 0.70 to 0.76 s: the new fonts are heavier
+- 🐛 Found and fixed on the way: three pages too wide at 320 px, keyboard focus hidden behind the bottom bar on phones, chart bars too small to tap
+- ⏭️ Next: the owner looks at the pages and confirms ADR-021
+- ⚠️ Not done: no real phone, TV or screen reader was used. The new Arabic texts need a native reader
+
 ### 2026-12-27 · Phase 4 built (no real payment or Google account yet)
 - ✅ Done: paying for 1 or 12 months online (Konnect), plan history, "Continue with Google", phone login by SMS code, privacy policy updated
 - 🧪 How to test: in `.env`, set `PAYMENT_PROVIDER=test` and a `PRO_PRICE_TND`, then `pnpm dev` and open Settings > Subscription. Automatic: `apps/api/test/{payments,login-methods}.test.ts`, `apps/web/e2e/billing.spec.ts`
@@ -71,6 +83,7 @@ _None open. The Phase 1 plan is in the Git history (commit "docs: plan core phas
 - Q2, Q3 and Q6 in `REQUIREMENTS.md` §11
 - ADR-015: when Pro Ultimate expires, should team members keep access? Today they do
 - A native Arabic speaker should review the Arabic texts
+- ADR-021: is the new look approved?
 
 ## Known gaps
 - Errors in visitors' browsers are not tracked, only API errors

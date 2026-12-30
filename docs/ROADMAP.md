@@ -18,6 +18,8 @@
 
 **Progress:** 2 / 10 phases ✅ (#1 waits for a private GitHub repository, #3 for a server and a domain; #5 to #10 are built and wait for real phones, outside accounts and pilot businesses)
 
+**Outside the phases:** new look for every page, built on 2026-12-30 (ADR-021), waiting for the owner's approval
+
 ## Milestones
 | Milestone | After row | Meaning |
 |---|---|---|
